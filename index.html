@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en" class="dark scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -55,8 +55,8 @@
       --ink-muted: #64646E;
       --hairline: rgba(242, 241, 236, 0.10);
       --hairline-strong: rgba(242, 241, 236, 0.26);
-      --accent: #3B82F6;
-      --accent-soft: rgba(59, 130, 246, 0.14);
+      --accent: #EF4444;
+      --accent-soft: rgba(239, 68, 68, 0.15);
       --surface-hover: rgba(242, 241, 236, 0.045);
     }
 
@@ -280,7 +280,7 @@
     }
   </style>
 </head>
-<body class="intro-locked selection:bg-blue-600/15 selection:text-blue-700 dark:selection:text-blue-400">
+<body class="intro-locked selection:bg-blue-600/15 selection:text-blue-700 dark:selection:bg-red-500/20 dark:selection:text-red-400">
 
   <!-- Precision Custom Cursor Ring -->
   <div id="cursor-ring" aria-hidden="true"></div>
@@ -358,7 +358,7 @@
           data-cursor="hover"
         >
           <span class="w-2 h-2 rounded-full bg-[var(--ink)] transition-colors"></span>
-          <span id="theme-label">Dark</span>
+          <span id="theme-label">Light</span>
         </button>
       </div>
     </div>
@@ -387,19 +387,18 @@
       class="min-h-screen flex flex-col justify-between pt-28 md:pt-36 pb-16 md:pb-24 px-6 md:px-10 max-w-7xl mx-auto"
     >
       <div class="my-auto pt-4 md:pt-8">
-        <!-- Monumental Name Slot: Static High-DPI PNG Once Intro Completes -->
+        <!-- Monumental Name Slot: Live 3D Faceted Canvas Locked After One-Time Intro -->
         <div
           id="hero-name"
           class="relative z-20 w-full max-w-[1040px] aspect-[5.68/1] min-h-[68px] select-none will-change-transform mb-8 md:mb-10"
         >
           <h1 class="sr-only">LEO CHAI</h1>
-          <!-- Dynamically Baked High-DPI PNG of the Assembled 3D Faceted Name -->
-          <img
-            id="hero-name-png"
-            alt="LEO CHAI"
-            draggable="false"
-            class="w-full h-full object-contain block pointer-events-none select-none opacity-0 transition-opacity duration-300"
-          />
+          <!-- Live 3D Faceted Name Canvas (No PNG Bake; Animation Never Replays) -->
+          <canvas
+            id="hero-name-canvas"
+            class="w-full h-full block pointer-events-none select-none opacity-0"
+            aria-hidden="true"
+          ></canvas>
         </div>
 
         <!-- Tactile Contact Action Bar (No Phone Number) -->
@@ -481,16 +480,11 @@
       data-section-label="02 / PROJECTS"
       class="hairline-t py-24 md:py-36 px-6 md:px-10 max-w-7xl mx-auto"
     >
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 md:mb-16">
-        <div>
-          <p class="font-mono text-[11px] uppercase tracking-widest text-accent mb-3">02 / 04</p>
-          <h2 class="text-4xl md:text-6xl font-light tracking-editorial text-ink">
-            <span class="reveal-mask"><span class="reveal-line">Selected Projects</span></span>
-          </h2>
-        </div>
-        <p class="font-mono text-xs text-ink max-w-sm">
-          Machine learning &amp; AI, quantitative financial modeling, and end-to-end data science systems.
-        </p>
+      <div class="mb-12 md:mb-16">
+        <p class="font-mono text-[11px] uppercase tracking-widest text-accent mb-3">02 / 04</p>
+        <h2 class="text-4xl md:text-6xl font-light tracking-editorial text-ink">
+          <span class="reveal-mask"><span class="reveal-line">Selected Projects</span></span>
+        </h2>
       </div>
 
       <div class="divide-y divide-[var(--hairline)]">
@@ -962,7 +956,6 @@
       let isDark = document.documentElement.classList.contains('dark');
       let siteRevealed = false;
       let introCompleted = false;
-      let activePngUrl = null;
 
       const introOverlay = document.getElementById('intro-overlay');
       const introCanvas = document.getElementById('intro-canvas');
@@ -972,7 +965,8 @@
       const ambientCtx = ambientCanvas ? ambientCanvas.getContext('2d') : null;
 
       const heroNameEl = document.getElementById('hero-name');
-      const heroNamePng = document.getElementById('hero-name-png');
+      const heroNameCanvas = document.getElementById('hero-name-canvas');
+      const heroNameCtx = heroNameCanvas ? heroNameCanvas.getContext('2d') : null;
 
       const projectCanvases = [0, 1, 2].map((i) => {
         const canvas = document.getElementById(`project-canvas-${i}`);
@@ -987,6 +981,7 @@
 
       const introDim = { w: window.innerWidth, h: window.innerHeight };
       const ambDim = { w: window.innerWidth, h: window.innerHeight };
+      const heroNameDim = { w: 1040, h: 184 };
 
       const state = {
         time: 0,
@@ -1003,7 +998,7 @@
 
       function getPalette() {
         return isDark
-          ? { ink: 'rgba(242, 241, 236, ', accent: 'rgba(59, 130, 246, ', bg: '#0A0A0C' }
+          ? { ink: 'rgba(242, 241, 236, ', accent: 'rgba(239, 68, 68, ', bg: '#0A0A0C' }
           : { ink: 'rgba(17, 17, 19, ', accent: 'rgba(29, 78, 216, ', bg: '#F6F5F1' };
       }
 
@@ -1024,6 +1019,17 @@
           ambientCanvas.width = Math.max(1, Math.floor(ambDim.w * dpr));
           ambientCanvas.height = Math.max(1, Math.floor(ambDim.h * dpr));
           ambientCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        if (heroNameCanvas && heroNameCtx && heroNameEl) {
+          const rect = heroNameEl.getBoundingClientRect();
+          const w = Math.max(240, Math.floor(rect.width || 1040));
+          const h = Math.max(60, Math.floor(rect.height || Math.round(w / 5.68)));
+          heroNameDim.w = w;
+          heroNameDim.h = h;
+          heroNameCanvas.width = Math.floor(w * dpr);
+          heroNameCanvas.height = Math.floor(h * dpr);
+          heroNameCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
 
         projectCanvases.forEach((pc) => {
@@ -2279,83 +2285,6 @@
         });
       }
 
-      // Bake the assembled 3D faceted LEO CHAI sculpture into a static high-DPI PNG
-      function bakeHeroNamePNG(onReady) {
-        if (!heroNamePng) {
-          if (onReady) onReady();
-          return;
-        }
-        const rect = heroNameEl ? heroNameEl.getBoundingClientRect() : { width: 1040, height: 184 };
-        const w = Math.max(480, Math.round(rect.width || 1040));
-        const h = Math.max(88, Math.round(rect.height || Math.round(w / 5.68)));
-        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-
-        const off = document.createElement('canvas');
-        off.width = Math.round(w * dpr);
-        off.height = Math.round(h * dpr);
-        const offCtx = off.getContext('2d');
-        if (!offCtx) {
-          if (onReady) onReady();
-          return;
-        }
-        offCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-        const scale = Math.min((w * 0.98) / heroNameGeo.totalWidth, (h * 0.94) / 1.0);
-        drawFacetedName(offCtx, {
-          w,
-          h,
-          originX: w * 0.5,
-          originY: h * 0.5,
-          scale,
-          globalRx: 0.04,
-          globalRy: -0.05,
-          globalRz: 0,
-          compress: 0,
-          splitAmt: 0,
-          tremor: 0,
-          coreGlow: 0,
-          shockwave: 0,
-          pressX: 0,
-          pressY: 0,
-          hoverGlow: 0,
-        });
-
-        let finished = false;
-        const markReady = () => {
-          if (finished) return;
-          finished = true;
-          heroNamePng.classList.remove('opacity-0');
-          heroNamePng.style.opacity = '1';
-          if (onReady) onReady();
-        };
-
-        const applySrc = (url, revokePrev) => {
-          heroNamePng.onload = () => {
-            if (revokePrev && activePngUrl && activePngUrl !== url) {
-              try { URL.revokeObjectURL(activePngUrl); } catch (_) {}
-            }
-            if (revokePrev) activePngUrl = url;
-            markReady();
-          };
-          heroNamePng.onerror = markReady;
-          heroNamePng.src = url;
-          setTimeout(markReady, 80);
-        };
-
-        if (off.toBlob) {
-          off.toBlob((blob) => {
-            if (blob) {
-              const url = URL.createObjectURL(blob);
-              applySrc(url, true);
-            } else {
-              applySrc(off.toDataURL('image/png'), false);
-            }
-          }, 'image/png');
-        } else {
-          applySrc(off.toDataURL('image/png'), false);
-        }
-      }
-
       function revealWebsiteNow() {
         if (siteRevealed) return;
         siteRevealed = true;
@@ -2371,23 +2300,30 @@
         updateScrollTargets();
       }
 
-      function finishIntroIntoPNG() {
+      function finishIntro() {
         if (introCompleted) return;
         introCompleted = true;
         revealWebsiteNow();
-        bakeHeroNamePNG(() => {
-          if (introOverlay) {
-            introOverlay.classList.add('is-done');
-            introOverlay.setAttribute('aria-hidden', 'true');
-            introOverlay.tabIndex = -1;
-          }
-        });
+        if (heroNameCanvas) {
+          heroNameCanvas.classList.remove('opacity-0');
+          heroNameCanvas.style.opacity = '1';
+        }
+        // Render live hero canvas immediately and clear intro canvas for a seamless handoff
+        renderActiveNameCanvas();
+        if (introCtx) {
+          introCtx.clearRect(0, 0, introDim.w, introDim.h);
+        }
+        if (introOverlay) {
+          introOverlay.classList.add('is-done');
+          introOverlay.setAttribute('aria-hidden', 'true');
+          introOverlay.tabIndex = -1;
+        }
       }
 
       function triggerIntroClick(clientX, clientY) {
         if (introCompleted || heroNameObj.phase !== 'idle') return;
         if (prefersReducedMotion) {
-          finishIntroIntoPNG();
+          finishIntro();
           return;
         }
         const w = introDim.w || window.innerWidth;
@@ -2486,60 +2422,89 @@
             heroNameObj.tremor = 0;
             heroNameObj.coreGlow = 0;
             heroNameObj.shockwave = 0;
-            finishIntroIntoPNG();
+            finishIntro();
           }
         }
       }
 
       function renderActiveNameCanvas() {
-        // Full-Viewport Blank Intro Screen Only (Stops Permanently Once Locked into PNG)
-        if (introCompleted || !introCtx) return;
+        // Shared subtle 3D poise so the handoff from intro overlay to hero slot is seamless
+        const liveRx = prefersReducedMotion ? 0.04 : (0.04 - state.mouseY * 0.10 + Math.sin(state.time * 0.55) * 0.02);
+        const liveRy = prefersReducedMotion ? -0.05 : (-0.05 + state.mouseX * 0.12 + Math.cos(state.time * 0.42) * 0.025);
+        const liveRz = prefersReducedMotion ? 0 : (state.mouseX * 0.012);
 
-        const w = introDim.w;
-        const h = introDim.h;
+        if (!introCompleted) {
+          if (!introCtx) return;
 
-        // Start centered & bold on the blank screen
-        const startScale = Math.min((w * 0.84) / heroNameGeo.totalWidth, (h * 0.28) / 1.0);
-        const startX = w * 0.5;
-        const startY = h * 0.5;
+          const w = introDim.w;
+          const h = introDim.h;
 
-        // Target exact hero slot coordinates
-        let endX = startX, endY = startY, endScale = startScale;
-        if (heroNameEl) {
-          const r = heroNameEl.getBoundingClientRect();
-          endX = r.left + r.width * 0.5;
-          endY = r.top + r.height * 0.5;
-          endScale = Math.min((r.width * 0.98) / heroNameGeo.totalWidth, (r.height * 0.94) / 1.0);
+          // Start centered & bold on the blank dark screen
+          const startScale = Math.min((w * 0.84) / heroNameGeo.totalWidth, (h * 0.28) / 1.0);
+          const startX = w * 0.5;
+          const startY = h * 0.5;
+
+          // Target exact hero slot coordinates
+          let endX = startX, endY = startY, endScale = startScale;
+          if (heroNameEl) {
+            const r = heroNameEl.getBoundingClientRect();
+            endX = r.left + r.width * 0.5;
+            endY = r.top + r.height * 0.5;
+            endScale = Math.min((r.width * 0.98) / heroNameGeo.totalWidth, (r.height * 0.94) / 1.0);
+          }
+
+          const g = heroNameObj.glideToHero;
+          const originX = startX + (endX - startX) * g;
+          const originY = startY + (endY - startY) * g;
+          const scale = startScale + (endScale - startScale) * g;
+
+          drawFacetedName(introCtx, {
+            w,
+            h,
+            originX,
+            originY,
+            scale,
+            globalRx: liveRx,
+            globalRy: liveRy,
+            globalRz: liveRz,
+            compress: heroNameObj.compress,
+            splitAmt: heroNameObj.split,
+            tremor: heroNameObj.tremor,
+            coreGlow: heroNameObj.coreGlow,
+            shockwave: heroNameObj.shockwave,
+            pressX: heroNameObj.pressX,
+            pressY: heroNameObj.pressY,
+            hoverGlow: heroNameObj.hoverGlow,
+          });
+          return;
         }
 
-        const g = heroNameObj.glideToHero;
-        const originX = startX + (endX - startX) * g;
-        const originY = startY + (endY - startY) * g;
-        const scale = startScale + (endScale - startScale) * g;
+        // Post-intro: keep rendering the live assembled 3D faceted name (never replays explosion)
+        if (!heroNameCtx || !heroNameEl) return;
+        const rect = heroNameEl.getBoundingClientRect();
+        if (rect.bottom < -80 || rect.top > window.innerHeight + 80) return;
 
-        // Subtle 3D poise converges seamlessly to the exact PNG baking angle (0.04, -0.05, 0)
-        const damp = 1 - g;
-        const globalRx = 0.04 + (-state.mouseY * 0.14 + Math.sin(state.time * 0.55) * 0.025) * damp;
-        const globalRy = -0.05 + (state.mouseX * 0.16 + Math.cos(state.time * 0.42) * 0.03) * damp;
-        const globalRz = (state.mouseX * 0.015) * damp;
+        const w = heroNameDim.w;
+        const h = heroNameDim.h;
+        const scale = Math.min((w * 0.98) / heroNameGeo.totalWidth, (h * 0.94) / 1.0);
 
-        drawFacetedName(introCtx, {
+        drawFacetedName(heroNameCtx, {
           w,
           h,
-          originX,
-          originY,
+          originX: w * 0.5,
+          originY: h * 0.5,
           scale,
-          globalRx,
-          globalRy,
-          globalRz,
-          compress: heroNameObj.compress,
-          splitAmt: heroNameObj.split,
-          tremor: heroNameObj.tremor,
-          coreGlow: heroNameObj.coreGlow,
-          shockwave: heroNameObj.shockwave,
-          pressX: heroNameObj.pressX,
-          pressY: heroNameObj.pressY,
-          hoverGlow: heroNameObj.hoverGlow,
+          globalRx: liveRx,
+          globalRy: liveRy,
+          globalRz: liveRz,
+          compress: 0,
+          splitAmt: 0,
+          tremor: 0,
+          coreGlow: 0,
+          shockwave: 0,
+          pressX: 0,
+          pressY: 0,
+          hoverGlow: 0,
         });
       }
 
@@ -2868,7 +2833,7 @@
       window.addEventListener('resize', () => {
         resizeCanvases();
         updateScrollTargets();
-        if (introCompleted) bakeHeroNamePNG();
+        if (introCompleted) renderActiveNameCanvas();
       }, { passive: true });
       window.addEventListener('load', () => {
         resizeCanvases();
@@ -2976,8 +2941,7 @@
         isDark = dark;
         document.documentElement.classList.toggle('dark', isDark);
         if (themeLabel) themeLabel.textContent = isDark ? 'Light' : 'Dark';
-        // Re-bake high-DPI PNG in the newly selected Light/Dark palette
-        if (introCompleted) bakeHeroNamePNG();
+        renderActiveNameCanvas();
       }
 
       if (themeToggle) {
@@ -3146,7 +3110,7 @@
       resizeCanvases();
       updateScrollTargets();
       if (prefersReducedMotion) {
-        finishIntroIntoPNG();
+        finishIntro();
       } else {
         renderActiveNameCanvas();
       }
