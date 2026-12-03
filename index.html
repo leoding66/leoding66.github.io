@@ -4,10 +4,70 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Leo Chai &mdash; Applied Mathematics &amp; Scientific Machine Learning</title>
+  <meta name="description" content="Leo Chai — Applied Mathematics &amp; Scientific Machine Learning (Co-op) at the University of Waterloo. Interactive portfolio featuring quantitative demand forecasting, subsurface ETL, and macroeconomic tail-risk modeling." />
+  <meta name="author" content="Leo Chai" />
+  <meta name="theme-color" content="#0A0A0C" id="theme-color-meta" />
+
+  <!-- Open Graph & Social Card Metadata -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Leo Chai — Applied Mathematics &amp; Scientific Machine Learning" />
+  <meta property="og:description" content="University of Waterloo Applied Math &amp; SciML portfolio with interactive CQR/Newsvendor, Athabasca wireline log, and Student-t copula tail-risk simulators." />
+  <meta property="og:locale" content="en_CA" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Leo Chai — Applied Mathematics &amp; Scientific ML" />
+  <meta name="twitter:description" content="Interactive quantitative ML, econometrics, and data engineering portfolio." />
+
+  <!-- Custom Swiss Monogram SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230A0A0C'/%3E%3Crect x='3' y='3' width='58' height='58' rx='9' fill='none' stroke='%23F2F1EC' stroke-opacity='0.18' stroke-width='1.5'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='25' font-weight='600' letter-spacing='1' fill='%23F2F1EC'%3ELC%3C/text%3E%3Ccircle cx='50' cy='14' r='4' fill='%23EF4444'/%3E%3C/svg%3E" />
+
+  <!-- Structured Data (Person Schema) -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Leo Chai",
+      "email": "mailto:cleo00466@gmail.com",
+      "affiliation": {
+        "@type": "CollegeOrUniversity",
+        "name": "University of Waterloo"
+      },
+      "jobTitle": "Applied Mathematics & Scientific Machine Learning Student",
+      "sameAs": [
+        "https://www.linkedin.com/in/leo-chai/",
+        "https://github.com/leoding66"
+      ],
+      "knowsAbout": [
+        "Applied Mathematics",
+        "Scientific Machine Learning",
+        "Quantitative Financial Modeling",
+        "Demand Forecasting",
+        "Econometrics",
+        "Python",
+        "PostgreSQL",
+        "PyTorch",
+        "LightGBM"
+      ]
+    }
+  </script>
+
+  <!-- Zero-FOUC Theme Initialization -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('lc_theme');
+        var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+        var useDark = saved ? saved === 'dark' : !prefersLight;
+        document.documentElement.classList.toggle('dark', useDark);
+        var meta = document.getElementById('theme-color-meta');
+        if (meta) meta.setAttribute('content', useDark ? '#0A0A0C' : '#F6F5F1');
+      } catch (_) {}
+    })();
+  </script>
 
   <!-- Google Fonts: Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.tailwindcss.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS -->
@@ -36,32 +96,61 @@
        ========================================================================== */
     :root {
       --bg: #F6F5F1;
-      --bg-elevated: rgba(246, 245, 241, 0.80);
+      --bg-elevated: rgba(246, 245, 241, 0.84);
+      --bg-solid: #F6F5F1;
       --ink: #111113;
-      --ink-secondary: #585860;
-      --ink-muted: #8C8C94;
-      --hairline: rgba(17, 17, 19, 0.10);
-      --hairline-strong: rgba(17, 17, 19, 0.24);
+      --ink-secondary: #4C4C55;
+      --ink-muted: #5E5E68;
+      --hairline: rgba(17, 17, 19, 0.11);
+      --hairline-strong: rgba(17, 17, 19, 0.26);
       --accent: #1D4ED8;
       --accent-soft: rgba(29, 78, 216, 0.08);
-      --surface-hover: rgba(17, 17, 19, 0.035);
+      --surface-hover: rgba(17, 17, 19, 0.04);
     }
 
     html.dark {
       --bg: #0A0A0C;
-      --bg-elevated: rgba(10, 10, 12, 0.80);
+      --bg-elevated: rgba(10, 10, 12, 0.84);
+      --bg-solid: #0A0A0C;
       --ink: #F2F1EC;
-      --ink-secondary: #9A9AA3;
-      --ink-muted: #64646E;
-      --hairline: rgba(242, 241, 236, 0.10);
-      --hairline-strong: rgba(242, 241, 236, 0.26);
+      --ink-secondary: #A6A6B0;
+      --ink-muted: #8C8C98;
+      --hairline: rgba(242, 241, 236, 0.11);
+      --hairline-strong: rgba(242, 241, 236, 0.28);
       --accent: #EF4444;
       --accent-soft: rgba(239, 68, 68, 0.15);
-      --surface-hover: rgba(242, 241, 236, 0.045);
+      --surface-hover: rgba(242, 241, 236, 0.05);
     }
 
     * {
       box-sizing: border-box;
+    }
+
+    /* Accessible Keyboard Focus Rings (WCAG 2.1 AA) */
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: -100px;
+      left: 16px;
+      z-index: 120;
+      padding: 8px 14px;
+      border-radius: 9999px;
+      background-color: var(--ink);
+      color: var(--bg);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: top 0.2s ease;
+    }
+
+    .skip-link:focus {
+      top: 14px;
     }
 
     html, body {
@@ -252,8 +341,14 @@
       cursor: pointer;
     }
 
-    .swiss-slider:focus {
+    .swiss-slider:focus:not(:focus-visible) {
       outline: none;
+    }
+
+    .swiss-slider:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+      border-radius: 6px;
     }
 
     .swiss-slider::-webkit-slider-runnable-track {
@@ -383,6 +478,100 @@
       visibility: hidden;
     }
 
+    /* Start Screen Callout & Skip Button */
+    #intro-hint {
+      position: fixed;
+      z-index: 65;
+      pointer-events: none;
+      transform: translate(-50%, 0);
+      transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    #intro-hint.is-hidden {
+      opacity: 0;
+      transform: translate(-50%, 6px);
+    }
+
+    #intro-skip-btn {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 70;
+      transition: opacity 0.3s ease, border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+    }
+
+    /* Resume Modal Drawer & Print Styles */
+    #resume-modal {
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+      transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.28s ease;
+    }
+
+    #resume-modal.is-open {
+      opacity: 1;
+      pointer-events: auto;
+      visibility: visible;
+    }
+
+    #resume-sheet {
+      transform: translateY(16px) scale(0.99);
+      transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+      background-color: var(--bg-solid);
+    }
+
+    #resume-modal.is-open #resume-sheet {
+      transform: translateY(0) scale(1);
+    }
+
+    /* Origin Thread Destination Highlight Pulse */
+    .origin-highlight {
+      animation: originPulse 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes originPulse {
+      0% { box-shadow: 0 0 0 0 var(--accent-soft); }
+      28% { box-shadow: inset 2px 0 0 0 var(--accent), 0 0 0 6px var(--accent-soft); }
+      100% { box-shadow: inset 2px 0 0 0 transparent, 0 0 0 0 transparent; }
+    }
+
+    @media print {
+      body > *:not(#resume-modal) {
+        display: none !important;
+      }
+      #resume-modal {
+        position: static !important;
+        inset: auto !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: auto !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+      #resume-modal-backdrop,
+      #resume-modal-bar {
+        display: none !important;
+      }
+      #resume-sheet {
+        max-width: 100% !important;
+        max-height: none !important;
+        overflow: visible !important;
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        background: #ffffff !important;
+        color: #111113 !important;
+        transform: none !important;
+        padding: 0 !important;
+      }
+      #resume-sheet * {
+        color: #111113 !important;
+        border-color: rgba(17, 17, 19, 0.22) !important;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -402,6 +591,9 @@
 </head>
 <body class="intro-locked selection:bg-blue-600/15 selection:text-blue-700 dark:selection:bg-red-500/20 dark:selection:text-red-400">
 
+  <!-- Keyboard Skip-to-Content Link -->
+  <a href="#main-content" class="skip-link">Skip to content</a>
+
   <!-- Precision Custom Cursor Ring -->
   <div id="cursor-ring" aria-hidden="true"></div>
 
@@ -412,13 +604,35 @@
     id="intro-overlay"
     role="button"
     tabindex="0"
-    aria-label="Leo Chai &mdash; Click the compressed 3D sculpture or press Enter to fracture, reassemble, and enter website"
+    aria-label="Leo Chai — Click the interesting 3D object or press Enter to enter website, or use the Skip button"
   >
     <canvas
       id="intro-canvas"
       class="w-full h-full block"
       aria-hidden="true"
     ></canvas>
+
+    <!-- Minimal Swiss Prompt Anchored Near Compressed 3D Object -->
+    <div id="intro-hint" aria-hidden="true" class="flex flex-col items-center gap-1.5 text-center select-none">
+      <span class="w-[1px] h-5 bg-[var(--accent)] opacity-75"></span>
+      <span class="px-3 py-1 rounded-full hairline-all bg-elevated backdrop-blur-sm font-mono text-[10px] uppercase tracking-[0.16em] text-ink whitespace-nowrap">
+        Click interesting object
+      </span>
+      <span class="font-mono text-[9px] uppercase tracking-[0.18em] text-muted">
+        or press Enter
+      </span>
+    </div>
+
+    <!-- Dedicated Skip Intro Button -->
+    <button
+      id="intro-skip-btn"
+      type="button"
+      data-cursor="hover"
+      aria-label="Skip intro animation and enter website"
+      class="magnetic px-4 py-2 rounded-full hairline-all bg-elevated backdrop-blur-md font-mono text-[11px] uppercase tracking-widest text-secondary hover:text-ink hover:border-[var(--accent)]"
+    >
+      Skip &rarr;
+    </button>
   </div>
 
   <!-- Fixed Full-Viewport Procedural 3D Fluid Sculpture Canvas (Visible from Start Screen) -->
@@ -428,10 +642,10 @@
     aria-hidden="true"
   ></canvas>
 
-  <!-- Dieter-Rams Quantitative Telemetry HUD (Reveals with Site) -->
+  <!-- Dieter-Rams Quantitative Telemetry HUD (Reveals with Site; Hidden on Narrow Mobile) -->
   <div
     id="fold-indicator"
-    class="site-reveal fixed bottom-5 left-6 md:left-10 z-40 pointer-events-none font-mono text-[9.5px] uppercase tracking-widest text-muted select-none flex flex-col gap-0.5"
+    class="site-reveal hidden sm:flex fixed bottom-5 left-6 md:left-10 z-40 pointer-events-none font-mono text-[9.5px] uppercase tracking-widest text-muted select-none flex-col gap-0.5"
     aria-hidden="true"
   >
     <div id="hud-euler" class="text-secondary">&theta;x +24.1&deg; &nbsp;&theta;y -29.8&deg; &nbsp;&omega; 0.01 rad/s</div>
@@ -450,7 +664,7 @@
           href="#overview"
           class="font-mono font-medium text-xs tracking-widest uppercase text-ink hover:text-accent transition-colors px-2 py-1 rounded hairline-all"
           data-cursor="hover"
-          aria-label="Leo Chai &mdash; Back to top"
+          aria-label="Leo Chai — Back to top"
         >
           LC / 26
         </a>
@@ -462,19 +676,26 @@
         </span>
       </div>
 
-      <!-- Navigation Links + Audio Toggle + Theme Toggle -->
-      <div class="flex items-center gap-3 md:gap-5">
+      <!-- Navigation Links + Audio Toggle + Theme Toggle + Mobile Menu -->
+      <div class="flex items-center gap-2 sm:gap-3 md:gap-5">
         <nav class="hidden md:flex items-center gap-6 text-xs font-mono uppercase tracking-wider text-secondary mr-1" aria-label="Primary Navigation">
           <a href="#projects" class="nav-link hover:text-ink transition-colors py-1" data-section="projects" data-cursor="hover">Projects</a>
           <a href="#experience" class="nav-link hover:text-ink transition-colors py-1" data-section="experience" data-cursor="hover">Experience</a>
           <a href="#skills" class="nav-link hover:text-ink transition-colors py-1" data-section="skills" data-cursor="hover">Skills</a>
+          <button
+            type="button"
+            class="open-resume-trigger hover:text-accent transition-colors py-1 uppercase tracking-wider"
+            data-cursor="hover"
+          >
+            Resume
+          </button>
         </nav>
 
         <!-- Procedural Deep-Hum Audio Toggle (Muted by Default) -->
         <button
           id="audio-toggle"
           type="button"
-          class="magnetic flex items-center gap-2 px-3 py-1.5 rounded-full hairline-all text-[11px] font-mono uppercase tracking-wider text-ink hover:border-[var(--accent)]"
+          class="magnetic flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-full hairline-all text-[11px] font-mono uppercase tracking-wider text-ink hover:border-[var(--accent)]"
           aria-label="Toggle Ambient Deep Hum Audio"
           aria-pressed="false"
           data-cursor="hover"
@@ -487,15 +708,45 @@
         <button
           id="theme-toggle"
           type="button"
-          class="magnetic flex items-center gap-2 px-3 py-1.5 rounded-full hairline-all text-[11px] font-mono uppercase tracking-wider text-ink hover:border-[var(--accent)]"
-          aria-label="Toggle Light and Dark Mode"
+          class="magnetic flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-full hairline-all text-[11px] font-mono uppercase tracking-wider text-ink hover:border-[var(--accent)]"
+          aria-label="Toggle Dark and Light Gallery Mode"
+          aria-pressed="true"
           data-cursor="hover"
         >
           <span class="w-2 h-2 rounded-full bg-[var(--ink)] transition-colors"></span>
-          <span id="theme-label">Light</span>
+          <span id="theme-label">Theme: Dark</span>
+        </button>
+
+        <!-- Mobile Menu Toggle (< 768px) -->
+        <button
+          id="mobile-menu-toggle"
+          type="button"
+          class="md:hidden flex items-center justify-center px-2.5 py-1.5 rounded-full hairline-all text-[11px] font-mono uppercase tracking-wider text-ink hover:border-[var(--accent)]"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="mobile-nav-drawer"
+        >
+          Menu
         </button>
       </div>
     </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <nav
+      id="mobile-nav-drawer"
+      aria-label="Mobile Navigation"
+      class="hidden md:hidden hairline-t bg-elevated backdrop-blur-md px-6 py-4"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-3 font-mono text-xs uppercase tracking-wider text-secondary">
+        <a href="#overview" class="mobile-nav-link hover:text-ink py-1">01 Overview</a>
+        <a href="#projects" class="mobile-nav-link hover:text-ink py-1">02 Projects</a>
+        <a href="#experience" class="mobile-nav-link hover:text-ink py-1">03 Experience</a>
+        <a href="#skills" class="mobile-nav-link hover:text-ink py-1">04 Skills</a>
+        <button type="button" class="open-resume-trigger mobile-nav-link text-accent hover:text-ink py-1 uppercase tracking-wider">
+          Resume &nearr;
+        </button>
+      </div>
+    </nav>
 
     <!-- Live Scroll Progress Hairline -->
     <div class="w-full h-[1px] bg-transparent relative overflow-hidden">
@@ -507,9 +758,9 @@
   </header>
 
   <!-- ========================================================================
-       MAIN CONTENT FLOW (REVEALS WHEN INTRO PIECES LOCK INTO PNG)
+       MAIN CONTENT FLOW (REVEALS WHEN INTRO PIECES LOCK INTO SLOT)
        ======================================================================== -->
-  <main class="site-reveal site-reveal-slide relative z-10">
+  <main id="main-content" class="site-reveal site-reveal-slide relative z-10">
 
     <!-- ======================================================================
          SECTION 01 -- OVERVIEW / HERO (BIG NAME PNG ABOVE CONTACT BUTTONS)
@@ -552,9 +803,18 @@
               data-cursor="hover"
               aria-label="Copy email address"
             >
-              <span id="copy-email-label">Copy</span>
+              <span id="copy-email-label" aria-live="polite">Copy</span>
             </button>
           </div>
+
+          <button
+            type="button"
+            class="open-resume-trigger magnetic px-5 py-2.5 rounded-full hairline-all bg-[var(--ink)] text-[var(--bg)] font-mono text-xs uppercase tracking-wider hover:bg-[var(--accent)] hover:border-[var(--accent)] hover:text-white transition-colors"
+            data-cursor="hover"
+            aria-label="Open Resume Viewer"
+          >
+            Resume &nearr;
+          </button>
 
           <a
             href="https://www.linkedin.com/in/leo-chai/"
@@ -659,6 +919,18 @@
                 <span>Formulated a perishable Newsvendor optimizer modeling shelf-life decay, case packs, and markdown salvage to cut spoilage and stockout cost by <span class="quant-metric">63.8%</span>, deployed via Dockerized FastAPI with GitHub Actions CI.</span>
               </li>
             </ul>
+
+            <div class="mt-6 pt-4 hairline-t">
+              <a
+                href="#exp-longos"
+                data-origin-target="exp-longos"
+                data-cursor="hover"
+                class="origin-thread-link inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full hairline-all bg-elevated font-mono text-[10.5px] uppercase tracking-wider text-secondary hover:text-accent hover:border-[var(--accent)] transition-colors"
+              >
+                <span class="text-accent">&rdsh;</span>
+                <span>Origin: 2 yrs at Longo's Butcher Counter &darr;</span>
+              </a>
+            </div>
           </div>
 
           <!-- Dedicated Figure 02.1 (Interactive CQR & Newsvendor Simulator) -->
@@ -677,6 +949,16 @@
                 ></canvas>
               </div>
               <div class="px-4 py-2.5 hairline-t flex flex-col gap-2 font-mono text-[10px] text-ink">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span id="sim-cost-formula" class="text-[9px] uppercase tracking-wider text-secondary tabular-nums">
+                    f* = cu/(cu+co) = 0.68 &middot; cu/co 2.1&times;
+                  </span>
+                  <div class="flex items-center gap-1" role="group" aria-label="SKU Shelf-Life Cost Preset">
+                    <button type="button" class="stress-pill forecast-preset" data-fractile="0.52" aria-pressed="false">SHORT</button>
+                    <button type="button" class="stress-pill forecast-preset is-active" data-fractile="0.68" aria-pressed="true">BALANCED</button>
+                    <button type="button" class="stress-pill forecast-preset" data-fractile="0.82" aria-pressed="false">HIGH MARGIN</button>
+                  </div>
+                </div>
                 <div class="flex items-center justify-between gap-3">
                   <label for="sim-fractile-slider" class="text-[9.5px] uppercase tracking-wider text-secondary shrink-0">
                     Crit. Fractile <span id="sim-fractile-val" class="text-ink font-medium tabular-nums">0.68</span>
@@ -766,9 +1048,41 @@
                   aria-label="Interactive Athabasca 4-Track Wireline Log and Net-Pay Isopach Contour Inspector"
                 ></canvas>
               </div>
-              <div class="px-4 py-2.5 hairline-t flex items-center justify-between gap-2 font-mono text-[9.5px] text-ink tabular-nums">
-                <span id="sim-well-readout" class="truncate">HOVER LOG TO INSPECT &middot; 24 WELLS &middot; 26.4m AVG PAY</span>
-                <span id="sim-well-zone" class="shrink-0 text-accent uppercase tracking-wider">McMURRAY</span>
+              <div class="px-4 py-2.5 hairline-t flex flex-col gap-2 font-mono text-[9.5px] text-ink tabular-nums">
+                <div class="flex items-center justify-between gap-2">
+                  <span id="sim-well-id" class="text-[9.5px] uppercase tracking-wider text-ink font-medium">
+                    WELL ATH-07 &middot; 29.4m PAY
+                  </span>
+                  <div class="flex items-center gap-1.5">
+                    <span id="sim-well-zone" class="shrink-0 text-accent uppercase tracking-wider">McMURRAY</span>
+                    <button
+                      id="sim-well-next"
+                      type="button"
+                      class="stress-pill"
+                      aria-label="Cycle to next Athabasca well"
+                    >
+                      NEXT WELL &orarr;
+                    </button>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between gap-3">
+                  <label for="sim-depth-slider" class="text-[9px] uppercase tracking-wider text-secondary shrink-0">
+                    Depth <span id="sim-depth-val" class="text-ink font-medium">342.5m</span>
+                  </label>
+                  <input
+                    id="sim-depth-slider"
+                    type="range"
+                    min="0"
+                    max="1"
+                    step="0.01"
+                    value="0.50"
+                    class="swiss-slider"
+                    aria-label="Scrub wireline log depth from 285m to 400m"
+                  />
+                </div>
+                <div class="pt-1 hairline-t flex items-center justify-between gap-2">
+                  <span id="sim-well-readout" class="truncate text-secondary">CLICK WELL ON MAP OR HOVER LOG &middot; 24 WELLS</span>
+                </div>
               </div>
             </div>
           </div>
@@ -828,9 +1142,25 @@
                   aria-label="Interactive Macroeconomic Housing Return Distribution and Student-t Copula Tail-Risk Stress Tester"
                 ></canvas>
               </div>
-              <div class="px-4 py-2.5 hairline-t flex items-center justify-between gap-2 font-mono text-[9.5px] text-ink tabular-nums">
-                <span id="sim-stress-readout" class="truncate">VaR -14.6% &middot; CVaR -22.8% &middot; Student-t Copula</span>
-                <span id="sim-stress-mult" class="shrink-0 text-accent font-medium">2.6&times; TAIL RISK</span>
+              <div class="px-4 py-2.5 hairline-t flex flex-col gap-2 font-mono text-[9.5px] text-ink tabular-nums">
+                <div class="flex flex-wrap items-center justify-between gap-1.5">
+                  <div class="flex items-center gap-1" role="group" aria-label="FinBERT FOMC Sentiment">
+                    <span class="text-[8.5px] uppercase tracking-wider text-muted mr-0.5">FOMC</span>
+                    <button type="button" class="stress-pill sentiment-pill" data-sentiment="dovish" aria-pressed="false">DOV</button>
+                    <button type="button" class="stress-pill sentiment-pill" data-sentiment="neutral" aria-pressed="false">NEU</button>
+                    <button type="button" class="stress-pill sentiment-pill is-active" data-sentiment="hawkish" aria-pressed="true">HAWK</button>
+                  </div>
+                  <div class="flex items-center gap-1" role="group" aria-label="Student-t Copula Degrees of Freedom">
+                    <span class="text-[8.5px] uppercase tracking-wider text-muted mr-0.5">&nu;</span>
+                    <button type="button" class="stress-pill dof-pill is-active" data-dof="4" aria-pressed="true">4</button>
+                    <button type="button" class="stress-pill dof-pill" data-dof="10" aria-pressed="false">10</button>
+                    <button type="button" class="stress-pill dof-pill" data-dof="30" aria-pressed="false">30</button>
+                  </div>
+                </div>
+                <div class="pt-1 hairline-t flex items-center justify-between gap-2">
+                  <span id="sim-stress-readout" class="truncate">VaR -14.6% &middot; CVaR -22.8% &middot; Student-t (&nu;=4)</span>
+                  <span id="sim-stress-mult" class="shrink-0 text-accent font-medium">2.6&times; TAIL RISK</span>
+                </div>
               </div>
             </div>
           </div>
@@ -939,7 +1269,7 @@
           </div>
 
           <!-- Role 4 -->
-          <div class="exp-item relative group" data-glyph-rotation="120">
+          <div id="exp-longos" class="exp-item relative group rounded-xl transition-shadow" data-glyph-rotation="120">
             <div class="absolute -left-8 sm:-left-14 md:-left-20 top-1 w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center bg-gallery rounded-full">
               <svg class="exp-glyph w-5 h-5 text-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
                 <path d="M4 18 A 10 10 0 0 1 20 18" />
@@ -958,6 +1288,17 @@
                   <li>Tracked stock across 50+ products to guide weekly orders and optimized daily batch output to cut waste.</li>
                   <li>Operated commercial slicing equipment following strict workplace and food safety protocols while handling custom orders and POS transactions.</li>
                 </ul>
+                <div class="mt-5">
+                  <a
+                    href="#project-0"
+                    data-origin-target="project-0"
+                    data-cursor="hover"
+                    class="origin-thread-link inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full hairline-all bg-elevated font-mono text-[10.5px] uppercase tracking-wider text-ink hover:text-accent hover:border-[var(--accent)] transition-colors"
+                  >
+                    <span class="text-accent">&rdsh;</span>
+                    <span>Origin Thread &middot; Inspired Project 01: CQR &amp; Newsvendor &nearr;</span>
+                  </a>
+                </div>
               </div>
             </div>
           </div>
@@ -987,12 +1328,15 @@
         </div>
 
         <div class="lg:col-span-8">
-          <!-- Strictly 3 Category Tabs (Default = Languages, NO "All" Tab) -->
+          <!-- Strictly 3 Category Tabs (Default = Languages, Full WAI-ARIA Tablist) -->
           <div class="flex flex-wrap items-center gap-2 mb-8" role="tablist" aria-label="Technical Skills Category">
             <button
+              id="tab-languages"
               type="button"
               role="tab"
               aria-selected="true"
+              aria-controls="skills-tabpanel"
+              tabindex="0"
               data-filter="languages"
               data-cursor="hover"
               class="skill-filter-btn px-4 py-2 rounded-full hairline-all font-mono text-xs uppercase tracking-wider bg-[var(--ink)] text-[var(--bg)] transition-colors"
@@ -1000,101 +1344,111 @@
               Languages
             </button>
             <button
+              id="tab-libraries"
               type="button"
               role="tab"
               aria-selected="false"
+              aria-controls="skills-tabpanel"
+              tabindex="-1"
               data-filter="libraries"
               data-cursor="hover"
               class="skill-filter-btn px-4 py-2 rounded-full hairline-all font-mono text-xs uppercase tracking-wider text-secondary hover:text-ink transition-colors"
             >
-              Libraries &amp; Frameworks
+              Libraries &amp; Analytics
             </button>
             <button
+              id="tab-tools"
               type="button"
               role="tab"
               aria-selected="false"
+              aria-controls="skills-tabpanel"
+              tabindex="-1"
               data-filter="tools"
               data-cursor="hover"
               class="skill-filter-btn px-4 py-2 rounded-full hairline-all font-mono text-xs uppercase tracking-wider text-secondary hover:text-ink transition-colors"
             >
-              Tools &amp; Platforms
+              BI, Cloud &amp; Tools
             </button>
           </div>
 
-          <!-- Skills Matrix Grid -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" role="tabpanel">
+          <!-- Skills Matrix Grid (Synced with Resume & Projects) -->
+          <div id="skills-tabpanel" class="grid grid-cols-1 sm:grid-cols-2 gap-3" role="tabpanel" aria-labelledby="tab-languages">
             <!-- Languages (Default Visible) -->
             <div class="skill-row rounded-xl hairline-all px-4 py-3.5 flex items-center justify-between" data-category="languages" data-cursor="hover">
               <span class="text-sm font-normal text-ink">Python</span>
-              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Core</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Core &middot; P01&ndash;03</span>
             </div>
             <div class="skill-row rounded-xl hairline-all px-4 py-3.5 flex items-center justify-between" data-category="languages" data-cursor="hover">
               <span class="text-sm font-normal text-ink">SQL (PostgreSQL)</span>
-              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Relational</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Relational &middot; P01&ndash;02</span>
             </div>
             <div class="skill-row rounded-xl hairline-all px-4 py-3.5 flex items-center justify-between" data-category="languages" data-cursor="hover">
               <span class="text-sm font-normal text-ink">R</span>
-              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Statistical</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Statistical &middot; P01</span>
             </div>
             <div class="skill-row rounded-xl hairline-all px-4 py-3.5 flex items-center justify-between" data-category="languages" data-cursor="hover">
               <span class="text-sm font-normal text-ink">NoSQL (MongoDB)</span>
               <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Document</span>
             </div>
 
-            <!-- Libraries & Frameworks -->
+            <!-- Libraries & Analytics -->
+            <div class="skill-row is-hidden rounded-xl hairline-all px-4 py-3.5 flex items-center justify-between" data-category="libraries" data-cursor="hover">
+              <span class="text-sm font-normal text-ink">LightGBM / XGBoost</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Boosting &middot; P01, P03</span>
+            </div>
             <div class="skill-row is-hidden rounded-xl hairline-all px-4 py-3.5 flex items-center justify-between" data-category="libraries" data-cursor="hover">
               <span class="text-sm font-normal text-ink">PyTorch</span>
-              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Deep Learning</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Deep Learning &middot; P03</span>
             </div>
             <div class="skill-row is-hidden rounded-xl hairline-all px-4 py-3.5 flex items-center justify-between" data-category="libraries" data-cursor="hover">
-              <span class="text-sm font-normal text-ink">scikit-learn</span>
-              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">ML</span>
+              <span class="text-sm font-normal text-ink">scikit-learn &amp; SciPy</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">ML / Optim &middot; P01, P03</span>
             </div>
             <div class="skill-row is-hidden rounded-xl hairline-all px-4 py-3.5 flex items-center justify-between" data-category="libraries" data-cursor="hover">
-              <span class="text-sm font-normal text-ink">XGBoost</span>
-              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Boosting</span>
+              <span class="text-sm font-normal text-ink">pandas &amp; NumPy</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Numerics &middot; P01&ndash;03</span>
             </div>
             <div class="skill-row is-hidden rounded-xl hairline-all px-4 py-3.5 flex items-center justify-between" data-category="libraries" data-cursor="hover">
-              <span class="text-sm font-normal text-ink">pandas</span>
-              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Data</span>
+              <span class="text-sm font-normal text-ink">Hugging Face (FinBERT)</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">NLP &middot; P03</span>
             </div>
             <div class="skill-row is-hidden rounded-xl hairline-all px-4 py-3.5 flex items-center justify-between" data-category="libraries" data-cursor="hover">
-              <span class="text-sm font-normal text-ink">NumPy</span>
-              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Numerics</span>
+              <span class="text-sm font-normal text-ink">statsmodels</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Econometrics &middot; P03</span>
+            </div>
+            <div class="skill-row is-hidden rounded-xl hairline-all px-4 py-3.5 flex items-center justify-between" data-category="libraries" data-cursor="hover">
+              <span class="text-sm font-normal text-ink">GeoPandas &amp; matplotlib</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Spatial / Viz &middot; P02</span>
             </div>
             <div class="skill-row is-hidden rounded-xl hairline-all px-4 py-3.5 flex items-center justify-between" data-category="libraries" data-cursor="hover">
               <span class="text-sm font-normal text-ink">PySpark</span>
               <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Distributed</span>
             </div>
-            <div class="skill-row is-hidden rounded-xl hairline-all px-4 py-3.5 flex items-center justify-between" data-category="libraries" data-cursor="hover">
-              <span class="text-sm font-normal text-ink">FastAPI</span>
-              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Serving</span>
-            </div>
-            <div class="skill-row is-hidden rounded-xl hairline-all px-4 py-3.5 flex items-center justify-between" data-category="libraries" data-cursor="hover">
-              <span class="text-sm font-normal text-ink">Hugging Face</span>
-              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">NLP / FinBERT</span>
-            </div>
 
-            <!-- Tools & Platforms -->
+            <!-- BI, Cloud & Tools -->
             <div class="skill-row is-hidden rounded-xl hairline-all px-4 py-3.5 flex items-center justify-between" data-category="tools" data-cursor="hover">
-              <span class="text-sm font-normal text-ink">AWS</span>
-              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Cloud</span>
+              <span class="text-sm font-normal text-ink">AWS (S3, RDS)</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Cloud &middot; P01</span>
             </div>
             <div class="skill-row is-hidden rounded-xl hairline-all px-4 py-3.5 flex items-center justify-between" data-category="tools" data-cursor="hover">
               <span class="text-sm font-normal text-ink">dbt</span>
-              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Transforms</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Transforms &middot; P01</span>
+            </div>
+            <div class="skill-row is-hidden rounded-xl hairline-all px-4 py-3.5 flex items-center justify-between" data-category="tools" data-cursor="hover">
+              <span class="text-sm font-normal text-ink">Docker &amp; FastAPI</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Serving / CI &middot; P01</span>
             </div>
             <div class="skill-row is-hidden rounded-xl hairline-all px-4 py-3.5 flex items-center justify-between" data-category="tools" data-cursor="hover">
               <span class="text-sm font-normal text-ink">Power BI (DAX)</span>
-              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">BI</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">BI &middot; P02</span>
             </div>
             <div class="skill-row is-hidden rounded-xl hairline-all px-4 py-3.5 flex items-center justify-between" data-category="tools" data-cursor="hover">
               <span class="text-sm font-normal text-ink">Excel (VBA, Power Query)</span>
-              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Analytics</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Analytics &middot; P02</span>
             </div>
             <div class="skill-row is-hidden rounded-xl hairline-all px-4 py-3.5 flex items-center justify-between" data-category="tools" data-cursor="hover">
-              <span class="text-sm font-normal text-ink">Git</span>
-              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Version Control</span>
+              <span class="text-sm font-normal text-ink">Git &amp; GitHub Actions</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Version / CI &middot; P01</span>
             </div>
             <div class="skill-row is-hidden rounded-xl hairline-all px-4 py-3.5 flex items-center justify-between" data-category="tools" data-cursor="hover">
               <span class="text-sm font-normal text-ink">ArcGIS</span>
@@ -1106,14 +1460,210 @@
     </section>
   </main>
 
-  <!-- Minimal Single-Line Colophon (No Bottom Contact Section) -->
+  <!-- Minimal Single-Line Colophon -->
   <footer class="site-reveal draw-hairline-wrap relative z-10">
     <div class="draw-hairline-bar" aria-hidden="true"></div>
     <div class="max-w-7xl mx-auto px-6 md:px-10 py-6 flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-widest text-muted">
       <span>Leo Chai &nbsp;&middot;&nbsp; University of Waterloo</span>
-      <span>Applied Mathematics &amp; Scientific ML</span>
+      <div class="flex items-center gap-5">
+        <button type="button" class="open-resume-trigger hover:text-accent transition-colors uppercase tracking-widest" data-cursor="hover">
+          Resume &nearr;
+        </button>
+        <button id="replay-intro-btn" type="button" class="hover:text-ink transition-colors uppercase tracking-widest" data-cursor="hover">
+          Replay Intro
+        </button>
+      </div>
     </div>
   </footer>
+
+  <!-- ========================================================================
+       INTERACTIVE RESUME MODAL DRAWER (PRINTABLE / SAVE AS PDF)
+       ======================================================================== -->
+  <div
+    id="resume-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="resume-modal-title"
+    aria-hidden="true"
+    class="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 md:p-10"
+  >
+    <div
+      id="resume-modal-backdrop"
+      class="fixed inset-0 bg-black/65 backdrop-blur-sm"
+      aria-hidden="true"
+    ></div>
+
+    <div
+      id="resume-sheet"
+      class="relative z-10 w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl hairline-all shadow-2xl flex flex-col"
+    >
+      <!-- Sticky Top Action Bar -->
+      <div
+        id="resume-modal-bar"
+        class="sticky top-0 z-20 px-6 py-3.5 hairline-b bg-elevated backdrop-blur-md flex flex-wrap items-center justify-between gap-3"
+      >
+        <div class="flex items-center gap-3 font-mono text-xs uppercase tracking-widest">
+          <span id="resume-modal-title" class="text-ink font-medium">Curriculum Vitae</span>
+          <span class="text-muted">&middot;</span>
+          <span class="text-secondary">Leo Chai</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            id="resume-print-btn"
+            type="button"
+            data-cursor="hover"
+            class="px-3.5 py-1.5 rounded-full hairline-all bg-[var(--ink)] text-[var(--bg)] font-mono text-[11px] uppercase tracking-wider hover:bg-[var(--accent)] hover:border-[var(--accent)] hover:text-white transition-colors"
+          >
+            Print / Save PDF
+          </button>
+          <button
+            id="resume-close-btn"
+            type="button"
+            data-cursor="hover"
+            aria-label="Close resume viewer"
+            class="px-3.5 py-1.5 rounded-full hairline-all font-mono text-[11px] uppercase tracking-wider text-secondary hover:text-ink hover:border-[var(--accent)] transition-colors"
+          >
+            Close &times;
+          </button>
+        </div>
+      </div>
+
+      <!-- Crisp 1-Page Editorial Resume Content -->
+      <div class="p-6 sm:p-10 space-y-7 text-ink">
+        <!-- Header -->
+        <div class="pb-5 hairline-b flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <h2 class="text-3xl sm:text-4xl font-light tracking-editorial text-ink">Leo Chai</h2>
+            <p class="text-sm text-secondary mt-1">
+              Applied Mathematics &amp; Scientific Machine Learning &middot; Waterloo, ON
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-secondary">
+            <a href="mailto:cleo00466@gmail.com" class="hover:text-accent underline-offset-4 hover:underline">cleo00466@gmail.com</a>
+            <span>&middot;</span>
+            <a href="https://github.com/leoding66" target="_blank" rel="noopener noreferrer" class="hover:text-accent underline-offset-4 hover:underline">GitHub</a>
+            <span>&middot;</span>
+            <a href="https://www.linkedin.com/in/leo-chai/" target="_blank" rel="noopener noreferrer" class="hover:text-accent underline-offset-4 hover:underline">LinkedIn</a>
+          </div>
+        </div>
+
+        <!-- Education -->
+        <div>
+          <h3 class="font-mono text-[11px] uppercase tracking-widest text-accent mb-2.5">Education</h3>
+          <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+            <p class="text-sm sm:text-base font-medium text-ink">University of Waterloo</p>
+            <p class="font-mono text-xs text-secondary">Waterloo, ON</p>
+          </div>
+          <p class="text-sm text-secondary mt-0.5 italic">
+            Bachelor of Mathematics (Co-op) in Applied Mathematics with Computing &amp; Scientific Machine Learning
+          </p>
+        </div>
+
+        <!-- Technical Skills -->
+        <div class="pt-5 hairline-t">
+          <h3 class="font-mono text-[11px] uppercase tracking-widest text-accent mb-2.5">Technical Skills</h3>
+          <div class="space-y-1.5 text-sm leading-relaxed text-secondary">
+            <p><strong class="font-medium text-ink">Languages:</strong> SQL (PostgreSQL), Python, R, NoSQL (MongoDB)</p>
+            <p><strong class="font-medium text-ink">Libraries &amp; Analytics:</strong> pandas, NumPy, PySpark, scikit-learn, LightGBM, XGBoost, PyTorch, Hugging Face, SciPy, statsmodels, GeoPandas, matplotlib</p>
+            <p><strong class="font-medium text-ink">BI, Cloud &amp; Tools:</strong> Power BI (DAX), Excel (VBA, Power Query), AWS (S3, RDS), dbt, Docker, FastAPI, Git, GitHub Actions, ArcGIS</p>
+          </div>
+        </div>
+
+        <!-- Experience -->
+        <div class="pt-5 hairline-t space-y-4">
+          <h3 class="font-mono text-[11px] uppercase tracking-widest text-accent">Experience</h3>
+
+          <div>
+            <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+              <p class="text-sm sm:text-base font-medium text-ink">Data Analyst &mdash; <span class="font-normal text-secondary">AirBoss of America, Kitchener, ON</span></p>
+              <p class="font-mono text-xs text-secondary">Jan. 2027 &ndash; Apr. 2027</p>
+            </div>
+            <ul class="mt-1.5 list-disc pl-5 space-y-1 text-sm text-secondary">
+              <li>Incoming Winter 2027 intern, focusing on SQL querying, statistical analysis in Python &amp; R, and dashboards.</li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+              <p class="text-sm sm:text-base font-medium text-ink">QA Analyst &mdash; <span class="font-normal text-secondary">University of Waterloo, Waterloo, ON</span></p>
+              <p class="font-mono text-xs text-secondary">May. 2026 &ndash; Aug. 2026</p>
+            </div>
+            <ul class="mt-1.5 list-disc pl-5 space-y-1 text-sm text-secondary">
+              <li>Audited 5 repositories against WCAG 2.1 standards, pulling and logging <strong class="font-medium text-ink">200+ defects</strong> in GitHub and Excel.</li>
+              <li>Fixed D2L Brightspace transcripts and HTML headings, presenting weekly status updates to supervisors.</li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+              <p class="text-sm sm:text-base font-medium text-ink">Board Director &mdash; <span class="font-normal text-secondary">UW Mathematics Society, Waterloo, ON</span></p>
+              <p class="font-mono text-xs text-secondary">Jan. 2026 &ndash; Dec. 2026</p>
+            </div>
+            <ul class="mt-1.5 list-disc pl-5 space-y-1 text-sm text-secondary">
+              <li>Chaired the <strong class="font-medium text-ink">CS Club Financial Oversight Committee</strong>, setting approval thresholds and internal controls for hardware and server purchases.</li>
+              <li>Coordinated 4 final exam review sessions for <strong class="font-medium text-ink">250+ students</strong>, managing bookings, logistics, and feedback analysis.</li>
+              <li>Evaluated and approved society budgets, capital reserves, and student fees, drafting <strong class="font-medium text-ink">MoUs</strong> to govern multi-term club funding.</li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+              <p class="text-sm sm:text-base font-medium text-ink">Assistant Butcher &mdash; <span class="font-normal text-secondary">Longo's, Oakville, ON</span></p>
+              <p class="font-mono text-xs text-secondary">Sep. 2023 &ndash; Sep. 2025</p>
+            </div>
+            <ul class="mt-1.5 list-disc pl-5 space-y-1 text-sm text-secondary">
+              <li>Tracked stock across <strong class="font-medium text-ink">50+ products</strong> to guide weekly orders and optimized daily batch output to cut waste.</li>
+              <li>Operated commercial slicing equipment following strict workplace and food safety protocols while handling custom orders and POS transactions.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Projects -->
+        <div class="pt-5 hairline-t space-y-4">
+          <h3 class="font-mono text-[11px] uppercase tracking-widest text-accent">Projects</h3>
+
+          <div>
+            <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+              <p class="text-sm sm:text-base font-medium text-ink">Butcher &amp; Perishable Retail Demand Forecasting Pipeline</p>
+              <p class="font-mono text-xs text-secondary">Sep. 2026</p>
+            </div>
+            <p class="font-mono text-[11px] text-muted mt-0.5">Python (LightGBM, scikit-learn, SciPy, FastAPI) &middot; SQL &middot; dbt &middot; AWS &middot; Docker &middot; R</p>
+            <ul class="mt-1.5 list-disc pl-5 space-y-1 text-sm text-secondary">
+              <li>Built an idempotent Python and AWS (S3, RDS) pipeline loading <strong class="font-medium text-ink">636K+</strong> perishable retail rows into PostgreSQL, with modular dbt SQL feature marts and automated leakage and schema tests.</li>
+              <li>Trained LightGBM quantile forecasters with Conformalized Quantile Regression against seasonal naive and Ridge baselines under rolling-origin CV, cutting pinball loss by <strong class="font-medium text-ink">39.2%</strong> (R Diebold-Mariano p &lt; 0.001).</li>
+              <li>Formulated a perishable Newsvendor optimizer modeling shelf-life decay, case packs, and markdown salvage to cut spoilage and stockout cost by <strong class="font-medium text-ink">63.8%</strong>, deployed via Dockerized FastAPI with GitHub Actions CI.</li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+              <p class="text-sm sm:text-base font-medium text-ink">Oil Sands Well Log ETL &amp; Subsurface Reservoir Mapping</p>
+              <p class="font-mono text-xs text-secondary">Nov. 2026</p>
+            </div>
+            <p class="font-mono text-[11px] text-muted mt-0.5">Python (lasio, welly, GeoPandas, matplotlib) &middot; SQL (PostgreSQL) &middot; Power BI &middot; Excel</p>
+            <ul class="mt-1.5 list-disc pl-5 space-y-1 text-sm text-secondary">
+              <li>Engineered a Python ETL pipeline ingesting <strong class="font-medium text-ink">24 Athabasca .LAS wells</strong> into a normalized PostgreSQL schema (6 tables, 2 views, 5,488 records), standardizing curves and flagging <strong class="font-medium text-ink">15 signal anomalies</strong> (<strong class="font-medium text-ink">99.2%</strong> data completeness).</li>
+              <li>Automated petrophysical evaluation and spatial mapping to generate 4-track wireline logs, stratigraphic cross-sections, and GeoPandas net-pay isopach maps (<strong class="font-medium text-ink">26.4 m avg. pay</strong>) across McMurray&ndash;Wabiskaw intervals.</li>
+              <li>Developed an interactive Power BI dashboard backed by SQL views with DAX KPIs, geospatial well maps, and anomaly tables, alongside an automated 6-sheet Excel QA reporting pipeline.</li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+              <p class="text-sm sm:text-base font-medium text-ink">Macroeconomic Housing Return, Tail-Risk &amp; Stress-Testing Engine</p>
+              <p class="font-mono text-xs text-secondary">Oct. 2026</p>
+            </div>
+            <p class="font-mono text-[11px] text-muted mt-0.5">Python (PyTorch, Hugging Face, LightGBM, statsmodels, SciPy, scikit-learn)</p>
+            <ul class="mt-1.5 list-disc pl-5 space-y-1 text-sm text-secondary">
+              <li>Built a <strong class="font-medium text-ink">23.2K</strong>-row panel across 82 US metros from 6 FRED and Zillow datasets, pairing real 12-month log-returns with Hugging Face (FinBERT) FOMC sentiment under purged walk-forward CV.</li>
+              <li>Trained a distributional PyTorch GRU against LightGBM and ARIMAX baselines, cutting p05 tail-risk loss up to <strong class="font-medium text-ink">43.7%</strong> and RMSE by <strong class="font-medium text-ink">19.5%</strong> (0.81 ROC-AUC, 0.059 Brier).</li>
+              <li>Built a Student-t copula Monte Carlo engine estimating national Portfolio VaR and 97.5% CVaR under +100/+200 bps mortgage-rate shocks, capturing <strong class="font-medium text-ink">2.6&times;</strong> higher tail risk than independent models.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- ========================================================================
        INTERACTIVE ENGINE: INTRO 3D NAME -> PNG BAKE, 3D MONOLITH & PLOTS
@@ -1132,6 +1682,8 @@
 
       const cursorRing = document.getElementById('cursor-ring');
       const introOverlay = document.getElementById('intro-overlay');
+      const introHint = document.getElementById('intro-hint');
+      const introSkipBtn = document.getElementById('intro-skip-btn');
       const introCanvas = document.getElementById('intro-canvas');
       const introCtx = introCanvas ? introCanvas.getContext('2d') : null;
 
@@ -1150,6 +1702,7 @@
           w: 320,
           h: 240,
           visible: true,
+          dirty: true,
         };
       });
 
@@ -1214,6 +1767,7 @@
           const h = Math.max(150, Math.floor(rect.height || 240));
           pc.w = w;
           pc.h = h;
+          pc.dirty = true;
           pc.canvas.width = Math.floor(w * dpr);
           pc.canvas.height = Math.floor(h * dpr);
           pc.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1245,9 +1799,9 @@
       const NAME_BLAST_SPLIT = 0.15; // Detonation window
       const NAME_HANG_SPLIT = 0.29;  // Zero-G apex window
 
-      // Post-Intro Monolith Click Tempo Constants (Unchanged)
-      const SUCK_DUR = 0.92;    // Slow, weighty inward suction
-      const PAUSE_DUR = 0.34;   // Tense suspended pause at singularity
+      // Post-Intro Monolith Click Tempo Constants (Compresses into 3D Bovine Singularity)
+      const SUCK_DUR = 0.92;    // Slow, weighty inward compression into 3D Cow
+      const PAUSE_DUR = 0.78;   // Dramatic suspended hold so the 3D Cow clearly registers
       const EXPAND_DUR = 10.35; // Rapid ultra-wide outward blast (~0.35s) + slow ~10s graceful return
 
       // 4 Watertight Closed-Loop Integer (p, q) Harmonic Section Presets (Zero Seam Artifacts)
@@ -1329,9 +1883,9 @@
       // Build static topology metadata for ribbons, tendrils, droplets, and architectural arcs
       function buildFluidSculpture() {
         const ribbons = [
-          { idx: 0, uSegs: 60, vSegs: 2, layer: 1, isAccent: false },
-          { idx: 1, uSegs: 56, vSegs: 2, layer: 2, isAccent: true },
-          { idx: 2, uSegs: 44, vSegs: 1, layer: 0, isAccent: false },
+          { idx: 0, uSegs: 76, vSegs: 2, layer: 1, isAccent: false },
+          { idx: 1, uSegs: 68, vSegs: 2, layer: 2, isAccent: true },
+          { idx: 2, uSegs: 48, vSegs: 1, layer: 0, isAccent: false },
         ];
 
         const tendrils = [
@@ -1387,6 +1941,111 @@
         return [x, y, z];
       }
 
+      // Closed Watertight 3D Sculptural Cow Curves (Post-Intro Click Singularity Easter Egg)
+      // Orientation: -x = head/muzzle (facing left), +x = rump/tail, -y = up (horns/back), +y = down (hooves)
+      const COW_CURVES = {
+        ribbons: [
+          // Ribbon 0: Primary Near-Side 3D Cow Silhouette (muzzle, horn, ear, back, tail, hind leg, udder, belly, front leg)
+          [
+            [-1.12, -0.04, -0.14], [-1.14, 0.11, -0.14], [-1.00, 0.17, -0.15],
+            [-0.84, 0.13, -0.16], [-0.72, 0.25, -0.18], [-0.63, 0.30, -0.20],
+            [-0.57, 0.50, -0.20], [-0.58, 0.78, -0.20], [-0.45, 0.78, -0.20], [-0.44, 0.44, -0.20],
+            [-0.24, 0.34, -0.24], [0.06, 0.35, -0.25], [0.28, 0.34, -0.23],
+            [0.36, 0.44, -0.16], [0.46, 0.43, -0.16], [0.51, 0.33, -0.20],
+            [0.59, 0.50, -0.20], [0.62, 0.78, -0.20], [0.75, 0.78, -0.20], [0.74, 0.44, -0.20],
+            [0.83, 0.16, -0.18], [0.89, -0.06, -0.08], [1.01, 0.22, -0.02], [1.07, 0.19, 0.00], [0.94, -0.16, -0.06],
+            [0.82, -0.35, -0.14], [0.56, -0.41, -0.18], [0.16, -0.37, -0.20], [-0.24, -0.38, -0.20],
+            [-0.48, -0.44, -0.18], [-0.61, -0.44, -0.16],
+            [-0.63, -0.57, -0.24], [-0.71, -0.48, -0.18],
+            [-0.77, -0.62, -0.28], [-0.88, -0.77, -0.34], [-0.77, -0.52, -0.20],
+            [-0.89, -0.40, -0.16], [-1.01, -0.22, -0.14],
+          ],
+          // Ribbon 1 (Accent): Far-Side 3D Cow Silhouette with Second Curved Horn & Staggered Far Legs
+          [
+            [-1.10, -0.04, 0.14], [-1.12, 0.11, 0.14], [-0.98, 0.17, 0.15],
+            [-0.82, 0.13, 0.16], [-0.68, 0.25, 0.18], [-0.52, 0.30, 0.20],
+            [-0.41, 0.50, 0.22], [-0.42, 0.77, 0.22], [-0.30, 0.77, 0.22], [-0.30, 0.42, 0.22],
+            [-0.12, 0.33, 0.24], [0.16, 0.34, 0.24], [0.36, 0.32, 0.22],
+            [0.44, 0.50, 0.22], [0.46, 0.77, 0.22], [0.58, 0.77, 0.22], [0.58, 0.42, 0.22],
+            [0.74, 0.16, 0.18], [0.85, -0.12, 0.12],
+            [0.80, -0.34, 0.14], [0.54, -0.40, 0.18], [0.16, -0.36, 0.20], [-0.24, -0.37, 0.20],
+            [-0.46, -0.43, 0.18], [-0.60, -0.44, 0.16],
+            [-0.62, -0.56, 0.24], [-0.70, -0.47, 0.18],
+            [-0.75, -0.61, 0.28], [-0.85, -0.76, 0.35], [-0.76, -0.51, 0.20],
+            [-0.87, -0.39, 0.16], [-0.99, -0.22, 0.14],
+          ],
+          // Ribbon 2: 3D Volumetric Barrel Ribcage & Shoulder Saddle Loop
+          [
+            [-0.46, -0.36, 0.00], [-0.46, -0.06, -0.28], [-0.44, 0.26, -0.14], [-0.44, 0.28, 0.14], [-0.46, -0.06, 0.28],
+            [-0.14, -0.35, 0.22], [0.18, -0.34, 0.24], [0.48, -0.36, 0.16],
+            [0.54, -0.04, 0.27], [0.46, 0.26, 0.14], [0.16, 0.30, 0.22],
+            [-0.14, 0.28, -0.22], [0.18, 0.28, -0.24], [0.50, 0.24, -0.16],
+            [0.54, -0.06, -0.27], [0.48, -0.36, -0.16], [0.16, -0.35, -0.24], [-0.16, -0.36, -0.22],
+          ],
+        ],
+        tendrils: [
+          // Tendril 0 (Accent): Iconic Cow Saddle Spot (Near Flank)
+          [
+            [-0.16, -0.24, -0.25], [0.06, -0.28, -0.26], [0.22, -0.14, -0.27],
+            [0.18, 0.08, -0.27], [-0.04, 0.14, -0.27], [-0.22, 0.02, -0.26],
+          ],
+          // Tendril 1: Bovine Head, Eye & Nostril Contour
+          [
+            [-0.96, -0.18, -0.20], [-0.84, -0.30, -0.21], [-0.74, -0.24, -0.22],
+            [-0.78, -0.08, -0.22], [-0.94, -0.02, -0.20], [-1.04, -0.08, -0.19],
+          ],
+          // Tendril 2: Rear Hip Spot
+          [
+            [0.38, -0.26, -0.23], [0.58, -0.28, -0.21], [0.68, -0.10, -0.22],
+            [0.56, 0.08, -0.23], [0.40, -0.04, -0.24],
+          ],
+          // Tendril 3 (Accent): Hanging Cowbell & Neck Collar
+          [
+            [-0.64, -0.40, -0.18], [-0.66, -0.06, -0.22], [-0.70, 0.24, -0.08],
+            [-0.76, 0.36, 0.00], [-0.64, 0.36, 0.00], [-0.68, 0.22, 0.08],
+            [-0.64, -0.06, 0.22], [-0.62, -0.40, 0.18],
+          ],
+        ],
+      };
+
+      const COW_RIBBON_WIDTHS = [0.046, 0.042, 0.052];
+
+      function evalClosedPolyline(pts, u, flowT) {
+        const n = pts.length;
+        const t = (((u / (Math.PI * 2)) % 1) + 1) % 1 * n;
+        const i1 = Math.floor(t) % n;
+        const f = t - Math.floor(t);
+        const i0 = (i1 - 1 + n) % n;
+        const i2 = (i1 + 1) % n;
+        const i3 = (i1 + 2) % n;
+
+        const p0 = pts[i0], p1 = pts[i1], p2 = pts[i2], p3 = pts[i3];
+        const f2 = f * f;
+        const f3 = f2 * f;
+
+        // Crisp 55% linear + 45% Catmull-Rom blend keeps cow horns, hooves & tail sharp yet C1-smooth
+        const res = [0, 0, 0];
+        for (let a = 0; a < 3; a++) {
+          const lin = p1[a] + (p2[a] - p1[a]) * f;
+          const cr = 0.5 * (
+            (2 * p1[a])
+            + (-p0[a] + p2[a]) * f
+            + (2 * p0[a] - 5 * p1[a] + 4 * p2[a] - p3[a]) * f2
+            + (-p0[a] + 3 * p1[a] - 3 * p2[a] + p3[a]) * f3
+          );
+          res[a] = lin * 0.55 + cr * 0.45;
+        }
+        // Subtle living micro-shimmer along the ribbons
+        const shimmer = 0.007 * Math.sin(u * 5 - flowT * 1.6);
+        res[2] += shimmer;
+        return res;
+      }
+
+      function wrapAnglePi(a) {
+        const twoPi = Math.PI * 2;
+        return (((a + Math.PI) % twoPi) + twoPi) % twoPi - Math.PI;
+      }
+
       const monolith = {
         baseTime: 0,
         flowTime: 0,
@@ -1400,6 +2059,7 @@
         prevScale: prefersReducedMotion ? 1 : 0.14,
         scaleVel: 0,
         wireframe: 0,
+        cowMorph: 0,
         layerBurst: prefersReducedMotion ? 0 : -0.78,
         twist: prefersReducedMotion ? 0 : 1.95,
         pullToView: 0,
@@ -1434,7 +2094,7 @@
         arcs: fluidGeo.arcs,
       };
 
-      // Evaluate convex-blended watertight 3D spine across active closed integer (p, q) presets
+      // Evaluate convex-blended watertight 3D spine across active closed integer (p, q) presets + Bovine Singularity
       function evalBlendedSpine(kind, idx, u, flowT, waveBoost, activePresets) {
         let bx = 0, by = 0, bz = 0;
         const sm = monolith.skillMod;
@@ -1449,6 +2109,13 @@
           bx += pt[0] * item.w;
           by += pt[1] * item.w;
           bz += pt[2] * item.w;
+        }
+        const cw = monolith.cowMorph;
+        if (cw > 0.001 && COW_CURVES[kind] && COW_CURVES[kind][idx]) {
+          const cpt = evalClosedPolyline(COW_CURVES[kind][idx], u, flowT);
+          bx = bx * (1 - cw) + cpt[0] * cw;
+          by = by * (1 - cw) + cpt[1] * cw;
+          bz = bz * (1 - cw) + cpt[2] * cw;
         }
         return [bx, by, bz];
       }
@@ -1476,10 +2143,13 @@
         }
 
         if (hudModeEl) {
-          const modeLabel = monolith.activeSection === 'skills'
-            ? (SKILL_RESONANCE[monolith.activeSkill] ? SKILL_RESONANCE[monolith.activeSkill].label : 'RESONANCE')
-            : SCULPTURE_PRESETS[monolith.activeSection].label;
+          const modeLabel = monolith.cowMorph > 0.35
+            ? 'BOVINE SINGULARITY'
+            : (monolith.activeSection === 'skills'
+              ? (SKILL_RESONANCE[monolith.activeSkill] ? SKILL_RESONANCE[monolith.activeSkill].label : 'RESONANCE')
+              : SCULPTURE_PRESETS[monolith.activeSection].label);
           hudModeEl.textContent = `MODE: ${modeLabel}`;
+          hudModeEl.style.color = monolith.cowMorph > 0.35 ? 'var(--accent)' : '';
         }
 
         if (hudPhaseEl) {
@@ -1689,17 +2359,19 @@
             monolith.shockwave = 0;
           }
         } else if (monolith.phase === 'suck') {
+          // Post-intro click: coil & compress smoothly into compact 3D Bovine Singularity
           monolith.phaseTime += dt;
           const u = Math.min(1, monolith.phaseTime / SUCK_DUR);
           const ease = u * u * (3 - 2 * u);
 
-          monolith.scale = monolith.startScale + (0.14 - monolith.startScale) * ease;
-          monolith.layerBurst = -0.74 * ease;
-          monolith.twist = 1.95 * ease;
-          monolith.pullToView = 0.72 * ease;
-          monolith.tremor = 0.25 * u * u;
+          monolith.cowMorph = ease;
+          monolith.scale = monolith.startScale + (0.46 - monolith.startScale) * ease;
+          monolith.layerBurst = -0.10 * ease;
+          monolith.twist = 0.65 * Math.sin(u * Math.PI);
+          monolith.pullToView = 1.0 * ease;
+          monolith.tremor = 0.14 * u * u;
           monolith.coreGlow = 0.65 * ease;
-          monolith.waveBoost = 0.85 * ease;
+          monolith.waveBoost = 0.35 * (1 - ease);
           monolith.shockwave = 0;
 
           if (u >= 1) {
@@ -1707,16 +2379,18 @@
             monolith.phaseTime = 0;
           }
         } else if (monolith.phase === 'pause') {
+          // Suspended dramatic hold as a crisp glowing 3D Cow before detonation
           monolith.phaseTime += dt;
           const u = Math.min(1, monolith.phaseTime / PAUSE_DUR);
 
-          monolith.scale = 0.14 - Math.sin(u * Math.PI) * 0.02;
-          monolith.layerBurst = -0.78;
-          monolith.twist = 1.95 + u * 0.3;
-          monolith.pullToView = 0.72;
-          monolith.tremor = 0.55 + 0.45 * u;
+          monolith.cowMorph = 1;
+          monolith.scale = 0.46 - Math.sin(u * Math.PI) * 0.025;
+          monolith.layerBurst = -0.10;
+          monolith.twist = 0;
+          monolith.pullToView = 1.0;
+          monolith.tremor = 0.12 + 0.28 * u * u;
           monolith.coreGlow = 0.85 + 0.15 * Math.sin(u * Math.PI * 3);
-          monolith.waveBoost = 1.15;
+          monolith.waveBoost = 0.12;
 
           if (u >= 1) {
             monolith.phase = 'expand';
@@ -1732,21 +2406,25 @@
           if (u < blastSplit) {
             const b = u / blastSplit;
             const bEase = 1 - Math.pow(1 - b, 3.2);
-            monolith.scale = 0.14 + (peakScale - 0.14) * bEase;
-            monolith.layerBurst = -0.78 + (peakLayerBurst + 0.78) * bEase;
-            monolith.twist = 2.25 * (1 - bEase * 0.55);
-            monolith.pullToView = 0.72 * (1 - bEase * 0.25);
-            monolith.tremor = 0.4 * (1 - bEase);
+            monolith.cowMorph = 1 - bEase * 0.18;
+            monolith.scale = 0.46 + (peakScale - 0.46) * bEase;
+            monolith.layerBurst = -0.10 + (peakLayerBurst + 0.10) * bEase;
+            monolith.twist = 1.65 * bEase;
+            monolith.pullToView = 1.0 * (1 - bEase * 0.25);
+            monolith.tremor = 0.35 * (1 - bEase);
             monolith.coreGlow = 1.0 - bEase * 0.35;
-            monolith.waveBoost = 1.15 + bEase * 1.65;
+            monolith.waveBoost = 0.45 + bEase * 2.35;
           } else {
             const r = (u - blastSplit) / (1 - blastSplit);
             const smooth = r * r * (3 - 2 * r);
             const rEase = smooth * 0.45 + (1 - Math.pow(1 - r, 2.15)) * 0.55;
+            // Dissolve Cow silhouette smoothly back into fluid knot over early reformation
+            const cowFade = Math.max(0, 1 - r / 0.42);
+            monolith.cowMorph = 0.82 * cowFade * cowFade * (3 - 2 * cowFade);
             monolith.scale = peakScale + (1.0 - peakScale) * rEase;
             monolith.layerBurst = peakLayerBurst * (1 - rEase);
-            monolith.twist = 1.01 * (1 - rEase);
-            monolith.pullToView = 0.54 * (1 - rEase);
+            monolith.twist = 1.65 * (1 - rEase);
+            monolith.pullToView = 0.75 * (1 - rEase);
             monolith.tremor = 0;
             monolith.coreGlow = 0.65 * Math.pow(1 - r, 1.8);
             monolith.waveBoost = 2.8 * (1 - rEase);
@@ -1757,6 +2435,7 @@
           if (u >= 1) {
             monolith.phase = 'idle';
             monolith.phaseTime = 0;
+            monolith.cowMorph = 0;
             monolith.scale = 1;
             monolith.layerBurst = 0;
             monolith.twist = 0;
@@ -1767,6 +2446,7 @@
             monolith.shockwave = 0;
           }
         } else {
+          monolith.cowMorph = 0;
           monolith.scale = 1 + monolith.skillRipple * 0.035;
           monolith.layerBurst = monolith.skillRipple * 0.06;
           monolith.waveBoost = monolith.flowSurge * 0.38 + monolith.skillRipple * 0.55;
@@ -1798,7 +2478,7 @@
 
         const pal = getPalette();
         const maxDim = Math.max(w, h);
-        const baseR = maxDim * 0.49;
+        const baseR = w < 640 ? Math.min(w * 0.56, maxDim * 0.36) : maxDim * 0.49;
         const R = baseR * monolith.scale;
         const fov = maxDim * 1.48;
         const nearClip = -fov * 0.74;
@@ -1834,29 +2514,57 @@
         const tensionMul = 1 + (monolith.skillMod.tension - 1) * skillW;
         const skillTwistOff = monolith.skillMod.twistOff * skillW;
 
-        // Keep sculpture anchored to exact right-edge coordinates (w * 0.84, h * 0.32)
+        // Keep sculpture anchored to right-edge coordinates, pulling cleanly into view for the 3D Cow Singularity
         const pull = monolith.pullToView;
+        const cw = monolith.cowMorph;
         const mouseShift = monolith.phase === 'intro_compressed' ? 10 : 24;
         const restX = w * 0.84 + mx * mouseShift;
         const restY = h * 0.32 + my * mouseShift;
 
         const jitterX = monolith.tremor > 0 ? Math.sin(state.time * 67) * 4.5 * monolith.tremor : 0;
         const jitterY = monolith.tremor > 0 ? Math.cos(state.time * 73) * 4.5 * monolith.tremor : 0;
-        const cx = restX - w * 0.035 * pull + jitterX;
-        const cy = restY + h * 0.04 * pull + jitterY;
+        const cowPullX = cw * (w < 640 ? w * 0.30 : w * 0.14);
+        const cowPullY = cw * (h * 0.14);
+        const cx = restX - w * 0.035 * pull - cowPullX + jitterX;
+        const cy = restY + h * 0.04 * pull + cowPullY + jitterY;
         monolith.screenX = cx;
         monolith.screenY = cy;
 
-        function getLayerScale(layer) {
-          if (monolith.layerBurst >= 0) {
-            return R * (1 + layer * 0.26 * monolith.layerBurst);
+        if (introHint && !introCompleted) {
+          const showHint = monolith.phase === 'intro_compressed';
+          introHint.classList.toggle('is-hidden', !showHint);
+          if (showHint) {
+            const clampedX = Math.max(115, Math.min(w - 115, cx));
+            const clampedY = Math.max(40, Math.min(h - 118, cy + Math.max(48, R * 0.85)));
+            introHint.style.left = clampedX.toFixed(1) + 'px';
+            introHint.style.top = clampedY.toFixed(1) + 'px';
           }
-          return R * (1 + (layer - 1.15) * 0.24 * monolith.layerBurst);
         }
 
-        const globalRx = 0.42 + monolith.scrollRotX + my * 0.24 + Math.sin(bt * 1.1) * 0.05 + monolith.twist * 0.42;
-        const globalRy = -0.52 + monolith.scrollRotY + mx * 0.28 + bt * 0.32 + monolith.twist * 1.18;
-        const globalRz = 0.22 + monolith.scrollRotZ + Math.cos(bt * 0.8) * 0.04 - monolith.twist * 0.36;
+        function getLayerScale(layer) {
+          const effBurst = monolith.layerBurst * (1 - cw * 0.82);
+          if (effBurst >= 0) {
+            return R * (1 + layer * 0.26 * effBurst);
+          }
+          return R * (1 + (layer - 1.15) * 0.24 * effBurst);
+        }
+
+        const rawRx = 0.42 + monolith.scrollRotX + my * 0.24 + Math.sin(bt * 1.1) * 0.05 + monolith.twist * 0.42;
+        const rawRy = -0.52 + monolith.scrollRotY + mx * 0.28 + bt * 0.32 + monolith.twist * 1.18;
+        const rawRz = 0.22 + monolith.scrollRotZ + Math.cos(bt * 0.8) * 0.04 - monolith.twist * 0.36;
+
+        let globalRx = rawRx;
+        let globalRy = rawRy;
+        let globalRz = rawRz;
+        if (cw > 0.001) {
+          // Smoothly align upright into a crisp 3/4 sculptural profile so the 3D Cow is always unmistakable
+          const cowRx = 0.08 + my * 0.16;
+          const cowRy = -0.28 + mx * 0.32 + Math.sin(state.time * 2.4) * 0.10;
+          const cowRz = 0.0;
+          globalRx = wrapAnglePi(rawRx) * (1 - cw) + cowRx * cw;
+          globalRy = wrapAnglePi(rawRy) * (1 - cw) + cowRy * cw;
+          globalRz = wrapAnglePi(rawRz) * (1 - cw) + cowRz * cw;
+        }
         monolith.eulerX = globalRx;
         monolith.eulerY = globalRy;
 
@@ -1924,9 +2632,10 @@
         monolith.ribbons.forEach((rib) => {
           const lScale = getLayerScale(rib.layer);
           const twistMul = rib.layer === 0 ? 0.55 : rib.layer === 1 ? 1.0 : 1.45;
-          const rx = globalRx + monolith.twist * 0.22 * (twistMul - 1);
-          const ry = globalRy + monolith.twist * 0.48 * (twistMul - 1);
-          const rz = globalRz - monolith.twist * 0.20 * (twistMul - 1);
+          const twistDiff = (twistMul - 1) * (1 - cw);
+          const rx = globalRx + monolith.twist * 0.22 * twistDiff;
+          const ry = globalRy + monolith.twist * 0.48 * twistDiff;
+          const rz = globalRz - monolith.twist * 0.20 * twistDiff;
 
           const uSegs = rib.uSegs;
           const vSegs = rib.vSegs;
@@ -1992,7 +2701,9 @@
             const vy = -ny0 * st + by * ct;
             const vz = -nz0 * st + bz * ct;
 
-            const finalHalfW = halfW * (1 + waveBoost * 0.18) * (1 / Math.sqrt(tensionMul));
+            const fluidHalfW = halfW * (1 + waveBoost * 0.18) * (1 / Math.sqrt(tensionMul));
+            const cowW = COW_RIBBON_WIDTHS[rib.idx] || 0.046;
+            const finalHalfW = fluidHalfW * (1 - cw) + cowW * cw;
 
             const row = new Array(cols);
             for (let iv = 0; iv < cols; iv++) {
@@ -2003,7 +2714,7 @@
                 const rc = item.preset.ribbons[rib.idx];
                 crossRip += Math.sin(u * (rc.waveFreq + 1) - flowT * rc.waveSpeed * 1.15 + v * 1.35) * item.w;
               }
-              const bulge = camber * tensionMul * (1 - v * v) * swellAvg + crossRip * 0.032 * (1 + waveBoost);
+              const bulge = (camber * tensionMul * (1 - v * v) * swellAvg + crossRip * 0.032 * (1 + waveBoost)) * (1 - cw * 0.88);
 
               const px = (c0[0] + ux * (v * finalHalfW) + vx * bulge) * lScale;
               const py = (c0[1] + uy * (v * finalHalfW) + vy * bulge) * lScale;
@@ -2215,9 +2926,9 @@
             if (!penDown) { ctx.moveTo(sx, sy); penDown = true; }
             else { ctx.lineTo(sx, sy); }
           }
-          const borderAlpha = (rb.isAccent ? 0.34 : 0.20) * (1 - wf * 0.42);
+          const borderAlpha = Math.min(0.85, (rb.isAccent ? 0.34 : 0.20) * (1 + cw * 1.25) * (1 - wf * 0.42));
           ctx.strokeStyle = prefix + borderAlpha.toFixed(3) + ')';
-          ctx.lineWidth = (rb.isAccent ? 1.05 : 0.75) * (1 - wf * 0.32);
+          ctx.lineWidth = (rb.isAccent ? 1.05 : 0.75) * (1 + cw * 0.35) * (1 - wf * 0.32);
           ctx.stroke();
         });
 
@@ -2246,9 +2957,9 @@
             if (!penDown) { ctx.moveTo(pt.x, pt.y); penDown = true; }
             else { ctx.lineTo(pt.x, pt.y); }
           }
-          const tdAlpha = (td.isAccent ? 0.26 : 0.14) * (1 - wf * 0.34);
+          const tdAlpha = Math.min(0.82, (td.isAccent ? 0.26 : 0.14) * (1 + cw * 1.55) * (1 - wf * 0.34));
           ctx.strokeStyle = prefix + tdAlpha.toFixed(3) + ')';
-          ctx.lineWidth = (td.isAccent ? 0.9 : 0.65) * (1 - wf * 0.25);
+          ctx.lineWidth = (td.isAccent ? 0.9 : 0.65) * (1 + cw * 0.35) * (1 - wf * 0.25);
           ctx.stroke();
 
           for (let k = 0; k < 2; k++) {
@@ -2844,11 +3555,13 @@
       function finishIntro() {
         if (introCompleted) return;
         introCompleted = true;
+        try { sessionStorage.setItem('lc_intro_seen', '1'); } catch (_) {}
         revealWebsiteNow();
 
         // Ensure fluid sculpture settles cleanly into resting idle state
         monolith.phase = 'idle';
         monolith.phaseTime = 0;
+        monolith.cowMorph = 0;
         monolith.scale = 1;
         monolith.layerBurst = 0;
         monolith.twist = 0;
@@ -2868,6 +3581,12 @@
         if (introCtx) {
           introCtx.clearRect(0, 0, introDim.w, introDim.h);
         }
+        if (introHint) {
+          introHint.classList.add('is-hidden');
+        }
+        if (introSkipBtn) {
+          introSkipBtn.style.display = 'none';
+        }
         if (introOverlay) {
           introOverlay.classList.add('is-done');
           introOverlay.style.cursor = 'default';
@@ -2877,6 +3596,7 @@
         if (cursorRing) {
           cursorRing.classList.remove('is-hovering');
         }
+        projectCanvases.forEach((pc) => { pc.dirty = true; });
         updateTelemetryHUD(true);
       }
 
@@ -2908,6 +3628,7 @@
         monolith.phase = 'intro_suck';
         monolith.phaseTime = 0;
         monolith.introHovered = false;
+        if (introHint) introHint.classList.add('is-hidden');
         if (introOverlay) introOverlay.style.cursor = 'default';
         if (cursorRing) cursorRing.classList.remove('is-hovering');
       }
@@ -3084,6 +3805,8 @@
       };
       const fractileSlider = document.getElementById('sim-fractile-slider');
       const fractileValEl = document.getElementById('sim-fractile-val');
+      const simCostFormulaEl = document.getElementById('sim-cost-formula');
+      const forecastPresetBtns = Array.from(document.querySelectorAll('.forecast-preset'));
       const simQStarEl = document.getElementById('sim-qstar');
       const simSpoilageEl = document.getElementById('sim-spoilage');
       const simStockoutEl = document.getElementById('sim-stockout');
@@ -3097,12 +3820,16 @@
         const costRed = Math.max(12.4, 63.8 - (175 + asym) * dev * dev);
         const qPct = Math.round(f * 100);
         const nearOpt = Math.abs(dev) <= 0.045;
-        return { spoilagePct, stockoutPct, costRed, qPct, nearOpt };
+        const cuCoRatio = f / Math.max(0.05, 1 - f);
+        return { spoilagePct, stockoutPct, costRed, qPct, nearOpt, cuCoRatio };
       }
 
       function updateForecastUI(f) {
         const m = computeForecastMetrics(f);
         if (fractileValEl) fractileValEl.textContent = f.toFixed(2);
+        if (simCostFormulaEl) {
+          simCostFormulaEl.textContent = `f* = cu/(cu+co) = ${f.toFixed(2)} \u00b7 cu/co ${m.cuCoRatio.toFixed(1)}\u00d7`;
+        }
         if (simQStarEl) simQStarEl.textContent = `p${m.qPct}`;
         if (simSpoilageEl) simSpoilageEl.textContent = `${m.spoilagePct.toFixed(1)}%`;
         if (simStockoutEl) simStockoutEl.textContent = `${m.stockoutPct.toFixed(1)}%`;
@@ -3111,7 +3838,23 @@
           simCostEl.classList.toggle('text-accent', m.nearOpt);
           simCostEl.classList.toggle('text-ink', !m.nearOpt);
         }
+        forecastPresetBtns.forEach((btn) => {
+          const target = parseFloat(btn.getAttribute('data-fractile') || '0.68');
+          const active = Math.abs(target - f) < 0.015;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        if (projectCanvases[0]) projectCanvases[0].dirty = true;
       }
+
+      forecastPresetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = parseFloat(btn.getAttribute('data-fractile') || '0.68');
+          simForecast.fractile = Math.max(0.25, Math.min(0.90, val));
+          if (fractileSlider) fractileSlider.value = simForecast.fractile.toFixed(2);
+          updateForecastUI(simForecast.fractile);
+        });
+      });
 
       if (fractileSlider) {
         fractileSlider.addEventListener('input', () => {
@@ -3143,7 +3886,7 @@
           if (!simForecast.dragging) return;
           updateFractileFromPointer(e);
         });
-        const stopDrag = () => { simForecast.dragging = false; };
+        const stopDrag = () => { simForecast.dragging = false; if (projectCanvases[0]) projectCanvases[0].dirty = true; };
         canvas0.addEventListener('pointerup', stopDrag);
         canvas0.addEventListener('pointercancel', stopDrag);
       }
@@ -3154,7 +3897,7 @@
         const w = pc.w, h = pc.h;
         ctx.clearRect(0, 0, w, h);
 
-        const padL = 36, padR = 16, padT = 20, padB = 34;
+        const padL = 36, padR = 16, padT = 22, padB = 34;
         const plotW = Math.max(40, w - padL - padR);
         const plotH = Math.max(40, h - padT - padB);
 
@@ -3195,6 +3938,25 @@
         const qNorm = Math.max(0.14, Math.min(0.92, 0.16 + f * 0.74));
         const qStarY = padT + (1 - qNorm) * plotH;
 
+        // Vertical Forecast Horizon Divider between Historical Actuals & Rolling-Origin Forecast
+        const horizonX = padL + 8.5 * stepX;
+        ctx.fillStyle = pal.ink + '0.03)';
+        ctx.fillRect(horizonX, padT, padL + plotW - horizonX, plotH);
+        ctx.beginPath();
+        ctx.moveTo(horizonX, padT);
+        ctx.lineTo(horizonX, padT + plotH);
+        ctx.strokeStyle = pal.ink + '0.26)';
+        ctx.lineWidth = 0.85;
+        ctx.setLineDash([2, 3]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.font = '8.5px "JetBrains Mono", monospace';
+        ctx.fillStyle = pal.ink + '0.45)';
+        ctx.fillText('ACTUALS', padL + 4, padT - 6);
+        ctx.fillStyle = pal.accent + '0.82)';
+        ctx.fillText('FORECAST \u2192', horizonX + 5, padT - 6);
+
         // CQR p10-p90 ribbon
         ctx.beginPath();
         pts.forEach((p, idx) => {
@@ -3205,10 +3967,10 @@
           ctx.lineTo(pts[idx].x, pts[idx].p10);
         }
         ctx.closePath();
-        ctx.fillStyle = pal.accent + '0.13)';
+        ctx.fillStyle = pal.accent + '0.11)';
         ctx.fill();
 
-        // Subtle shading showing stockout exposure where p90 rises above Q*
+        // Stockout Exposure (where upper demand p90 rises above Q*)
         ctx.save();
         ctx.beginPath();
         ctx.rect(padL, padT, plotW, Math.max(0, qStarY - padT));
@@ -3222,7 +3984,25 @@
           ctx.lineTo(pts[idx].x, Math.min(pts[idx].p10, qStarY));
         }
         ctx.closePath();
-        ctx.fillStyle = pal.accent + '0.14)';
+        ctx.fillStyle = pal.accent + '0.18)';
+        ctx.fill();
+        ctx.restore();
+
+        // Spoilage Exposure (excess order Q* above lower demand p10)
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(padL, qStarY, plotW, Math.max(0, padT + plotH - qStarY));
+        ctx.clip();
+        ctx.beginPath();
+        pts.forEach((p, idx) => {
+          if (idx === 0) ctx.moveTo(p.x, Math.max(p.p90, qStarY));
+          else ctx.lineTo(p.x, Math.max(p.p90, qStarY));
+        });
+        for (let idx = pts.length - 1; idx >= 0; idx--) {
+          ctx.lineTo(pts[idx].x, pts[idx].p10);
+        }
+        ctx.closePath();
+        ctx.fillStyle = pal.ink + '0.09)';
         ctx.fill();
         ctx.restore();
 
@@ -3252,15 +4032,15 @@
         ctx.beginPath();
         ctx.moveTo(padL, qStarY);
         ctx.lineTo(padL + plotW, qStarY);
-        ctx.strokeStyle = pal.ink + (simForecast.dragging ? '0.90)' : '0.68)');
-        ctx.lineWidth = simForecast.dragging ? 1.5 : 1.15;
+        ctx.strokeStyle = pal.ink + (simForecast.dragging ? '0.92)' : '0.70)');
+        ctx.lineWidth = simForecast.dragging ? 1.55 : 1.15;
         ctx.setLineDash([5, 3]);
         ctx.stroke();
         ctx.setLineDash([]);
 
         // Interactive Q* grip marker on left edge
         ctx.beginPath();
-        ctx.arc(padL, qStarY, simForecast.dragging ? 4.2 : 3.2, 0, Math.PI * 2);
+        ctx.arc(padL, qStarY, simForecast.dragging ? 4.4 : 3.3, 0, Math.PI * 2);
         ctx.fillStyle = pal.accent + '0.95)';
         ctx.fill();
 
@@ -3268,13 +4048,13 @@
           if (p.obs === null) return;
           ctx.beginPath();
           ctx.arc(p.x, p.obs, 2.7, 0, Math.PI * 2);
-          ctx.fillStyle = pal.ink + '0.85)';
+          ctx.fillStyle = pal.ink + '0.88)';
           ctx.fill();
         });
 
         const metrics = computeForecastMetrics(f);
         ctx.font = '10px "JetBrains Mono", monospace';
-        ctx.fillStyle = pal.ink + '0.55)';
+        ctx.fillStyle = pal.ink + '0.58)';
         ctx.fillText('p90', 6, padT + 14);
         ctx.fillText('p10', 6, padT + plotH - 4);
 
@@ -3282,70 +4062,173 @@
         ctx.fillStyle = pal.accent + '0.95)';
         ctx.fillText(`Q* (p${metrics.qPct}) \u2195`, padL + plotW - 76, labelY);
 
-        ctx.fillStyle = pal.ink + '0.62)';
+        ctx.fillStyle = pal.ink + '0.65)';
         ctx.fillText(`Pinball -39.2%  \u00b7  Cost -${metrics.costRed.toFixed(1)}%`, padL, h - 10);
       }
 
-      // --- 4B. FIG. 02.2: Athabasca 4-Track Wireline Log & Isopach Inspector ---
+      // --- 4B. FIG. 02.2: Athabasca 4-Track Wireline Log & Clickable 24-Well Isopach ---
+      const wellNodes = Array.from({ length: 24 }, (_, k) => {
+        const angle = k * 2.39996;
+        const rad = Math.sqrt((k + 0.5) / 24);
+        const seed = (k + 1) * 1.6180339;
+        const isAnomaly = k % 5 === 0;
+        const isCorePay = rad < 0.64;
+        const payTop = isCorePay ? 0.29 + ((seed * 3.1) % 1) * 0.08 : 0.39 + ((seed * 2.7) % 1) * 0.08;
+        const paySpan = isCorePay ? 0.34 + ((seed * 5.3) % 1) * 0.11 : 0.18 + ((seed * 4.1) % 1) * 0.09;
+        const payBot = Math.min(0.86, payTop + paySpan);
+        const payMeters = 16.4 + (payBot - payTop) * 44.0;
+        const anomDepth = 0.18 + ((seed * 7.7) % 1) * 0.14;
+        return {
+          k,
+          id: `ATH-${String(k + 1).padStart(2, '0')}`,
+          angle,
+          rad,
+          isAnomaly,
+          isCorePay,
+          payTop,
+          payBot,
+          payMeters,
+          anomDepth,
+          phase: ((seed * 11.3) % 1) * Math.PI * 2,
+        };
+      });
+
       const simWell = {
         active: false,
+        wellIdx: 6, // ATH-07 default core pay well
         depthNorm: 0.50,
         smoothDepth: 0.50,
+        lastLayout: null,
       };
       const wellReadoutEl = document.getElementById('sim-well-readout');
       const wellZoneEl = document.getElementById('sim-well-zone');
+      const wellIdEl = document.getElementById('sim-well-id');
+      const wellNextBtn = document.getElementById('sim-well-next');
+      const depthSlider = document.getElementById('sim-depth-slider');
+      const depthValEl = document.getElementById('sim-depth-val');
 
-      function evalWellCurves(v) {
-        const inPay = v > 0.34 && v < 0.72;
-        const grNorm = Math.max(0.08, Math.min(0.92, 0.5 + 0.32 * Math.sin(v * 19 + 0.4) * Math.cos(v * 7)));
-        const resNorm = Math.max(0.08, Math.min(0.92, inPay ? 0.76 + 0.16 * Math.sin(v * 25) : 0.25 + 0.12 * Math.cos(v * 14)));
-        const phiNorm = Math.max(0.08, Math.min(0.92, inPay ? 0.72 + 0.14 * Math.cos(v * 21) : 0.28 + 0.1 * Math.sin(v * 12)));
-        const payNorm = inPay ? 0.82 : 0.12;
+      function getSelectedWell() {
+        return wellNodes[simWell.wellIdx] || wellNodes[0];
+      }
+
+      function evalWellCurves(v, well) {
+        const wObj = well || getSelectedWell();
+        const inPay = v > wObj.payTop && v < wObj.payBot;
+        const ph = wObj.phase;
+        const grNorm = Math.max(0.08, Math.min(0.92, (inPay ? 0.32 : 0.62) + 0.24 * Math.sin(v * 19 + ph) * Math.cos(v * 7 + ph * 0.5)));
+        const resNorm = Math.max(0.08, Math.min(0.92, inPay ? 0.76 + 0.15 * Math.sin(v * 25 + ph) : 0.24 + 0.12 * Math.cos(v * 14 + ph)));
+        const phiNorm = Math.max(0.08, Math.min(0.92, inPay ? 0.72 + 0.14 * Math.cos(v * 21 - ph) : 0.28 + 0.10 * Math.sin(v * 12 + ph)));
+        const payNorm = inPay ? 0.84 : 0.12;
         const depthM = 285.0 + v * 115.0;
         const grAPI = 18 + grNorm * 112;
         const resOhm = Math.pow(10, 0.2 + resNorm * 2.1);
         const phiPct = 6 + phiNorm * 30;
-        const nearAnomaly = Math.abs(v - 0.22) < 0.055;
+        const nearAnomaly = wObj.isAnomaly && Math.abs(v - wObj.anomDepth) < 0.055;
         return { inPay, grNorm, resNorm, phiNorm, payNorm, depthM, grAPI, resOhm, phiPct, nearAnomaly };
       }
 
-      // Deterministic metadata for 24 Athabasca wells so hover depth highlights matching wells
-      const wellNodes = Array.from({ length: 24 }, (_, k) => {
-        const angle = k * 2.39996;
-        const rad = Math.sqrt((k + 0.5) / 24);
-        return {
-          k,
-          angle,
-          rad,
-          isAnomaly: k % 5 === 0,
-          isCorePay: rad < 0.64,
-        };
-      });
+      function updateWellMetaUI() {
+        const wObj = getSelectedWell();
+        const sample = evalWellCurves(simWell.depthNorm, wObj);
+        if (wellIdEl) {
+          wellIdEl.textContent = `${wObj.id} \u00b7 ${wObj.payMeters.toFixed(1)}m PAY${wObj.isAnomaly ? ' \u00b7 ! QA' : ''}`;
+        }
+        if (depthValEl) {
+          depthValEl.textContent = `${sample.depthM.toFixed(1)}m`;
+        }
+        if (wellReadoutEl) {
+          wellReadoutEl.textContent = simWell.active
+            ? `DEPTH ${sample.depthM.toFixed(1)}m \u00b7 GR ${Math.round(sample.grAPI)} API \u00b7 RES ${Math.round(sample.resOhm)}\u03a9 \u00b7 PHI ${Math.round(sample.phiPct)}%`
+            : `CLICK WELL ON MAP OR SCRUB DEPTH \u00b7 24 WELLS \u00b7 26.4m AVG`;
+        }
+        if (wellZoneEl) {
+          const zoneText = sample.nearAnomaly ? '\u26a0 ANOMALY' : (simWell.active ? (sample.inPay ? 'NET PAY' : 'SHALE') : (wObj.isCorePay ? 'McMURRAY' : 'WABISKAW'));
+          wellZoneEl.textContent = zoneText;
+          wellZoneEl.classList.toggle('text-accent', sample.inPay || sample.nearAnomaly || !simWell.active);
+          wellZoneEl.classList.toggle('text-secondary', simWell.active && !sample.inPay && !sample.nearAnomaly);
+        }
+        if (projectCanvases[1]) projectCanvases[1].dirty = true;
+      }
+
+      function selectWellByIndex(idx) {
+        simWell.wellIdx = ((idx % wellNodes.length) + wellNodes.length) % wellNodes.length;
+        const wObj = getSelectedWell();
+        if (wObj.isAnomaly) {
+          simWell.depthNorm = wObj.anomDepth;
+          simWell.active = true;
+          if (depthSlider) depthSlider.value = simWell.depthNorm.toFixed(2);
+        }
+        updateWellMetaUI();
+      }
+
+      if (wellNextBtn) {
+        wellNextBtn.addEventListener('click', () => {
+          selectWellByIndex(simWell.wellIdx + 1);
+        });
+      }
+
+      if (depthSlider) {
+        depthSlider.addEventListener('input', () => {
+          simWell.depthNorm = Math.max(0, Math.min(1, parseFloat(depthSlider.value) || 0.5));
+          simWell.active = true;
+          updateWellMetaUI();
+        });
+      }
 
       const canvas1 = projectCanvases[1] && projectCanvases[1].canvas;
       if (canvas1) {
-        function updateWellPointer(e) {
+        function hitTestWellNode(localX, localY) {
+          const lay = simWell.lastLayout;
+          if (!lay || localX < lay.splitX - 6) return -1;
+          let bestIdx = -1;
+          let bestDist = 24;
+          wellNodes.forEach((wn) => {
+            const wx = lay.isoCx + Math.cos(wn.angle) * wn.rad * (lay.isoW * 0.41);
+            const wy = lay.isoCy + Math.sin(wn.angle) * wn.rad * (lay.plotH * 0.39);
+            const d = Math.hypot(localX - wx, localY - wy);
+            if (d < bestDist) {
+              bestDist = d;
+              bestIdx = wn.k;
+            }
+          });
+          return bestIdx;
+        }
+
+        function updateWellPointer(e, isClick) {
           const rect = canvas1.getBoundingClientRect();
           const padT = 22, padB = 34;
           const plotH = Math.max(40, rect.height - padT - padB);
+          const localX = e.clientX - rect.left;
           const localY = e.clientY - rect.top;
+          const splitX = Math.floor(rect.width * 0.56);
+
+          if (localX >= splitX) {
+            const hit = hitTestWellNode(localX, localY);
+            canvas1.style.cursor = hit !== -1 ? 'pointer' : 'crosshair';
+            if (isClick && hit !== -1) {
+              selectWellByIndex(hit);
+            }
+            return;
+          }
+
+          canvas1.style.cursor = 'crosshair';
           simWell.depthNorm = Math.max(0, Math.min(1, (localY - padT) / plotH));
           simWell.active = true;
+          if (depthSlider) depthSlider.value = simWell.depthNorm.toFixed(2);
+          updateWellMetaUI();
         }
-        canvas1.addEventListener('pointermove', updateWellPointer);
+
+        canvas1.addEventListener('pointermove', (e) => updateWellPointer(e, false));
         canvas1.addEventListener('pointerdown', (e) => {
-          if (canvas1.setPointerCapture) canvas1.setPointerCapture(e.pointerId);
-          updateWellPointer(e);
+          updateWellPointer(e, true);
         });
         canvas1.addEventListener('pointerleave', () => {
           simWell.active = false;
-          if (wellReadoutEl) wellReadoutEl.textContent = 'HOVER LOG TO INSPECT \u00b7 24 WELLS \u00b7 26.4m AVG PAY';
-          if (wellZoneEl) {
-            wellZoneEl.textContent = 'McMURRAY';
-            wellZoneEl.classList.add('text-accent');
-          }
+          canvas1.style.cursor = 'crosshair';
+          updateWellMetaUI();
         });
       }
+      updateWellMetaUI();
 
       function renderProjectWellLogs(pc, pal) {
         const ctx = pc.ctx;
@@ -3356,18 +4239,40 @@
         const plotH = Math.max(40, h - padT - padB);
         const splitX = Math.floor(w * 0.56);
 
-        const logL = 16;
-        const logW = Math.max(50, splitX - logL - 12);
+        const logL = 36;
+        const logW = Math.max(50, splitX - logL - 10);
         const tracks = 4;
         const trackW = logW / tracks;
 
+        const wObj = getSelectedWell();
         const vCur = simWell.smoothDepth;
-        const curSample = evalWellCurves(vCur);
+        const curSample = evalWellCurves(vCur, wObj);
         const crossY = padT + vCur * plotH;
+
+        // Vertical Depth Axis Ticks (285m - 400m)
+        ctx.font = '8.5px "JetBrains Mono", monospace';
+        ctx.fillStyle = pal.ink + '0.48)';
+        [0, 0.5, 1].forEach((dv) => {
+          const dy = padT + dv * plotH;
+          const dm = Math.round(285 + dv * 115);
+          ctx.fillText(`${dm}m`, 4, dy + 3);
+          ctx.beginPath();
+          ctx.moveTo(logL - 4, dy);
+          ctx.lineTo(logL, dy);
+          ctx.strokeStyle = pal.ink + '0.25)';
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+        });
+
+        // Subtle McMurray Net-Pay Interval Band
+        const payY0 = padT + wObj.payTop * plotH;
+        const payY1 = padT + wObj.payBot * plotH;
+        ctx.fillStyle = pal.accent + '0.055)';
+        ctx.fillRect(logL, payY0, logW, Math.max(2, payY1 - payY0));
 
         // Highlight depth band across 4 tracks when inspecting
         if (simWell.active) {
-          ctx.fillStyle = pal.accent + (curSample.nearAnomaly ? '0.18)' : '0.10)');
+          ctx.fillStyle = pal.accent + (curSample.nearAnomaly ? '0.20)' : '0.11)');
           ctx.fillRect(logL, Math.max(padT, crossY - 6), logW, 12);
         }
 
@@ -3376,7 +4281,7 @@
           ctx.beginPath();
           ctx.moveTo(tx, padT);
           ctx.lineTo(tx, padT + plotH);
-          ctx.strokeStyle = pal.ink + (t === 0 || t === tracks ? '0.25)' : '0.10)');
+          ctx.strokeStyle = pal.ink + (t === 0 || t === tracks ? '0.26)' : '0.10)');
           ctx.lineWidth = 0.8;
           ctx.stroke();
         }
@@ -3386,41 +4291,43 @@
 
         headers.forEach((lbl, t) => {
           ctx.font = '9px "JetBrains Mono", monospace';
-          ctx.fillStyle = pal.ink + '0.62)';
-          ctx.fillText(lbl, logL + t * trackW + 4, padT - 7);
+          ctx.fillStyle = pal.ink + '0.64)';
+          ctx.fillText(lbl, logL + t * trackW + 3, padT - 7);
 
-          const steps = 40;
+          const steps = 44;
           ctx.beginPath();
           for (let s = 0; s <= steps; s++) {
             const v = s / steps;
             const y = padT + v * plotH;
-            const ev = evalWellCurves(v);
+            const ev = evalWellCurves(v, wObj);
             const val = t === 0 ? ev.grNorm : t === 1 ? ev.resNorm : t === 2 ? ev.phiNorm : ev.payNorm;
             const x = logL + t * trackW + val * (trackW - 4) + 2;
             if (s === 0) ctx.moveTo(x, y);
             else ctx.lineTo(x, y);
           }
-          ctx.strokeStyle = (t === 1 || t === 3) ? pal.accent + '0.88)' : pal.ink + '0.72)';
+          ctx.strokeStyle = (t === 1 || t === 3) ? pal.accent + '0.88)' : pal.ink + '0.74)';
           ctx.lineWidth = (t === 1 || t === 3) ? 1.35 : 1.0;
           ctx.stroke();
         });
 
-        // Signal anomaly marker on GR track (v = 0.22)
-        const anomY = padT + plotH * 0.22;
-        const anomX = logL + evalWellCurves(0.22).grNorm * (trackW - 4) + 2;
-        ctx.beginPath();
-        ctx.arc(anomX, anomY, curSample.nearAnomaly && simWell.active ? 5.2 : 4.0, 0, Math.PI * 2);
-        ctx.strokeStyle = pal.accent + '0.95)';
-        ctx.lineWidth = curSample.nearAnomaly && simWell.active ? 1.8 : 1.3;
-        ctx.stroke();
-
-        if (curSample.nearAnomaly && simWell.active) {
-          const aPulse = (state.time * 2.4) % 1;
+        // Signal anomaly marker on GR track if selected well has a flagged QA anomaly
+        if (wObj.isAnomaly) {
+          const anomY = padT + plotH * wObj.anomDepth;
+          const anomX = logL + evalWellCurves(wObj.anomDepth, wObj).grNorm * (trackW - 4) + 2;
           ctx.beginPath();
-          ctx.arc(anomX, anomY, 5 + aPulse * 9, 0, Math.PI * 2);
-          ctx.strokeStyle = pal.accent + ((1 - aPulse) * 0.85).toFixed(3) + ')';
-          ctx.lineWidth = 1.1;
+          ctx.arc(anomX, anomY, curSample.nearAnomaly && simWell.active ? 5.2 : 4.0, 0, Math.PI * 2);
+          ctx.strokeStyle = pal.accent + '0.95)';
+          ctx.lineWidth = curSample.nearAnomaly && simWell.active ? 1.8 : 1.3;
           ctx.stroke();
+
+          if (curSample.nearAnomaly && simWell.active && !prefersReducedMotion) {
+            const aPulse = (state.time * 2.4) % 1;
+            ctx.beginPath();
+            ctx.arc(anomX, anomY, 5 + aPulse * 9, 0, Math.PI * 2);
+            ctx.strokeStyle = pal.accent + ((1 - aPulse) * 0.85).toFixed(3) + ')';
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+          }
         }
 
         // Crisp horizontal hairline crosshair + track intersection dots
@@ -3439,24 +4346,18 @@
             ctx.fillStyle = (t === 1 || t === 3) ? pal.accent + '1)' : pal.ink + '0.95)';
             ctx.fill();
           }
-
-          // Update live footer readout
-          const zoneText = curSample.nearAnomaly ? '\u26a0 ANOMALY' : (curSample.inPay ? 'NET PAY' : 'SHALE');
-          if (wellReadoutEl) {
-            wellReadoutEl.textContent = `DEPTH: ${curSample.depthM.toFixed(1)}m \u00b7 GR ${Math.round(curSample.grAPI)} \u00b7 RES ${Math.round(curSample.resOhm)}\u03a9 \u00b7 PHI ${Math.round(curSample.phiPct)}%`;
-          }
-          if (wellZoneEl) {
-            wellZoneEl.textContent = zoneText;
-            wellZoneEl.classList.toggle('text-accent', curSample.inPay || curSample.nearAnomaly);
-            wellZoneEl.classList.toggle('text-secondary', !curSample.inPay && !curSample.nearAnomaly);
-          }
         }
 
-        // Adjacent Athabasca Net-Pay Isopach Contour Map
+        // Adjacent Athabasca Net-Pay Isopach Contour Map (24 Clickable Wells)
         const isoL = splitX + 10;
         const isoW = Math.max(40, w - isoL - 14);
         const isoCx = isoL + isoW * 0.52;
         const isoCy = padT + plotH * 0.5;
+        simWell.lastLayout = { splitX, isoL, isoW, isoCx, isoCy, padT, plotH };
+
+        ctx.font = '8.5px "JetBrains Mono", monospace';
+        ctx.fillStyle = pal.ink + '0.52)';
+        ctx.fillText('ISOPACH (CLICK WELL)', isoL, padT - 7);
 
         [0.88, 0.66, 0.44, 0.24].forEach((scale, ci) => {
           ctx.beginPath();
@@ -3480,101 +4381,199 @@
           ctx.stroke();
         });
 
-        const wellPulse = 0.5 + 0.5 * Math.sin(state.time * 5.2);
+        const wellPulse = prefersReducedMotion ? 0.5 : (0.5 + 0.5 * Math.sin(state.time * 5.2));
         wellNodes.forEach((wn) => {
           const wx = isoCx + Math.cos(wn.angle) * wn.rad * (isoW * 0.41);
           const wy = isoCy + Math.sin(wn.angle) * wn.rad * (plotH * 0.39);
+          const isSelected = wn.k === simWell.wellIdx;
           const isMatched = simWell.active && (
             curSample.nearAnomaly ? wn.isAnomaly
             : curSample.inPay ? wn.isCorePay
             : !wn.isCorePay
           );
 
-          if (isMatched) {
+          if (isSelected) {
             ctx.beginPath();
-            ctx.arc(wx, wy, 3.6 + wellPulse * 3.0, 0, Math.PI * 2);
-            ctx.strokeStyle = pal.accent + (0.28 + 0.45 * (1 - wellPulse)).toFixed(3) + ')';
+            ctx.arc(wx, wy, 7.2, 0, Math.PI * 2);
+            ctx.strokeStyle = pal.accent + '0.92)';
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(wx - 10, wy);
+            ctx.lineTo(wx - 5, wy);
+            ctx.moveTo(wx + 5, wy);
+            ctx.lineTo(wx + 10, wy);
+            ctx.moveTo(wx, wy - 10);
+            ctx.lineTo(wx, wy - 5);
+            ctx.moveTo(wx, wy + 5);
+            ctx.lineTo(wx, wy + 10);
+            ctx.strokeStyle = pal.ink + '0.78)';
+            ctx.lineWidth = 0.85;
+            ctx.stroke();
+          } else if (isMatched) {
+            ctx.beginPath();
+            ctx.arc(wx, wy, 3.6 + wellPulse * 2.8, 0, Math.PI * 2);
+            ctx.strokeStyle = pal.accent + (0.28 + 0.42 * (1 - wellPulse)).toFixed(3) + ')';
             ctx.lineWidth = 0.9;
             ctx.stroke();
           }
 
           ctx.beginPath();
-          ctx.arc(wx, wy, isMatched ? 2.6 : 1.9, 0, Math.PI * 2);
-          ctx.fillStyle = (wn.isAnomaly || isMatched) ? pal.accent + '0.95)' : pal.ink + '0.62)';
+          ctx.arc(wx, wy, isSelected ? 3.1 : (isMatched ? 2.4 : 1.9), 0, Math.PI * 2);
+          ctx.fillStyle = (isSelected || wn.isAnomaly || isMatched) ? pal.accent + '0.96)' : pal.ink + '0.62)';
           ctx.fill();
         });
 
         // Floating live telemetry pill directly on canvas when active
         if (simWell.active) {
           const badge = curSample.nearAnomaly
-            ? `${curSample.depthM.toFixed(1)}m \u00b7 ! ANOMALY`
+            ? `${wObj.id} \u00b7 ! ANOMALY`
             : `${curSample.depthM.toFixed(1)}m \u00b7 ${curSample.inPay ? 'NET PAY' : 'SHALE'}`;
           ctx.font = '9px "JetBrains Mono", monospace';
           const tw = ctx.measureText(badge).width + 12;
           const bx = Math.min(w - tw - 8, Math.max(logL, splitX - tw + 4));
           const by = Math.max(padT + 2, Math.min(padT + plotH - 18, crossY - 18));
-          ctx.fillStyle = isDark ? 'rgba(10,10,12,0.88)' : 'rgba(246,245,241,0.92)';
+          ctx.fillStyle = isDark ? 'rgba(10,10,12,0.90)' : 'rgba(246,245,241,0.94)';
           ctx.fillRect(bx, by, tw, 15);
-          ctx.strokeStyle = pal.accent + '0.85)';
+          ctx.strokeStyle = pal.accent + '0.88)';
           ctx.lineWidth = 0.85;
           ctx.strokeRect(bx, by, tw, 15);
           ctx.fillStyle = pal.accent + '0.98)';
           ctx.fillText(badge, bx + 6, by + 10.5);
         }
 
-        ctx.font = '10px "JetBrains Mono", monospace';
-        ctx.fillStyle = pal.ink + '0.6)';
+        ctx.font = '9.5px "JetBrains Mono", monospace';
+        ctx.fillStyle = pal.ink + '0.62)';
         ctx.fillText(
-          simWell.active
-            ? `GR ${Math.round(curSample.grAPI)} API \u00b7 RES ${Math.round(curSample.resOhm)}\u03a9\u00b7m \u00b7 PHI ${Math.round(curSample.phiPct)}%`
-            : '24 Wells \u00b7 26.4m Avg Pay \u00b7 99.2% QA',
-          16,
+          `${wObj.id} \u00b7 ${wObj.payMeters.toFixed(1)}m Pay \u00b7 GR ${Math.round(curSample.grAPI)} \u00b7 PHI ${Math.round(curSample.phiPct)}%`,
+          12,
           h - 10
         );
       }
 
-      // --- 4C. FIG. 02.3: Macro Housing Student-t Copula Stress Tester ---
+      // --- 4C. FIG. 02.3: Macro Housing Student-t Copula Stress Tester (Rate + FOMC + DoF) ---
       const STRESS_REGIMES = {
-        base: { id: 'base', label: 'BASE', mean: 0.65, sigma: 0.152, tailAmp: 0.035, tailCenter: 0.30, tailWidth: 0.115, cvarU: 0.22, mult: 1.0, varPct: -4.2, cvarPct: -6.1 },
-        100:  { id: '100',  label: '+100 bps', mean: 0.605, sigma: 0.164, tailAmp: 0.150, tailCenter: 0.255, tailWidth: 0.112, cvarU: 0.275, mult: 1.7, varPct: -8.9, cvarPct: -13.4 },
-        200:  { id: '200',  label: '+200 bps', mean: 0.56, sigma: 0.174, tailAmp: 0.275, tailCenter: 0.215, tailWidth: 0.110, cvarU: 0.325, mult: 2.6, varPct: -14.6, cvarPct: -22.8 },
+        base: { id: 'base', label: 'BASE',     mean: 0.65,  sigma: 0.152, tailAmp: 0.045, tailCenter: 0.30,  tailWidth: 0.115, cvarU: 0.22,  mult: 1.0, varPct: -4.2,  cvarPct: -6.1 },
+        100:  { id: '100',  label: '+100 bps', mean: 0.605, sigma: 0.164, tailAmp: 0.150, tailCenter: 0.255, tailWidth: 0.112, cvarU: 0.275, mult: 1.7, varPct: -8.9,  cvarPct: -13.4 },
+        200:  { id: '200',  label: '+200 bps', mean: 0.56,  sigma: 0.174, tailAmp: 0.275, tailCenter: 0.215, tailWidth: 0.110, cvarU: 0.325, mult: 2.6, varPct: -14.6, cvarPct: -22.8 },
       };
+
+      const SENTIMENT_MODS = {
+        dovish:  { label: 'DOVISH',  meanShift:  0.040, tailMul: 0.72, riskMul: 0.80 },
+        neutral: { label: 'NEUTRAL', meanShift:  0.018, tailMul: 0.88, riskMul: 0.91 },
+        hawkish: { label: 'HAWKISH', meanShift:  0.000, tailMul: 1.00, riskMul: 1.00 },
+      };
+
+      const DOF_MODS = {
+        4:  { nu: 4,  tailMul: 1.00, multScale: 1.00, cvarBoost: 1.00 },
+        10: { nu: 10, tailMul: 0.68, multScale: 0.74, cvarBoost: 0.86 },
+        30: { nu: 30, tailMul: 0.32, multScale: 0.44, cvarBoost: 0.72 },
+      };
+
+      function computeCombinedStress(shockKey, sentKey, dofKey) {
+        const reg = STRESS_REGIMES[shockKey] || STRESS_REGIMES[200];
+        const sent = SENTIMENT_MODS[sentKey] || SENTIMENT_MODS.hawkish;
+        const dof = DOF_MODS[dofKey] || DOF_MODS[4];
+
+        const mean = Math.min(0.72, Math.max(0.48, reg.mean + sent.meanShift));
+        const tailAmp = reg.tailAmp * sent.tailMul * dof.tailMul;
+        const extraMult = Math.max(0, reg.mult - 1.0) * sent.riskMul * dof.multScale;
+        const mult = Math.max(1.0, 1.0 + extraMult);
+        const varPct = reg.varPct * sent.riskMul * (0.86 + 0.14 * dof.cvarBoost);
+        const cvarPct = reg.cvarPct * sent.riskMul * dof.cvarBoost;
+        const cvarU = Math.max(0.18, Math.min(0.36, 0.21 + (reg.cvarU - 0.21) * sent.riskMul * (0.65 + 0.35 * dof.multScale)));
+        return {
+          mean,
+          sigma: reg.sigma,
+          tailAmp,
+          tailCenter: reg.tailCenter,
+          tailWidth: reg.tailWidth,
+          cvarU,
+          mult,
+          varPct,
+          cvarPct,
+          label: reg.label,
+          sentLabel: sent.label,
+          nu: dof.nu,
+        };
+      }
 
       const simStress = {
-        targetKey: '200',
-        cur: { ...STRESS_REGIMES[200] },
+        shockKey: '200',
+        sentKey: 'hawkish',
+        dofKey: '4',
+        target: computeCombinedStress('200', 'hawkish', '4'),
+        cur: computeCombinedStress('200', 'hawkish', '4'),
       };
 
-      const stressPills = Array.from(document.querySelectorAll('.stress-pill'));
+      const stressPills = Array.from(document.querySelectorAll('.stress-pill[data-shock]'));
+      const sentimentPills = Array.from(document.querySelectorAll('.sentiment-pill'));
+      const dofPills = Array.from(document.querySelectorAll('.dof-pill'));
       const stressReadoutEl = document.getElementById('sim-stress-readout');
       const stressMultEl = document.getElementById('sim-stress-mult');
+
+      function refreshStressTarget() {
+        simStress.target = computeCombinedStress(simStress.shockKey, simStress.sentKey, simStress.dofKey);
+        const t = simStress.target;
+        if (stressReadoutEl) {
+          stressReadoutEl.textContent = `VaR ${t.varPct.toFixed(1)}% \u00b7 CVaR ${t.cvarPct.toFixed(1)}% \u00b7 Student-t (\u03bd=${t.nu})`;
+        }
+        if (stressMultEl) {
+          stressMultEl.textContent = `${t.mult.toFixed(1)}\u00d7 TAIL RISK`;
+        }
+        if (projectCanvases[2]) projectCanvases[2].dirty = true;
+      }
 
       stressPills.forEach((pill) => {
         pill.addEventListener('click', () => {
           const key = pill.getAttribute('data-shock') || '200';
           if (!STRESS_REGIMES[key]) return;
-          simStress.targetKey = key;
+          simStress.shockKey = key;
           stressPills.forEach((p) => {
             const active = p.getAttribute('data-shock') === key;
             p.classList.toggle('is-active', active);
             p.setAttribute('aria-pressed', active ? 'true' : 'false');
           });
-          const reg = STRESS_REGIMES[key];
-          if (stressReadoutEl) {
-            stressReadoutEl.textContent = `VaR ${reg.varPct.toFixed(1)}% \u00b7 CVaR ${reg.cvarPct.toFixed(1)}% \u00b7 Student-t Copula`;
-          }
-          if (stressMultEl) {
-            stressMultEl.textContent = `${reg.mult.toFixed(1)}\u00d7 TAIL RISK`;
-          }
+          refreshStressTarget();
         });
       });
+
+      sentimentPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const key = pill.getAttribute('data-sentiment') || 'hawkish';
+          if (!SENTIMENT_MODS[key]) return;
+          simStress.sentKey = key;
+          sentimentPills.forEach((p) => {
+            const active = p.getAttribute('data-sentiment') === key;
+            p.classList.toggle('is-active', active);
+            p.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+          refreshStressTarget();
+        });
+      });
+
+      dofPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const key = pill.getAttribute('data-dof') || '4';
+          if (!DOF_MODS[key]) return;
+          simStress.dofKey = key;
+          dofPills.forEach((p) => {
+            const active = p.getAttribute('data-dof') === key;
+            p.classList.toggle('is-active', active);
+            p.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+          refreshStressTarget();
+        });
+      });
+
+      refreshStressTarget();
 
       function renderProjectTailRisk(pc, pal) {
         const ctx = pc.ctx;
         const w = pc.w, h = pc.h;
         ctx.clearRect(0, 0, w, h);
 
-        const padL = 24, padR = 18, padT = 22, padB = 34;
+        const padL = 24, padR = 18, padT = 24, padB = 34;
         const plotW = Math.max(40, w - padL - padR);
         const plotH = Math.max(40, h - padT - padB);
         const baseY = padT + plotH;
@@ -3582,7 +4581,7 @@
         ctx.beginPath();
         ctx.moveTo(padL, baseY);
         ctx.lineTo(padL + plotW, baseY);
-        ctx.strokeStyle = pal.ink + '0.22)';
+        ctx.strokeStyle = pal.ink + '0.24)';
         ctx.lineWidth = 0.9;
         ctx.stroke();
 
@@ -3617,7 +4616,7 @@
         ctx.lineTo(cutoffPt.x, cutoffPt.y);
         ctx.lineTo(cutoffPt.x, baseY);
         ctx.closePath();
-        const shadeAlpha = 0.14 + Math.min(0.20, (st.mult - 1.0) * 0.10);
+        const shadeAlpha = 0.14 + Math.min(0.22, (st.mult - 1.0) * 0.11);
         ctx.fillStyle = pal.accent + shadeAlpha.toFixed(3) + ')';
         ctx.fill();
 
@@ -3627,7 +4626,7 @@
           if (idx === 0) ctx.moveTo(p.x, p.y);
           else ctx.lineTo(p.x, p.y);
         });
-        ctx.strokeStyle = pal.ink + '0.42)';
+        ctx.strokeStyle = pal.ink + '0.45)';
         ctx.lineWidth = 1.15;
         ctx.setLineDash([4, 3]);
         ctx.stroke();
@@ -3647,40 +4646,82 @@
         ctx.beginPath();
         ctx.moveTo(cvarCutoffX, padT + 10);
         ctx.lineTo(cvarCutoffX, baseY);
-        ctx.strokeStyle = pal.accent + '0.75)';
+        ctx.strokeStyle = pal.accent + '0.78)';
         ctx.lineWidth = 1;
         ctx.setLineDash([2, 2]);
         ctx.stroke();
         ctx.setLineDash([]);
 
-        const activeReg = STRESS_REGIMES[simStress.targetKey];
+        // Crisp Top-Right Mini Legend
+        ctx.font = '8.5px "JetBrains Mono", monospace';
+        const legX = w - 122;
+        ctx.beginPath();
+        ctx.moveTo(legX, padT + 3);
+        ctx.lineTo(legX + 12, padT + 3);
+        ctx.strokeStyle = pal.accent + '0.95)';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+        ctx.fillStyle = pal.ink + '0.74)';
+        ctx.fillText(`Student-t (\u03bd=${simStress.target.nu})`, legX + 16, padT + 6);
+
+        ctx.beginPath();
+        ctx.moveTo(legX, padT + 15);
+        ctx.lineTo(legX + 12, padT + 15);
+        ctx.strokeStyle = pal.ink + '0.50)';
+        ctx.lineWidth = 1.1;
+        ctx.setLineDash([3, 2]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = pal.ink + '0.56)';
+        ctx.fillText('Indep. Gauss', legX + 16, padT + 18);
+
         ctx.font = '10px "JetBrains Mono", monospace';
         ctx.fillStyle = pal.accent + '0.95)';
         ctx.fillText(`97.5% CVaR (${st.mult.toFixed(1)}\u00d7)`, padL + 4, padT + 12);
-        ctx.fillStyle = pal.ink + '0.62)';
-        ctx.fillText(`${activeReg.label} \u00b7 VaR ${st.varPct.toFixed(1)}% \u00b7 CVaR ${st.cvarPct.toFixed(1)}%`, padL, h - 10);
+        ctx.fillStyle = pal.ink + '0.64)';
+        ctx.fillText(`${simStress.target.label} \u00b7 ${simStress.target.sentLabel} \u00b7 VaR ${st.varPct.toFixed(1)}%`, padL, h - 10);
       }
 
       function stepSimulators(dt) {
         const lerpFast = prefersReducedMotion ? 1 : (1 - Math.exp(-dt * 12));
-        simForecast.displayFractile += (simForecast.fractile - simForecast.displayFractile) * lerpFast;
-        simWell.smoothDepth += (simWell.depthNorm - simWell.smoothDepth) * lerpFast;
+        if (Math.abs(simForecast.fractile - simForecast.displayFractile) > 1e-4) {
+          simForecast.displayFractile += (simForecast.fractile - simForecast.displayFractile) * lerpFast;
+          if (projectCanvases[0]) projectCanvases[0].dirty = true;
+        }
+        if (Math.abs(simWell.depthNorm - simWell.smoothDepth) > 1e-4) {
+          simWell.smoothDepth += (simWell.depthNorm - simWell.smoothDepth) * lerpFast;
+          if (projectCanvases[1]) projectCanvases[1].dirty = true;
+        } else if (simWell.active && !prefersReducedMotion) {
+          if (projectCanvases[1]) projectCanvases[1].dirty = true;
+        }
 
-        const targetReg = STRESS_REGIMES[simStress.targetKey];
+        const targetReg = simStress.target;
         const stressLerp = prefersReducedMotion ? 1 : (1 - Math.exp(-dt * 7.2));
+        let stressMoved = false;
         ['mean', 'sigma', 'tailAmp', 'tailCenter', 'tailWidth', 'cvarU', 'mult', 'varPct', 'cvarPct'].forEach((k) => {
-          simStress.cur[k] += (targetReg[k] - simStress.cur[k]) * stressLerp;
+          const diff = targetReg[k] - simStress.cur[k];
+          if (Math.abs(diff) > 1e-4) {
+            simStress.cur[k] += diff * stressLerp;
+            stressMoved = true;
+          } else {
+            simStress.cur[k] = targetReg[k];
+          }
         });
+        if (stressMoved && projectCanvases[2]) projectCanvases[2].dirty = true;
       }
 
       const projectRenderers = [renderProjectForecast, renderProjectWellLogs, renderProjectTailRisk];
 
-      function renderProjectGraphs() {
+      function renderProjectGraphs(forceAll) {
         if (!siteRevealed) return;
         const pal = getPalette();
         projectCanvases.forEach((pc, idx) => {
           if (!pc.ctx || !pc.visible) return;
+          // FIG 02.1 gently breathes when motion is enabled; FIG 02.2 & 02.3 redraw on demand when dirty
+          const shouldDraw = forceAll || pc.dirty || (idx === 0 && !prefersReducedMotion);
+          if (!shouldDraw) return;
           projectRenderers[idx](pc, pal);
+          pc.dirty = false;
         });
       }
 
@@ -3987,23 +5028,49 @@
         });
 
         introOverlay.addEventListener('click', (e) => {
+          if (e.target.closest('#intro-skip-btn')) return;
           if (!isPointOnCompressedShape(e.clientX, e.clientY)) return;
           triggerIntroClick(e.clientX, e.clientY);
         });
 
         introOverlay.addEventListener('keydown', (e) => {
+          if (e.target.closest('#intro-skip-btn')) return;
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
             triggerIntroClick(monolith.screenX, monolith.screenY);
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            finishIntro();
           }
         });
       }
 
-      // Post-Intro Click Handler: Ignores buttons, links, tabs, and ALL interactive figure cards
+      if (introSkipBtn) {
+        introSkipBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          finishIntro();
+        });
+      }
+
+      const replayIntroBtn = document.getElementById('replay-intro-btn');
+      if (replayIntroBtn) {
+        replayIntroBtn.addEventListener('click', () => {
+          try { sessionStorage.removeItem('lc_intro_seen'); } catch (_) {}
+          if (window.location.hash) {
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+          }
+          window.scrollTo(0, 0);
+          window.location.reload();
+        });
+      }
+
+      // Post-Intro Click Handler: Ignores text selection, modals, controls, and interactive figure cards
       document.addEventListener('click', (e) => {
         if (!introCompleted || prefersReducedMotion) return;
         if (monolith.phase !== 'idle') return;
-        if (e.target.closest('.project-figure-card, input, button, canvas, label, a, [role="tab"], #intro-overlay')) return;
+        const sel = window.getSelection ? window.getSelection().toString().trim() : '';
+        if (sel.length > 0) return;
+        if (e.target.closest('.project-figure-card, #resume-modal, #mobile-nav-drawer, input, button, canvas, label, a, [role="tab"], #intro-overlay')) return;
 
         monolith.lastClickX = e.clientX / Math.max(1, window.innerWidth);
         monolith.lastClickY = e.clientY / Math.max(1, window.innerHeight);
@@ -4152,45 +5219,139 @@
 
       const themeToggle = document.getElementById('theme-toggle');
       const themeLabel = document.getElementById('theme-label');
+      const themeColorMeta = document.getElementById('theme-color-meta');
 
-      function applyTheme(dark) {
+      function applyTheme(dark, persist) {
         isDark = dark;
         document.documentElement.classList.toggle('dark', isDark);
-        if (themeLabel) themeLabel.textContent = isDark ? 'Light' : 'Dark';
+        if (themeLabel) themeLabel.textContent = isDark ? 'Theme: Dark' : 'Theme: Light';
+        if (themeToggle) themeToggle.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+        if (themeColorMeta) themeColorMeta.setAttribute('content', isDark ? '#0A0A0C' : '#F6F5F1');
+        if (persist) {
+          try { localStorage.setItem('lc_theme', isDark ? 'dark' : 'light'); } catch (_) {}
+        }
+        projectCanvases.forEach((pc) => { pc.dirty = true; });
         renderActiveNameCanvas();
         renderAmbient();
-        renderProjectGraphs();
+        renderProjectGraphs(true);
       }
 
+      // Sync initial toggle UI with pre-paint theme state
+      if (themeLabel) themeLabel.textContent = isDark ? 'Theme: Dark' : 'Theme: Light';
       if (themeToggle) {
-        themeToggle.addEventListener('click', () => applyTheme(!isDark));
+        themeToggle.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+        themeToggle.addEventListener('click', () => applyTheme(!isDark, true));
       }
 
       const copyBtn = document.getElementById('copy-email-btn');
       const copyLabel = document.getElementById('copy-email-label');
       if (copyBtn && copyLabel) {
-        copyBtn.addEventListener('click', () => {
-          const email = 'cleo00466@gmail.com';
-          let copied = false;
+        let copyTimer = null;
+        function showCopiedState() {
+          copyLabel.textContent = 'Copied';
+          if (copyTimer) clearTimeout(copyTimer);
+          copyTimer = setTimeout(() => { copyLabel.textContent = 'Copy'; }, 1600);
+        }
+        function fallbackCopy(text) {
           try {
             const ta = document.createElement('textarea');
-            ta.value = email;
+            ta.value = text;
             ta.style.position = 'fixed';
             ta.style.opacity = '0';
             document.body.appendChild(ta);
             ta.select();
-            copied = document.execCommand('copy');
+            const ok = document.execCommand('copy');
             document.body.removeChild(ta);
-          } catch (_) {
-            copied = false;
+            if (ok) showCopiedState();
+          } catch (_) {}
+        }
+        copyBtn.addEventListener('click', () => {
+          const email = 'cleo00466@gmail.com';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(email).then(showCopiedState).catch(() => fallbackCopy(email));
+          } else {
+            fallbackCopy(email);
           }
-          if (!copied && navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(email).catch(() => {});
-          }
-          copyLabel.textContent = 'Copied';
-          setTimeout(() => { copyLabel.textContent = 'Copy'; }, 1600);
         });
       }
+
+      // Mobile Navigation Drawer (< 768px)
+      const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
+      const mobileNavDrawer = document.getElementById('mobile-nav-drawer');
+      function setMobileMenuOpen(open) {
+        if (!mobileNavDrawer || !mobileMenuToggle) return;
+        mobileNavDrawer.classList.toggle('hidden', !open);
+        mobileMenuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        mobileMenuToggle.textContent = open ? 'Close' : 'Menu';
+      }
+      if (mobileMenuToggle && mobileNavDrawer) {
+        mobileMenuToggle.addEventListener('click', () => {
+          const isOpen = !mobileNavDrawer.classList.contains('hidden');
+          setMobileMenuOpen(!isOpen);
+        });
+        mobileNavDrawer.querySelectorAll('.mobile-nav-link').forEach((item) => {
+          item.addEventListener('click', () => setMobileMenuOpen(false));
+        });
+      }
+
+      // Interactive Resume Modal Drawer
+      const resumeModal = document.getElementById('resume-modal');
+      const resumeBackdrop = document.getElementById('resume-modal-backdrop');
+      const resumeCloseBtn = document.getElementById('resume-close-btn');
+      const resumePrintBtn = document.getElementById('resume-print-btn');
+      let lastResumeTrigger = null;
+
+      function openResumeModal(triggerEl) {
+        if (!resumeModal) return;
+        lastResumeTrigger = triggerEl || document.activeElement;
+        resumeModal.classList.add('is-open');
+        resumeModal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        if (resumeCloseBtn) resumeCloseBtn.focus();
+      }
+
+      function closeResumeModal() {
+        if (!resumeModal || !resumeModal.classList.contains('is-open')) return;
+        resumeModal.classList.remove('is-open');
+        resumeModal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        if (lastResumeTrigger && typeof lastResumeTrigger.focus === 'function') {
+          lastResumeTrigger.focus();
+        }
+      }
+
+      document.querySelectorAll('.open-resume-trigger').forEach((btn) => {
+        btn.addEventListener('click', () => openResumeModal(btn));
+      });
+
+      // Bidirectional Origin Thread Jump + Highlight Pulse (Longo's <-> Project 01)
+      document.querySelectorAll('.origin-thread-link').forEach((lnk) => {
+        lnk.addEventListener('click', (e) => {
+          const targetId = lnk.getAttribute('data-origin-target');
+          const targetEl = targetId ? document.getElementById(targetId) : null;
+          if (!targetEl) return;
+          e.preventDefault();
+          targetEl.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'center' });
+          targetEl.classList.remove('origin-highlight');
+          void targetEl.offsetWidth;
+          targetEl.classList.add('origin-highlight');
+          setTimeout(() => targetEl.classList.remove('origin-highlight'), 1500);
+        });
+      });
+      if (resumeCloseBtn) resumeCloseBtn.addEventListener('click', closeResumeModal);
+      if (resumeBackdrop) resumeBackdrop.addEventListener('click', closeResumeModal);
+      if (resumePrintBtn) {
+        resumePrintBtn.addEventListener('click', () => window.print());
+      }
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (resumeModal && resumeModal.classList.contains('is-open')) {
+            closeResumeModal();
+          } else if (mobileNavDrawer && !mobileNavDrawer.classList.contains('hidden')) {
+            setMobileMenuOpen(false);
+          }
+        }
+      });
 
       const revealObserver = new IntersectionObserver(
         (entries) => {
@@ -4214,6 +5375,7 @@
             const idx = Number(entry.target.getAttribute('data-project-index'));
             if (projectCanvases[idx]) {
               projectCanvases[idx].visible = entry.isIntersecting;
+              if (entry.isIntersecting) projectCanvases[idx].dirty = true;
             }
           });
         },
@@ -4223,8 +5385,9 @@
 
       const filterBtns = Array.from(document.querySelectorAll('.skill-filter-btn'));
       const skillRows = Array.from(document.querySelectorAll('.skill-row'));
+      const skillsPanel = document.getElementById('skills-tabpanel');
 
-      function setSkillFilter(category) {
+      function setSkillFilter(category, focusTab) {
         monolith.activeSkill = SKILL_RESONANCE[category] ? category : 'languages';
         if (siteRevealed && !prefersReducedMotion) {
           monolith.skillRipple = Math.min(1, monolith.skillRipple + 0.55);
@@ -4234,9 +5397,14 @@
         filterBtns.forEach((btn) => {
           const active = btn.getAttribute('data-filter') === category;
           btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          btn.tabIndex = active ? 0 : -1;
           btn.classList.toggle('bg-[var(--ink)]', active);
           btn.classList.toggle('text-[var(--bg)]', active);
           btn.classList.toggle('text-secondary', !active);
+          if (active) {
+            if (skillsPanel && btn.id) skillsPanel.setAttribute('aria-labelledby', btn.id);
+            if (focusTab) btn.focus();
+          }
         });
 
         let delayIdx = 0;
@@ -4256,9 +5424,21 @@
         });
       }
 
-      filterBtns.forEach((btn) => {
+      filterBtns.forEach((btn, idx) => {
         btn.addEventListener('click', () => {
-          setSkillFilter(btn.getAttribute('data-filter') || 'languages');
+          setSkillFilter(btn.getAttribute('data-filter') || 'languages', false);
+        });
+        btn.addEventListener('keydown', (e) => {
+          let nextIdx = -1;
+          if (e.key === 'ArrowRight') nextIdx = (idx + 1) % filterBtns.length;
+          else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + filterBtns.length) % filterBtns.length;
+          else if (e.key === 'Home') nextIdx = 0;
+          else if (e.key === 'End') nextIdx = filterBtns.length - 1;
+          if (nextIdx !== -1) {
+            e.preventDefault();
+            const targetBtn = filterBtns[nextIdx];
+            setSkillFilter(targetBtn.getAttribute('data-filter') || 'languages', true);
+          }
         });
       });
 
@@ -4277,13 +5457,23 @@
           if (curX < -50) { curX = e.clientX; curY = e.clientY; }
           curX += (e.clientX - curX) * 0.28;
           curY += (e.clientY - curY) * 0.28;
-          cursorRing.style.transform = `translate3d(${(curX - 13).toFixed(1)}px, ${(curY - 13).toFixed(1)}px, 0)`;
+          cursorRing.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0) translate(-50%, -50%)`;
         }, { passive: true });
 
-        document.querySelectorAll('[data-cursor="hover"]').forEach((el) => {
-          el.addEventListener('pointerenter', () => cursorRing.classList.add('is-hovering'));
-          el.addEventListener('pointerleave', () => cursorRing.classList.remove('is-hovering'));
-        });
+        document.addEventListener('pointerover', (e) => {
+          if (e.target && e.target.closest && e.target.closest('[data-cursor="hover"]')) {
+            cursorRing.classList.add('is-hovering');
+          }
+        }, { passive: true });
+
+        document.addEventListener('pointerout', (e) => {
+          if (e.target && e.target.closest && e.target.closest('[data-cursor="hover"]')) {
+            const rel = e.relatedTarget;
+            if (!rel || !rel.closest || !rel.closest('[data-cursor="hover"]')) {
+              cursorRing.classList.remove('is-hovering');
+            }
+          }
+        }, { passive: true });
       }
 
       document.querySelectorAll('.magnetic').forEach((btn) => {
@@ -4300,11 +5490,16 @@
       });
 
       /* ----------------------------------------------------------------------
-         8. MASTER 60FPS ANIMATION LOOP
+         8. MASTER 60FPS ANIMATION LOOP (WITH VISIBILITY PAUSE FOR BATTERY)
          ---------------------------------------------------------------------- */
       let lastTs = performance.now();
+      let rafId = null;
 
       function tick(now) {
+        if (document.hidden) {
+          rafId = null;
+          return;
+        }
         const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
         lastTs = now;
         state.time += dt;
@@ -4326,22 +5521,48 @@
         stepDeepHum(dt);
         renderAmbient();
         renderActiveNameCanvas();
-        renderProjectGraphs();
+        renderProjectGraphs(false);
         updateScrollVisuals();
         updateTelemetryHUD(false);
 
-        requestAnimationFrame(tick);
+        rafId = requestAnimationFrame(tick);
       }
+
+      function startLoop() {
+        if (rafId !== null || document.hidden) return;
+        lastTs = performance.now();
+        rafId = requestAnimationFrame(tick);
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          if (rafId !== null) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+        } else {
+          startLoop();
+        }
+      });
 
       resizeCanvases();
       updateScrollTargets();
-      if (prefersReducedMotion) {
+      let shouldSkipIntro = prefersReducedMotion;
+      try {
+        const hasDeepHash = window.location.hash && window.location.hash !== '#overview';
+        if (hasDeepHash || sessionStorage.getItem('lc_intro_seen') === '1') {
+          shouldSkipIntro = true;
+        }
+      } catch (_) {}
+
+      if (shouldSkipIntro) {
         finishIntro();
+        renderProjectGraphs(true);
       } else {
         renderAmbient();
         renderActiveNameCanvas();
       }
-      requestAnimationFrame(tick);
+      startLoop();
     })();
   </script>
 </body>
