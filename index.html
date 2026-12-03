@@ -1160,12 +1160,13 @@
         baseTime: 0,
         flowTime: 0,
         flowSurge: 0,
-        lastClickX: 0.65,
-        lastClickY: 0.5,
+        lastClickX: 0.84,
+        lastClickY: 0.34,
         phase: 'idle',
         phaseTime: 0,
         startScale: 1,
         scale: 1,
+        wireframe: 0,
         layerBurst: 0,
         twist: 0,
         pullToView: 0,
@@ -1328,6 +1329,10 @@
           monolith.layerBurst = monolith.skillRipple * 0.06;
           monolith.waveBoost = monolith.flowSurge * 0.38 + monolith.skillRipple * 0.55;
         }
+
+        // Smoothly dissolve solid 3D fills into ultra-fine wireframes when expanded past 1.08x
+        const wfRaw = Math.max(0, Math.min(1, (monolith.scale - 1.08) / 0.82));
+        monolith.wireframe = wfRaw * wfRaw * (3 - 2 * wfRaw);
       }
 
       function renderAmbient() {
@@ -1349,17 +1354,17 @@
         const bt = monolith.baseTime;
         const flowT = monolith.flowTime;
         const waveBoost = monolith.waveBoost;
+        const wf = monolith.wireframe;
 
+        // Keep sculpture anchored to the right margin (subtle edge breath only, never jumping over text)
         const pull = monolith.pullToView;
-        const targetX = w * monolith.lastClickX;
-        const targetY = h * monolith.lastClickY;
         const restX = w * 0.84 + mx * 24;
         const restY = h * 0.32 + my * 24;
 
         const jitterX = monolith.tremor > 0 ? Math.sin(state.time * 67) * 5 * monolith.tremor : 0;
         const jitterY = monolith.tremor > 0 ? Math.cos(state.time * 73) * 5 * monolith.tremor : 0;
-        const cx = restX + (targetX - restX) * pull + jitterX;
-        const cy = restY + (targetY - restY) * pull + jitterY;
+        const cx = restX - w * 0.035 * pull + jitterX;
+        const cy = restY + h * 0.04 * pull + jitterY;
 
         function getLayerScale(layer) {
           if (monolith.layerBurst >= 0) {
@@ -1377,10 +1382,11 @@
         const rlX = 0.64, rlY = 0.38, rlZ = -0.66;
 
         if (monolith.coreGlow > 0.02) {
-          const glowR = Math.max(28, R * 1.25);
+          const glowFade = 1 - wf * 0.55;
+          const glowR = Math.max(28, R * 1.15);
           const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, glowR);
-          grad.addColorStop(0, pal.accent + (0.28 * monolith.coreGlow).toFixed(3) + ')');
-          grad.addColorStop(0.55, pal.accent + (0.08 * monolith.coreGlow).toFixed(3) + ')');
+          grad.addColorStop(0, pal.accent + (0.26 * monolith.coreGlow * glowFade).toFixed(3) + ')');
+          grad.addColorStop(0.55, pal.accent + (0.07 * monolith.coreGlow * glowFade).toFixed(3) + ')');
           grad.addColorStop(1, pal.accent + '0)');
           ctx.fillStyle = grad;
           ctx.beginPath();
@@ -1620,25 +1626,31 @@
           const layerBoost = layer === 2 ? 1.12 : layer === 1 ? 1.02 : 0.86;
           const basePrefix = isAccent ? pal.accent : pal.ink;
 
-          const fillAlpha = Math.min(0.44, (0.032 + shade * 0.175) * depthAlpha * layerBoost);
+          // Dissolve solid facet fills as sculpture expands into ultra-fine wireframe mode
+          const solidFillAlpha = Math.min(0.44, (0.032 + shade * 0.175) * depthAlpha * layerBoost);
+          const fillAlpha = solidFillAlpha * (1 - wf * 0.95);
           ctx.beginPath();
           ctx.moveTo(x0, y0);
           ctx.lineTo(x1, y1);
           ctx.lineTo(x2, y2);
           ctx.closePath();
-          ctx.fillStyle = basePrefix + fillAlpha.toFixed(3) + ')';
-          ctx.fill();
+          if (fillAlpha > 0.004) {
+            ctx.fillStyle = basePrefix + fillAlpha.toFixed(3) + ')';
+            ctx.fill();
+          }
 
-          const strokeAlpha = Math.min(0.54, (0.045 + fresnel * 0.22 + keyDot * 0.14) * depthAlpha);
+          const solidStrokeAlpha = Math.min(0.54, (0.045 + fresnel * 0.22 + keyDot * 0.14) * depthAlpha);
+          const wireStrokeAlpha = Math.min(0.24, (0.035 + fresnel * 0.105 + keyDot * 0.055) * depthAlpha);
+          const strokeAlpha = solidStrokeAlpha * (1 - wf) + wireStrokeAlpha * wf;
           ctx.strokeStyle = basePrefix + strokeAlpha.toFixed(3) + ')';
-          ctx.lineWidth = isAccent ? 0.8 : 0.5;
+          ctx.lineWidth = (isAccent ? 0.8 : 0.5) * (1 - wf * 0.34);
           ctx.stroke();
 
-          if (spec > 0.14) {
+          if (spec > 0.14 && wf < 0.85) {
             ctx.beginPath();
             ctx.moveTo(x0, y0);
             ctx.lineTo(x2, y2);
-            ctx.strokeStyle = (isDark ? 'rgba(255,255,255,' : 'rgba(255,255,255,') + (spec * 0.65 * depthAlpha).toFixed(3) + ')';
+            ctx.strokeStyle = 'rgba(255,255,255,' + (spec * 0.65 * depthAlpha * (1 - wf)).toFixed(3) + ')';
             ctx.lineWidth = 0.7;
             ctx.stroke();
           }
@@ -1657,8 +1669,9 @@
             if (!penDown) { ctx.moveTo(sx, sy); penDown = true; }
             else { ctx.lineTo(sx, sy); }
           }
-          ctx.strokeStyle = prefix + (rb.isAccent ? '0.34)' : '0.20)');
-          ctx.lineWidth = rb.isAccent ? 1.05 : 0.75;
+          const borderAlpha = (rb.isAccent ? 0.34 : 0.20) * (1 - wf * 0.42);
+          ctx.strokeStyle = prefix + borderAlpha.toFixed(3) + ')';
+          ctx.lineWidth = (rb.isAccent ? 1.05 : 0.75) * (1 - wf * 0.32);
           ctx.stroke();
         });
 
@@ -1687,8 +1700,9 @@
             if (!penDown) { ctx.moveTo(pt.x, pt.y); penDown = true; }
             else { ctx.lineTo(pt.x, pt.y); }
           }
-          ctx.strokeStyle = prefix + (td.isAccent ? '0.26)' : '0.14)');
-          ctx.lineWidth = td.isAccent ? 0.9 : 0.65;
+          const tdAlpha = (td.isAccent ? 0.26 : 0.14) * (1 - wf * 0.34);
+          ctx.strokeStyle = prefix + tdAlpha.toFixed(3) + ')';
+          ctx.lineWidth = (td.isAccent ? 0.9 : 0.65) * (1 - wf * 0.25);
           ctx.stroke();
 
           // Traveling liquid-light nodes gliding along each streamline
@@ -1698,7 +1712,7 @@
             if (np) {
               ctx.beginPath();
               ctx.arc(np.x, np.y, td.isAccent ? 2.1 : 1.7, 0, Math.PI * 2);
-              ctx.fillStyle = prefix + '0.62)';
+              ctx.fillStyle = prefix + (0.62 * (1 - wf * 0.35)).toFixed(3) + ')';
               ctx.fill();
             }
           }
@@ -1727,7 +1741,8 @@
             if (!penDown) { ctx.moveTo(sx, sy); penDown = true; }
             else { ctx.lineTo(sx, sy); }
           }
-          ctx.strokeStyle = prefix + (arc.isAccent ? '0.22)' : '0.11)');
+          const arcAlpha = (arc.isAccent ? 0.22 : 0.11) * (1 - wf * 0.35);
+          ctx.strokeStyle = prefix + arcAlpha.toFixed(3) + ')';
           ctx.lineWidth = arc.isAccent ? 0.9 : 0.6;
           ctx.stroke();
 
@@ -1744,7 +1759,7 @@
                 ctx.beginPath();
                 ctx.moveTo(cx + pIn.x * sIn, cy + pIn.y * sIn);
                 ctx.lineTo(cx + pOut.x * sOut, cy + pOut.y * sOut);
-                ctx.strokeStyle = prefix + (t % 4 === 0 ? '0.28)' : '0.13)');
+                ctx.strokeStyle = prefix + ((t % 4 === 0 ? 0.28 : 0.13) * (1 - wf * 0.35)).toFixed(3) + ')';
                 ctx.lineWidth = 0.65;
                 ctx.stroke();
               }
