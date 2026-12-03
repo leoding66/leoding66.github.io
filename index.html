@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Leo Chai — Applied Mathematics &amp; Scientific Machine Learning</title>
+  <title>Leo Chai ‚Äî Applied Mathematics &amp; Scientific Machine Learning</title>
 
   <!-- Google Fonts: Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -32,7 +32,7 @@
 
   <style>
     /* ==========================================================================
-       DESIGN TOKENS — LIGHT GALLERY & DARK GALLERY MODES
+       DESIGN TOKENS ‚Äî LIGHT GALLERY & DARK GALLERY MODES
        ========================================================================== */
     :root {
       --bg: #F6F5F1;
@@ -214,6 +214,124 @@
     }
 
     /* ==========================================================================
+       QUANT-TICKER METRICS, SELF-DRAWING HAIRLINES & SIMULATOR CONTROLS
+       ========================================================================== */
+    .quant-metric {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .draw-hairline-wrap {
+      position: relative;
+    }
+
+    .draw-hairline-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background-color: var(--hairline);
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    .draw-hairline-bar.is-drawn {
+      transform: scaleX(1);
+    }
+
+    /* Swiss Hairline Range Slider (FIG. 02.1) */
+    .swiss-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 16px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .swiss-slider:focus {
+      outline: none;
+    }
+
+    .swiss-slider::-webkit-slider-runnable-track {
+      height: 1px;
+      background: var(--hairline-strong);
+    }
+
+    .swiss-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      background: var(--accent);
+      border: 1.5px solid var(--bg);
+      box-shadow: 0 0 0 1px var(--accent);
+      margin-top: -4.5px;
+      transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .swiss-slider:hover::-webkit-slider-thumb,
+    .swiss-slider:active::-webkit-slider-thumb {
+      transform: scale(1.22);
+    }
+
+    .swiss-slider::-moz-range-track {
+      height: 1px;
+      background: var(--hairline-strong);
+    }
+
+    .swiss-slider::-moz-range-thumb {
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      background: var(--accent);
+      border: 1.5px solid var(--bg);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    /* Compact Stress Regime Pills (FIG. 02.3) */
+    .stress-pill {
+      padding: 2px 7px;
+      border-radius: 9999px;
+      border: 1px solid var(--hairline);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      background: transparent;
+      transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+      cursor: pointer;
+    }
+
+    .stress-pill:hover {
+      color: var(--ink);
+      border-color: var(--hairline-strong);
+    }
+
+    .stress-pill.is-active {
+      color: var(--bg);
+      background-color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* Telemetry HUD */
+    #fold-indicator {
+      font-variant-numeric: tabular-nums;
+      line-height: 1.55;
+      opacity: 0;
+    }
+
+    body.site-ready #fold-indicator {
+      opacity: 0.68;
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
        INTRO STAGE LOCK & SITE REVEAL TRANSITIONS
        ========================================================================== */
     body.intro-locked {
@@ -250,10 +368,9 @@
       position: fixed;
       inset: 0;
       z-index: 60;
-      background-color: var(--bg);
-      cursor: pointer;
-      transition: background-color 0.9s cubic-bezier(0.16, 1, 0.3, 1),
-                  opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+      background-color: transparent;
+      cursor: default;
+      transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     #intro-overlay.is-clearing {
@@ -277,6 +394,9 @@
         transform: none !important;
         opacity: 1 !important;
       }
+      .draw-hairline-bar {
+        transform: scaleX(1) !important;
+      }
     }
   </style>
 </head>
@@ -286,14 +406,13 @@
   <div id="cursor-ring" aria-hidden="true"></div>
 
   <!-- ========================================================================
-       INITIAL BLANK INTRO OVERLAY (ONLY THE BIG 3D FACETED NAME ON BLANK BG)
+       INITIAL START OVERLAY (3D FACETED NAME + COMPRESSED 3D SCULPTURE TRIGGER)
        ======================================================================== -->
   <div
     id="intro-overlay"
     role="button"
     tabindex="0"
-    aria-label="Leo Chai — Click anywhere to fracture, reassemble, and enter website"
-    data-cursor="hover"
+    aria-label="Leo Chai ‚Äî Click the compressed 3D sculpture or press Enter to fracture, reassemble, and enter website"
   >
     <canvas
       id="intro-canvas"
@@ -302,20 +421,22 @@
     ></canvas>
   </div>
 
-  <!-- Fixed Full-Viewport Procedural 3D Monolith Canvas (Reveals with Site) -->
+  <!-- Fixed Full-Viewport Procedural 3D Fluid Sculpture Canvas (Visible from Start Screen) -->
   <canvas
     id="ambient-canvas"
-    class="site-reveal fixed inset-0 w-full h-full pointer-events-none z-0"
+    class="fixed inset-0 w-full h-full pointer-events-none z-0"
     aria-hidden="true"
   ></canvas>
 
-  <!-- Subtle Fold/Invert Telemetry Indicator (Reveals with Site) -->
+  <!-- Dieter-Rams Quantitative Telemetry HUD (Reveals with Site) -->
   <div
     id="fold-indicator"
-    class="site-reveal fixed bottom-5 left-6 md:left-10 z-40 pointer-events-none font-mono text-[10px] uppercase tracking-widest text-muted select-none"
+    class="site-reveal fixed bottom-5 left-6 md:left-10 z-40 pointer-events-none font-mono text-[9.5px] uppercase tracking-widest text-muted select-none flex flex-col gap-0.5"
     aria-hidden="true"
   >
-    CLICK TO IMPLODE
+    <div id="hud-euler" class="text-secondary">Œ∏x +24.1¬∞ &nbsp;Œ∏y -29.8¬∞ &nbsp;œâ 0.01 rad/s</div>
+    <div id="hud-mode" class="text-muted">MODE: KNOT (2,3)</div>
+    <div id="hud-phase" class="text-muted">CLICK TO IMPLODE</div>
   </div>
 
   <!-- ========================================================================
@@ -329,7 +450,7 @@
           href="#overview"
           class="font-mono font-medium text-xs tracking-widest uppercase text-ink hover:text-accent transition-colors px-2 py-1 rounded hairline-all"
           data-cursor="hover"
-          aria-label="Leo Chai — Back to top"
+          aria-label="Leo Chai ‚Äî Back to top"
         >
           LC / 26
         </a>
@@ -341,13 +462,26 @@
         </span>
       </div>
 
-      <!-- Navigation Links + Theme Toggle -->
-      <div class="flex items-center gap-5 md:gap-7">
-        <nav class="hidden md:flex items-center gap-6 text-xs font-mono uppercase tracking-wider text-secondary" aria-label="Primary Navigation">
+      <!-- Navigation Links + Audio Toggle + Theme Toggle -->
+      <div class="flex items-center gap-3 md:gap-5">
+        <nav class="hidden md:flex items-center gap-6 text-xs font-mono uppercase tracking-wider text-secondary mr-1" aria-label="Primary Navigation">
           <a href="#projects" class="nav-link hover:text-ink transition-colors py-1" data-section="projects" data-cursor="hover">Projects</a>
           <a href="#experience" class="nav-link hover:text-ink transition-colors py-1" data-section="experience" data-cursor="hover">Experience</a>
           <a href="#skills" class="nav-link hover:text-ink transition-colors py-1" data-section="skills" data-cursor="hover">Skills</a>
         </nav>
+
+        <!-- Procedural Deep-Hum Audio Toggle (Muted by Default) -->
+        <button
+          id="audio-toggle"
+          type="button"
+          class="magnetic flex items-center gap-2 px-3 py-1.5 rounded-full hairline-all text-[11px] font-mono uppercase tracking-wider text-ink hover:border-[var(--accent)]"
+          aria-label="Toggle Ambient Deep Hum Audio"
+          aria-pressed="false"
+          data-cursor="hover"
+        >
+          <span id="audio-dot" class="w-1.5 h-1.5 rounded-full bg-[var(--ink-muted)] transition-colors"></span>
+          <span id="audio-label">Audio: Off</span>
+        </button>
 
         <!-- Light / Dark Gallery Mode Toggle -->
         <button
@@ -378,7 +512,7 @@
   <main class="site-reveal site-reveal-slide relative z-10">
 
     <!-- ======================================================================
-         SECTION 01 — OVERVIEW / HERO (BIG NAME PNG ABOVE CONTACT BUTTONS)
+         SECTION 01 ‚Äî OVERVIEW / HERO (BIG NAME PNG ABOVE CONTACT BUTTONS)
          ====================================================================== -->
     <section
       id="overview"
@@ -429,7 +563,7 @@
             class="magnetic px-5 py-2.5 rounded-full hairline-all bg-elevated backdrop-blur-sm font-mono text-xs uppercase tracking-wider text-ink hover:border-[var(--accent)] hover:text-accent"
             data-cursor="hover"
           >
-            LinkedIn ↗
+            LinkedIn ‚Üó
           </a>
 
           <a
@@ -439,13 +573,14 @@
             class="magnetic px-5 py-2.5 rounded-full hairline-all bg-elevated backdrop-blur-sm font-mono text-xs uppercase tracking-wider text-ink hover:border-[var(--accent)] hover:text-accent"
             data-cursor="hover"
           >
-            GitHub ↗
+            GitHub ‚Üó
           </a>
         </div>
       </div>
 
       <!-- Education & Focus Strip -->
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 pt-8 hairline-t reveal-fade">
+      <div class="draw-hairline-wrap grid grid-cols-1 md:grid-cols-12 gap-8 pt-8 reveal-fade">
+        <div class="draw-hairline-bar" aria-hidden="true"></div>
         <div class="md:col-span-5">
           <p class="font-mono text-[10px] uppercase tracking-widest text-muted mb-2">Education</p>
           <p class="text-base sm:text-lg font-normal text-ink">University of Waterloo</p>
@@ -465,21 +600,22 @@
             class="font-mono text-[11px] uppercase tracking-widest text-secondary hover:text-accent transition-colors"
             data-cursor="hover"
           >
-            Scroll ↓
+            Scroll ‚Üì
           </a>
         </div>
       </div>
     </section>
 
     <!-- ======================================================================
-         SECTION 02 — PROJECTS (EACH PROJECT PAIRED BESIDE ITS DEDICATED GRAPH)
+         SECTION 02 ‚Äî PROJECTS (EACH PROJECT PAIRED BESIDE ITS INTERACTIVE SIM)
          ====================================================================== -->
     <section
       id="projects"
       data-section-id="projects"
       data-section-label="02 / PROJECTS"
-      class="hairline-t py-24 md:py-36 px-6 md:px-10 max-w-7xl mx-auto"
+      class="draw-hairline-wrap py-24 md:py-36 px-6 md:px-10 max-w-7xl mx-auto"
     >
+      <div class="draw-hairline-bar" aria-hidden="true"></div>
       <div class="mb-12 md:mb-16">
         <p class="font-mono text-[11px] uppercase tracking-widest text-accent mb-3">02 / 04</p>
         <h2 class="text-4xl md:text-6xl font-light tracking-editorial text-ink">
@@ -489,12 +625,11 @@
 
       <div class="divide-y divide-[var(--hairline)]">
 
-        <!-- Project 1 + Dedicated Graph 01 -->
+        <!-- Project 1 + Dedicated Interactive Simulator 01 -->
         <article
           id="project-0"
           data-project-index="0"
           class="project-card py-14 md:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center"
-          data-cursor="hover"
         >
           <div class="lg:col-span-7">
             <div class="flex items-center justify-between font-mono text-xs uppercase tracking-wider text-ink mb-5">
@@ -507,28 +642,28 @@
             </h3>
 
             <p class="font-mono text-xs leading-relaxed text-ink mb-7 pb-5 hairline-b">
-              Python (LightGBM, scikit-learn, SciPy, FastAPI) · SQL · dbt · AWS · Docker · R
+              Python (LightGBM, scikit-learn, SciPy, FastAPI) ¬∑ SQL ¬∑ dbt ¬∑ AWS ¬∑ Docker ¬∑ R
             </p>
 
             <ul class="space-y-4 text-sm sm:text-base font-normal leading-relaxed text-ink">
               <li class="flex gap-4">
                 <span class="font-mono text-[11px] text-ink opacity-60 mt-1 select-none">01</span>
-                <span>Built an idempotent Python and AWS (S3, RDS) pipeline loading 636K+ perishable retail rows into PostgreSQL, with modular dbt SQL feature marts and automated leakage and schema tests.</span>
+                <span>Built an idempotent Python and AWS (S3, RDS) pipeline loading <span class="quant-metric">636K+</span> perishable retail rows into PostgreSQL, with modular dbt SQL feature marts and automated leakage and schema tests.</span>
               </li>
               <li class="flex gap-4">
                 <span class="font-mono text-[11px] text-ink opacity-60 mt-1 select-none">02</span>
-                <span>Trained LightGBM quantile forecasters with Conformalized Quantile Regression against seasonal naive and Ridge baselines under rolling-origin CV, cutting pinball loss by 39.2% (R Diebold-Mariano p &lt; 0.001).</span>
+                <span>Trained LightGBM quantile forecasters with Conformalized Quantile Regression against seasonal naive and Ridge baselines under rolling-origin CV, cutting pinball loss by <span class="quant-metric">39.2%</span> (R Diebold-Mariano p &lt; 0.001).</span>
               </li>
               <li class="flex gap-4">
                 <span class="font-mono text-[11px] text-ink opacity-60 mt-1 select-none">03</span>
-                <span>Formulated a perishable Newsvendor optimizer modeling shelf-life decay, case packs, and markdown salvage to cut spoilage and stockout cost by 63.8%, deployed via Dockerized FastAPI with GitHub Actions CI.</span>
+                <span>Formulated a perishable Newsvendor optimizer modeling shelf-life decay, case packs, and markdown salvage to cut spoilage and stockout cost by <span class="quant-metric">63.8%</span>, deployed via Dockerized FastAPI with GitHub Actions CI.</span>
               </li>
             </ul>
           </div>
 
-          <!-- Dedicated Figure 02.1 -->
+          <!-- Dedicated Figure 02.1 (Interactive CQR & Newsvendor Simulator) -->
           <div class="lg:col-span-5">
-            <div class="rounded-2xl hairline-all bg-elevated backdrop-blur-sm overflow-hidden flex flex-col">
+            <div class="project-figure-card rounded-2xl hairline-all bg-elevated backdrop-blur-sm overflow-hidden flex flex-col">
               <div class="px-4 py-3 hairline-b flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-ink">
                 <span>FIG. 02.1</span>
                 <span class="text-accent">CQR QUANTILE &amp; NEWSVENDOR</span>
@@ -537,23 +672,54 @@
               <div class="relative w-full aspect-[4/3]">
                 <canvas
                   id="project-canvas-0"
-                  class="w-full h-full block"
-                  aria-label="Conformalized Quantile Regression and Newsvendor Order Forecast Graph"
+                  class="w-full h-full block cursor-ns-resize touch-none"
+                  aria-label="Interactive Conformalized Quantile Regression and Newsvendor Order Forecast Simulator"
                 ></canvas>
               </div>
-              <div class="px-4 py-2.5 hairline-t flex items-center justify-between font-mono text-[10px] text-ink">
-                <span class="truncate">LightGBM p10–p90 CQR · Q* Cuts Spoilage/Stockout 63.8%</span>
+              <div class="px-4 py-2.5 hairline-t flex flex-col gap-2 font-mono text-[10px] text-ink">
+                <div class="flex items-center justify-between gap-3">
+                  <label for="sim-fractile-slider" class="text-[9.5px] uppercase tracking-wider text-secondary shrink-0">
+                    Crit. Fractile <span id="sim-fractile-val" class="text-ink font-medium tabular-nums">0.68</span>
+                  </label>
+                  <input
+                    id="sim-fractile-slider"
+                    type="range"
+                    min="0.25"
+                    max="0.90"
+                    step="0.01"
+                    value="0.68"
+                    class="swiss-slider"
+                    aria-label="Newsvendor Critical Fractile and Spoilage Ratio"
+                  />
+                </div>
+                <div class="grid grid-cols-4 gap-1.5 pt-1 hairline-t text-[9.5px] tabular-nums">
+                  <div>
+                    <span class="text-muted block text-[8.5px]">Q*</span>
+                    <span id="sim-qstar" class="text-ink">p68</span>
+                  </div>
+                  <div>
+                    <span class="text-muted block text-[8.5px]">SPOIL</span>
+                    <span id="sim-spoilage" class="text-ink">7.4%</span>
+                  </div>
+                  <div>
+                    <span class="text-muted block text-[8.5px]">STOCKOUT</span>
+                    <span id="sim-stockout" class="text-ink">5.1%</span>
+                  </div>
+                  <div class="text-right">
+                    <span class="text-muted block text-[8.5px]">COST Œî</span>
+                    <span id="sim-cost" class="text-accent font-medium">-63.8%</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </article>
 
-        <!-- Project 2 + Dedicated Graph 02 -->
+        <!-- Project 2 + Dedicated Interactive Simulator 02 -->
         <article
           id="project-1"
           data-project-index="1"
           class="project-card py-14 md:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center"
-          data-cursor="hover"
         >
           <div class="lg:col-span-7">
             <div class="flex items-center justify-between font-mono text-xs uppercase tracking-wider text-ink mb-5">
@@ -566,17 +732,17 @@
             </h3>
 
             <p class="font-mono text-xs leading-relaxed text-ink mb-7 pb-5 hairline-b">
-              Python (lasio, welly, GeoPandas, Matplotlib) · SQL (PostgreSQL) · Power BI · Excel
+              Python (lasio, welly, GeoPandas, Matplotlib) ¬∑ SQL (PostgreSQL) ¬∑ Power BI ¬∑ Excel
             </p>
 
             <ul class="space-y-4 text-sm sm:text-base font-normal leading-relaxed text-ink">
               <li class="flex gap-4">
                 <span class="font-mono text-[11px] text-ink opacity-60 mt-1 select-none">01</span>
-                <span>Engineered a Python ETL pipeline ingesting 24 Athabasca .LAS wells into a normalized PostgreSQL schema (6 tables, 2 views, 5,488 records), standardizing curves and flagging 15 signal anomalies (99.2% data completeness).</span>
+                <span>Engineered a Python ETL pipeline ingesting <span class="quant-metric">24</span> Athabasca .LAS wells into a normalized PostgreSQL schema (6 tables, 2 views, 5,488 records), standardizing curves and flagging 15 signal anomalies (<span class="quant-metric">99.2%</span> data completeness).</span>
               </li>
               <li class="flex gap-4">
                 <span class="font-mono text-[11px] text-ink opacity-60 mt-1 select-none">02</span>
-                <span>Automated petrophysical evaluation and spatial mapping to generate 4-track wireline logs, stratigraphic cross-sections, and GeoPandas net-pay isopach maps (26.4 m avg. pay) across McMurray-Wabiskaw intervals.</span>
+                <span>Automated petrophysical evaluation and spatial mapping to generate 4-track wireline logs, stratigraphic cross-sections, and GeoPandas net-pay isopach maps (<span class="quant-metric">26.4 m</span> avg. pay) across McMurray-Wabiskaw intervals.</span>
               </li>
               <li class="flex gap-4">
                 <span class="font-mono text-[11px] text-ink opacity-60 mt-1 select-none">03</span>
@@ -585,9 +751,9 @@
             </ul>
           </div>
 
-          <!-- Dedicated Figure 02.2 -->
+          <!-- Dedicated Figure 02.2 (Interactive Wireline Log & Isopach Inspector) -->
           <div class="lg:col-span-5">
-            <div class="rounded-2xl hairline-all bg-elevated backdrop-blur-sm overflow-hidden flex flex-col">
+            <div class="project-figure-card rounded-2xl hairline-all bg-elevated backdrop-blur-sm overflow-hidden flex flex-col">
               <div class="px-4 py-3 hairline-b flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-ink">
                 <span>FIG. 02.2</span>
                 <span class="text-accent">WIRELINE LOG &amp; ISOPACH</span>
@@ -596,23 +762,23 @@
               <div class="relative w-full aspect-[4/3]">
                 <canvas
                   id="project-canvas-1"
-                  class="w-full h-full block"
-                  aria-label="Athabasca 4-Track Wireline Log and Net-Pay Isopach Contour Map"
+                  class="w-full h-full block cursor-crosshair touch-none"
+                  aria-label="Interactive Athabasca 4-Track Wireline Log and Net-Pay Isopach Contour Inspector"
                 ></canvas>
               </div>
-              <div class="px-4 py-2.5 hairline-t flex items-center justify-between font-mono text-[10px] text-ink">
-                <span class="truncate">24 Athabasca Wells · 4-Track Logs &amp; 26.4m Avg Net-Pay</span>
+              <div class="px-4 py-2.5 hairline-t flex items-center justify-between gap-2 font-mono text-[9.5px] text-ink tabular-nums">
+                <span id="sim-well-readout" class="truncate">HOVER LOG TO INSPECT ¬∑ 24 WELLS ¬∑ 26.4m AVG PAY</span>
+                <span id="sim-well-zone" class="shrink-0 text-accent uppercase tracking-wider">McMURRAY</span>
               </div>
             </div>
           </div>
         </article>
 
-        <!-- Project 3 + Dedicated Graph 03 -->
+        <!-- Project 3 + Dedicated Interactive Simulator 03 -->
         <article
           id="project-2"
           data-project-index="2"
           class="project-card py-14 md:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center"
-          data-cursor="hover"
         >
           <div class="lg:col-span-7">
             <div class="flex items-center justify-between font-mono text-xs uppercase tracking-wider text-ink mb-5">
@@ -631,36 +797,40 @@
             <ul class="space-y-4 text-sm sm:text-base font-normal leading-relaxed text-ink">
               <li class="flex gap-4">
                 <span class="font-mono text-[11px] text-ink opacity-60 mt-1 select-none">01</span>
-                <span>Built a 23.2K-row panel across 82 US metros from 6 FRED and Zillow datasets, pairing real 12-month log-returns with Hugging Face (FinBERT) FOMC sentiment under purged walk-forward CV.</span>
+                <span>Built a <span class="quant-metric">23.2K</span>-row panel across 82 US metros from 6 FRED and Zillow datasets, pairing real 12-month log-returns with Hugging Face (FinBERT) FOMC sentiment under purged walk-forward CV.</span>
               </li>
               <li class="flex gap-4">
                 <span class="font-mono text-[11px] text-ink opacity-60 mt-1 select-none">02</span>
-                <span>Trained a distributional PyTorch GRU against LightGBM and ARIMAX baselines, cutting p05 tail-risk loss up to 43.7% and RMSE by 19.5% (0.81 ROC-AUC, 0.059 Brier on calibrated downturns).</span>
+                <span>Trained a distributional PyTorch GRU against LightGBM and ARIMAX baselines, cutting p05 tail-risk loss up to <span class="quant-metric">43.7%</span> and RMSE by <span class="quant-metric">19.5%</span> (<span class="quant-metric">0.81</span> ROC-AUC, <span class="quant-metric">0.059</span> Brier on calibrated downturns).</span>
               </li>
               <li class="flex gap-4">
                 <span class="font-mono text-[11px] text-ink opacity-60 mt-1 select-none">03</span>
-                <span>Built a Student-t copula Monte Carlo engine estimating national Portfolio VaR and 97.5% CVaR under +100/+200 bps mortgage-rate shocks, capturing 2.6× higher tail risk than independent models.</span>
+                <span>Built a Student-t copula Monte Carlo engine estimating national Portfolio VaR and 97.5% CVaR under +100/+200 bps mortgage-rate shocks, capturing <span class="quant-metric">2.6√ó</span> higher tail risk than independent models.</span>
               </li>
             </ul>
           </div>
 
-          <!-- Dedicated Figure 02.3 -->
+          <!-- Dedicated Figure 02.3 (Interactive Student-t Copula Stress Tester) -->
           <div class="lg:col-span-5">
-            <div class="rounded-2xl hairline-all bg-elevated backdrop-blur-sm overflow-hidden flex flex-col">
-              <div class="px-4 py-3 hairline-b flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-ink">
+            <div class="project-figure-card rounded-2xl hairline-all bg-elevated backdrop-blur-sm overflow-hidden flex flex-col">
+              <div class="px-4 py-2.5 hairline-b flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-widest text-ink">
                 <span>FIG. 02.3</span>
-                <span class="text-accent">STUDENT-t COPULA TAIL-RISK</span>
-                <span class="opacity-70">OCT. 2026</span>
+                <div class="flex items-center gap-1" role="group" aria-label="Mortgage Rate Shock Regime">
+                  <button type="button" class="stress-pill" data-shock="base" aria-pressed="false">BASE</button>
+                  <button type="button" class="stress-pill" data-shock="100" aria-pressed="false">+100 bps</button>
+                  <button type="button" class="stress-pill is-active" data-shock="200" aria-pressed="true">+200 bps</button>
+                </div>
               </div>
               <div class="relative w-full aspect-[4/3]">
                 <canvas
                   id="project-canvas-2"
                   class="w-full h-full block"
-                  aria-label="Macroeconomic Housing Return Distribution and Student-t Copula Tail-Risk Stress Test"
+                  aria-label="Interactive Macroeconomic Housing Return Distribution and Student-t Copula Tail-Risk Stress Tester"
                 ></canvas>
               </div>
-              <div class="px-4 py-2.5 hairline-t flex items-center justify-between font-mono text-[10px] text-ink">
-                <span class="truncate">+200 bps Mortgage Shock · 2.6× Tail Risk · 97.5% CVaR</span>
+              <div class="px-4 py-2.5 hairline-t flex items-center justify-between gap-2 font-mono text-[9.5px] text-ink tabular-nums">
+                <span id="sim-stress-readout" class="truncate">VaR -14.6% ¬∑ CVaR -22.8% ¬∑ Student-t Copula</span>
+                <span id="sim-stress-mult" class="shrink-0 text-accent font-medium">2.6√ó TAIL RISK</span>
               </div>
             </div>
           </div>
@@ -670,14 +840,15 @@
     </section>
 
     <!-- ======================================================================
-         SECTION 03 — EXPERIENCE (SCROLL-SCRUBBED TIMELINE + GEOMETRIC GLYPHS)
+         SECTION 03 ‚Äî EXPERIENCE (SCROLL-SCRUBBED TIMELINE + GEOMETRIC GLYPHS)
          ====================================================================== -->
     <section
       id="experience"
       data-section-id="experience"
       data-section-label="03 / EXPERIENCE"
-      class="hairline-t py-24 md:py-36 px-6 md:px-10 max-w-7xl mx-auto"
+      class="draw-hairline-wrap py-24 md:py-36 px-6 md:px-10 max-w-7xl mx-auto"
     >
+      <div class="draw-hairline-bar" aria-hidden="true"></div>
       <div class="mb-16 md:mb-24">
         <p class="font-mono text-[11px] uppercase tracking-widest text-accent mb-3">03 / 04</p>
         <h2 class="text-4xl md:text-6xl font-light tracking-editorial text-ink">
@@ -706,9 +877,9 @@
             </div>
             <div class="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 pb-12 hairline-b">
               <div class="md:col-span-4">
-                <p class="font-mono text-xs text-accent uppercase tracking-wider mb-1.5">Jan. 2027 – Apr. 2027</p>
+                <p class="font-mono text-xs text-accent uppercase tracking-wider mb-1.5">Jan. 2027 ‚Äì Apr. 2027</p>
                 <h3 class="text-xl md:text-2xl font-normal tracking-tight text-ink">Data Analyst</h3>
-                <p class="text-sm text-secondary mt-1">AirBoss of America &nbsp;·&nbsp; Kitchener, ON</p>
+                <p class="text-sm text-secondary mt-1">AirBoss of America &nbsp;¬∑&nbsp; Kitchener, ON</p>
               </div>
               <div class="md:col-span-8">
                 <ul class="space-y-3 text-sm sm:text-base font-light leading-relaxed text-secondary">
@@ -730,9 +901,9 @@
             </div>
             <div class="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 pb-12 hairline-b">
               <div class="md:col-span-4">
-                <p class="font-mono text-xs text-secondary uppercase tracking-wider mb-1.5">May 2026 – Aug. 2026</p>
+                <p class="font-mono text-xs text-secondary uppercase tracking-wider mb-1.5">May 2026 ‚Äì Aug. 2026</p>
                 <h3 class="text-xl md:text-2xl font-normal tracking-tight text-ink">QA Analyst</h3>
-                <p class="text-sm text-secondary mt-1">University of Waterloo &nbsp;·&nbsp; Waterloo, ON</p>
+                <p class="text-sm text-secondary mt-1">University of Waterloo &nbsp;¬∑&nbsp; Waterloo, ON</p>
               </div>
               <div class="md:col-span-8">
                 <ul class="space-y-3 text-sm sm:text-base font-light leading-relaxed text-secondary">
@@ -753,9 +924,9 @@
             </div>
             <div class="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 pb-12 hairline-b">
               <div class="md:col-span-4">
-                <p class="font-mono text-xs text-secondary uppercase tracking-wider mb-1.5">Jan. 2026 – Dec. 2026</p>
+                <p class="font-mono text-xs text-secondary uppercase tracking-wider mb-1.5">Jan. 2026 ‚Äì Dec. 2026</p>
                 <h3 class="text-xl md:text-2xl font-normal tracking-tight text-ink">Board Director</h3>
-                <p class="text-sm text-secondary mt-1">UW Mathematics Society &nbsp;·&nbsp; Waterloo, ON</p>
+                <p class="text-sm text-secondary mt-1">UW Mathematics Society &nbsp;¬∑&nbsp; Waterloo, ON</p>
               </div>
               <div class="md:col-span-8">
                 <ul class="space-y-3 text-sm sm:text-base font-light leading-relaxed text-secondary">
@@ -778,9 +949,9 @@
             </div>
             <div class="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 pb-4">
               <div class="md:col-span-4">
-                <p class="font-mono text-xs text-secondary uppercase tracking-wider mb-1.5">Sep. 2023 – Sep. 2025</p>
+                <p class="font-mono text-xs text-secondary uppercase tracking-wider mb-1.5">Sep. 2023 ‚Äì Sep. 2025</p>
                 <h3 class="text-xl md:text-2xl font-normal tracking-tight text-ink">Assistant Butcher</h3>
-                <p class="text-sm text-secondary mt-1">Longo's &nbsp;·&nbsp; Oakville, ON</p>
+                <p class="text-sm text-secondary mt-1">Longo's &nbsp;¬∑&nbsp; Oakville, ON</p>
               </div>
               <div class="md:col-span-8">
                 <ul class="space-y-3 text-sm sm:text-base font-light leading-relaxed text-secondary">
@@ -795,14 +966,15 @@
     </section>
 
     <!-- ======================================================================
-         SECTION 04 — TECHNICAL SKILLS (NO "ALL" TAB; DEFAULT = "LANGUAGES")
+         SECTION 04 ‚Äî TECHNICAL SKILLS (NO "ALL" TAB; DEFAULT = "LANGUAGES")
          ====================================================================== -->
     <section
       id="skills"
       data-section-id="skills"
       data-section-label="04 / SKILLS"
-      class="hairline-t py-24 md:py-32 px-6 md:px-10 max-w-7xl mx-auto"
+      class="draw-hairline-wrap py-24 md:py-32 px-6 md:px-10 max-w-7xl mx-auto"
     >
+      <div class="draw-hairline-bar" aria-hidden="true"></div>
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
         <div class="lg:col-span-4">
           <p class="font-mono text-[11px] uppercase tracking-widest text-accent mb-3">04 / 04</p>
@@ -935,9 +1107,10 @@
   </main>
 
   <!-- Minimal Single-Line Colophon (No Bottom Contact Section) -->
-  <footer class="site-reveal relative z-10 hairline-t">
+  <footer class="site-reveal draw-hairline-wrap relative z-10">
+    <div class="draw-hairline-bar" aria-hidden="true"></div>
     <div class="max-w-7xl mx-auto px-6 md:px-10 py-6 flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-widest text-muted">
-      <span>Leo Chai &nbsp;·&nbsp; University of Waterloo</span>
+      <span>Leo Chai &nbsp;¬∑&nbsp; University of Waterloo</span>
       <span>Applied Mathematics &amp; Scientific ML</span>
     </div>
   </footer>
@@ -957,6 +1130,7 @@
       let siteRevealed = false;
       let introCompleted = false;
 
+      const cursorRing = document.getElementById('cursor-ring');
       const introOverlay = document.getElementById('intro-overlay');
       const introCanvas = document.getElementById('intro-canvas');
       const introCtx = introCanvas ? introCanvas.getContext('2d') : null;
@@ -1047,7 +1221,7 @@
       }
 
       /* ----------------------------------------------------------------------
-         2. SHARED 3D MATH & FLUID KINETIC 3D RIBBON-SHELL SCULPTURE
+         2. SHARED 3D MATH, SECTION MORPHING & FLUID KINETIC 3D SCULPTURE
          ---------------------------------------------------------------------- */
       function rotateVec3(x, y, z, rx, ry, rz) {
         const cx = Math.cos(rx), sx = Math.sin(rx);
@@ -1064,53 +1238,107 @@
         };
       }
 
-      // Build parametric 3D fluid ribbons, flowing streamlines, mercury shards, and open telemetry arcs
+      // Shared One-Time Intro Tempo Constants (Exact Match Between LEO CHAI & Fluid Sculpture)
+      const NAME_SUCK_DUR = 1.12;    // Slow, coiled inward fracture build-up
+      const NAME_PAUSE_DUR = 0.44;   // High-tension suspended stillness
+      const NAME_EXPAND_DUR = 4.65;  // Violent off-screen blast + zero-G drift + sweeping reassembly
+      const NAME_BLAST_SPLIT = 0.15; // Detonation window
+      const NAME_HANG_SPLIT = 0.29;  // Zero-G apex window
+
+      // Post-Intro Monolith Click Tempo Constants (Unchanged)
+      const SUCK_DUR = 0.92;    // Slow, weighty inward suction
+      const PAUSE_DUR = 0.34;   // Tense suspended pause at singularity
+      const EXPAND_DUR = 10.35; // Rapid ultra-wide outward blast (~0.35s) + slow ~10s graceful return
+
+      // 4 Watertight Closed-Loop Integer (p, q) Harmonic Section Presets (Zero Seam Artifacts)
+      const SECTION_PRESET_KEYS = ['overview', 'projects', 'experience', 'skills'];
+      const SCULPTURE_PRESETS = {
+        overview: {
+          label: 'KNOT (2,3)',
+          arcVis: 1.0,
+          fresnelBoost: 1.0,
+          ribbons: [
+            { p: 2, q: 3, majorR: 0.72, minorR: 0.35, baseWidth: 0.252, crestFreq: 3, twistFreq: 2, waveFreq: 5, waveSpeed: 1.0, waveAmp: 0.095, camber: 0.068, phaseOffset: 0.0 },
+            { p: 3, q: 5, majorR: 0.85, minorR: 0.28, baseWidth: 0.148, crestFreq: 5, twistFreq: 3, waveFreq: 7, waveSpeed: -1.28, waveAmp: 0.105, camber: 0.048, phaseOffset: 1.75 },
+            { p: 3, q: 2, majorR: 0.47, minorR: 0.24, baseWidth: 0.195, crestFreq: 4, twistFreq: 2, waveFreq: 4, waveSpeed: 0.78, waveAmp: 0.080, camber: 0.042, phaseOffset: 3.35 },
+          ],
+          tendrils: [
+            { p: 2, q: 3, majorR: 0.94, minorR: 0.34, waveFreq: 6, waveSpeed: 1.35, waveAmp: 0.090, phaseOffset: 0.9 },
+            { p: 3, q: 4, majorR: 0.64, minorR: 0.42, waveFreq: 5, waveSpeed: -1.05, waveAmp: 0.080, phaseOffset: 2.6 },
+            { p: 2, q: 5, majorR: 1.04, minorR: 0.26, waveFreq: 8, waveSpeed: 1.50, waveAmp: 0.075, phaseOffset: 4.2 },
+            { p: 1, q: 3, majorR: 0.80, minorR: 0.38, waveFreq: 4, waveSpeed: -0.92, waveAmp: 0.085, phaseOffset: 5.1 },
+          ],
+        },
+        projects: {
+          label: 'ATTRACTOR (3,5)',
+          arcVis: 1.18,
+          fresnelBoost: 1.42,
+          ribbons: [
+            { p: 3, q: 5, majorR: 0.67, minorR: 0.31, baseWidth: 0.195, crestFreq: 5, twistFreq: 3, waveFreq: 6, waveSpeed: 1.18, waveAmp: 0.112, camber: 0.052, phaseOffset: 0.35 },
+            { p: 5, q: 7, majorR: 0.80, minorR: 0.25, baseWidth: 0.126, crestFreq: 7, twistFreq: 4, waveFreq: 8, waveSpeed: -1.42, waveAmp: 0.116, camber: 0.042, phaseOffset: 2.05 },
+            { p: 2, q: 5, majorR: 0.48, minorR: 0.22, baseWidth: 0.165, crestFreq: 5, twistFreq: 3, waveFreq: 5, waveSpeed: 0.92, waveAmp: 0.090, camber: 0.038, phaseOffset: 3.75 },
+          ],
+          tendrils: [
+            { p: 3, q: 5, majorR: 0.89, minorR: 0.31, waveFreq: 7, waveSpeed: 1.48, waveAmp: 0.098, phaseOffset: 1.1 },
+            { p: 5, q: 4, majorR: 0.61, minorR: 0.36, waveFreq: 6, waveSpeed: -1.22, waveAmp: 0.086, phaseOffset: 2.9 },
+            { p: 3, q: 7, majorR: 0.97, minorR: 0.24, waveFreq: 9, waveSpeed: 1.62, waveAmp: 0.082, phaseOffset: 4.5 },
+            { p: 2, q: 5, majorR: 0.76, minorR: 0.33, waveFreq: 5, waveSpeed: -1.08, waveAmp: 0.090, phaseOffset: 5.4 },
+          ],
+        },
+        experience: {
+          label: 'ORBITAL (2,5)',
+          arcVis: 2.05,
+          fresnelBoost: 1.10,
+          ribbons: [
+            { p: 2, q: 5, majorR: 0.78, minorR: 0.27, baseWidth: 0.220, crestFreq: 4, twistFreq: 2, waveFreq: 4, waveSpeed: 0.86, waveAmp: 0.072, camber: 0.046, phaseOffset: 0.75 },
+            { p: 3, q: 2, majorR: 0.90, minorR: 0.24, baseWidth: 0.155, crestFreq: 3, twistFreq: 2, waveFreq: 5, waveSpeed: -1.05, waveAmp: 0.078, camber: 0.040, phaseOffset: 2.35 },
+            { p: 1, q: 3, majorR: 0.50, minorR: 0.23, baseWidth: 0.180, crestFreq: 3, twistFreq: 1, waveFreq: 3, waveSpeed: 0.68, waveAmp: 0.068, camber: 0.036, phaseOffset: 4.05 },
+          ],
+          tendrils: [
+            { p: 2, q: 5, majorR: 0.98, minorR: 0.28, waveFreq: 5, waveSpeed: 1.12, waveAmp: 0.070, phaseOffset: 0.6 },
+            { p: 3, q: 2, majorR: 0.68, minorR: 0.34, waveFreq: 4, waveSpeed: -0.92, waveAmp: 0.065, phaseOffset: 2.1 },
+            { p: 2, q: 3, majorR: 1.08, minorR: 0.22, waveFreq: 6, waveSpeed: 1.24, waveAmp: 0.062, phaseOffset: 3.9 },
+            { p: 1, q: 4, majorR: 0.84, minorR: 0.30, waveFreq: 4, waveSpeed: -0.82, waveAmp: 0.068, phaseOffset: 4.8 },
+          ],
+        },
+        skills: {
+          label: 'RESONANCE',
+          arcVis: 1.28,
+          fresnelBoost: 1.24,
+          ribbons: [
+            { p: 3, q: 4, majorR: 0.74, minorR: 0.32, baseWidth: 0.226, crestFreq: 4, twistFreq: 3, waveFreq: 6, waveSpeed: 1.05, waveAmp: 0.092, camber: 0.056, phaseOffset: 0.2 },
+            { p: 2, q: 5, majorR: 0.86, minorR: 0.27, baseWidth: 0.145, crestFreq: 5, twistFreq: 3, waveFreq: 7, waveSpeed: -1.22, waveAmp: 0.102, camber: 0.046, phaseOffset: 1.9 },
+            { p: 2, q: 3, majorR: 0.49, minorR: 0.25, baseWidth: 0.185, crestFreq: 3, twistFreq: 2, waveFreq: 4, waveSpeed: 0.82, waveAmp: 0.082, camber: 0.044, phaseOffset: 3.1 },
+          ],
+          tendrils: [
+            { p: 3, q: 4, majorR: 0.94, minorR: 0.32, waveFreq: 6, waveSpeed: 1.32, waveAmp: 0.088, phaseOffset: 0.8 },
+            { p: 2, q: 5, majorR: 0.65, minorR: 0.38, waveFreq: 5, waveSpeed: -1.08, waveAmp: 0.082, phaseOffset: 2.5 },
+            { p: 3, q: 5, majorR: 1.02, minorR: 0.25, waveFreq: 8, waveSpeed: 1.45, waveAmp: 0.078, phaseOffset: 4.0 },
+            { p: 2, q: 3, majorR: 0.81, minorR: 0.35, waveFreq: 5, waveSpeed: -0.96, waveAmp: 0.084, phaseOffset: 5.0 },
+          ],
+        },
+      };
+
+      // Integer-Periodic Skill Resonance Sub-Modulations (Languages / Libraries / Tools)
+      const SKILL_RESONANCE = {
+        languages: { label: 'RESONANCE ¬∑ LANG', ampMul: 1.0, tension: 1.0, twistOff: 0.0, harm6: 0.0, harm8: 0.0, harm4: 0.0 },
+        libraries: { label: 'RESONANCE ¬∑ LIBS', ampMul: 1.30, tension: 1.16, twistOff: 0.58, harm6: 0.0, harm8: 0.052, harm4: 0.0 },
+        tools:     { label: 'RESONANCE ¬∑ TOOLS', ampMul: 0.86, tension: 0.88, twistOff: -0.46, harm6: 0.0, harm8: 0.0, harm4: 0.046 },
+      };
+
+      // Build static topology metadata for ribbons, tendrils, droplets, and architectural arcs
       function buildFluidSculpture() {
         const ribbons = [
-          // Primary sweeping sculptural liquid-silk trefoil veil
-          {
-            p: 2, q: 3,
-            majorR: 0.72, minorR: 0.35,
-            baseWidth: 0.245, crestFreq: 3,
-            twistFreq: 2, waveFreq: 5, waveSpeed: 1.0, waveAmp: 0.095,
-            uSegs: 60, vSegs: 2,
-            phaseOffset: 0.0,
-            layer: 1,
-            isAccent: false,
-            camber: 0.06,
-          },
-          // Secondary counter-weaving cobalt-crested fluid ribbon
-          {
-            p: 3, q: 5,
-            majorR: 0.85, minorR: 0.28,
-            baseWidth: 0.145, crestFreq: 5,
-            twistFreq: 3, waveFreq: 7, waveSpeed: -1.28, waveAmp: 0.105,
-            uSegs: 56, vSegs: 2,
-            phaseOffset: 1.75,
-            layer: 2,
-            isAccent: true,
-            camber: 0.045,
-          },
-          // Inner folded core ribbon for deep layered parallax and internal reflections
-          {
-            p: 3, q: 2,
-            majorR: 0.47, minorR: 0.24,
-            baseWidth: 0.195, crestFreq: 4,
-            twistFreq: 2, waveFreq: 4, waveSpeed: 0.78, waveAmp: 0.08,
-            uSegs: 44, vSegs: 1,
-            phaseOffset: 3.35,
-            layer: 0,
-            isAccent: false,
-            camber: 0.04,
-          },
+          { idx: 0, uSegs: 60, vSegs: 2, layer: 1, isAccent: false },
+          { idx: 1, uSegs: 56, vSegs: 2, layer: 2, isAccent: true },
+          { idx: 2, uSegs: 44, vSegs: 1, layer: 0, isAccent: false },
         ];
 
-        // Flowing 3D liquid filaments orbiting through the sculpture's wake
         const tendrils = [
-          { p: 2, q: 3, majorR: 0.94, minorR: 0.34, waveFreq: 6, waveSpeed: 1.35, waveAmp: 0.09, phaseOffset: 0.9, segs: 68, isAccent: true, layer: 2 },
-          { p: 3, q: 4, majorR: 0.64, minorR: 0.42, waveFreq: 5, waveSpeed: -1.05, waveAmp: 0.08, phaseOffset: 2.6, segs: 64, isAccent: false, layer: 1 },
-          { p: 2, q: 5, majorR: 1.04, minorR: 0.26, waveFreq: 8, waveSpeed: 1.5, waveAmp: 0.075, phaseOffset: 4.2, segs: 68, isAccent: false, layer: 3 },
-          { p: 1, q: 3, majorR: 0.80, minorR: 0.38, waveFreq: 4, waveSpeed: -0.92, waveAmp: 0.085, phaseOffset: 5.1, segs: 60, isAccent: true, layer: 2 },
+          { idx: 0, segs: 68, isAccent: true, layer: 2 },
+          { idx: 1, segs: 64, isAccent: false, layer: 1 },
+          { idx: 2, segs: 68, isAccent: false, layer: 3 },
+          { idx: 3, segs: 60, isAccent: true, layer: 2 },
         ];
 
         // 28 suspended faceted liquid-mercury slivers riding the harmonic flow
@@ -1142,70 +1370,179 @@
 
       const fluidGeo = buildFluidSculpture();
 
-      // Evaluate a seamless, continuously undulating 3D parametric fluid spine
-      function evalFluidCurve(cfg, u, flowT, waveBoost) {
+      // Evaluate a single watertight integer (p, q) parametric 3D fluid curve
+      function evalFluidCurve(cfg, u, flowT, waveBoost, ampMul, harm4, harm8) {
         const pu = cfg.p * u;
         const qu = cfg.q * u;
         const w1 = Math.sin(u * cfg.waveFreq - flowT * cfg.waveSpeed + cfg.phaseOffset);
         const w2 = Math.cos(u * (cfg.waveFreq + 2) + flowT * cfg.waveSpeed * 0.66 - cfg.phaseOffset * 0.7);
-        const amp = cfg.waveAmp * (1 + waveBoost);
+        const skillExtra = (harm8 > 0.001 ? harm8 * Math.sin(u * 8 - flowT * 1.45 + cfg.phaseOffset) : 0)
+          + (harm4 > 0.001 ? harm4 * Math.cos(u * 4 + flowT * 0.95 - cfg.phaseOffset) : 0);
+        const amp = cfg.waveAmp * ampMul * (1 + waveBoost);
 
-        const rLocal = cfg.majorR + (cfg.minorR + amp * w1) * Math.cos(qu + 0.24 * w2);
+        const rLocal = cfg.majorR + (cfg.minorR + amp * w1 + skillExtra) * Math.cos(qu + 0.24 * w2);
         const x = rLocal * Math.cos(pu) + amp * 0.52 * Math.sin(qu - flowT * 0.68);
         const y = rLocal * Math.sin(pu) + amp * 0.52 * Math.cos(pu + flowT * 0.54);
-        const z = (cfg.minorR * 1.2 + amp * 1.15 * w2) * Math.sin(qu) + 0.14 * Math.sin(pu * 2 - flowT * 0.58);
+        const z = (cfg.minorR * 1.2 + amp * 1.15 * w2 + skillExtra * 0.8) * Math.sin(qu) + 0.14 * Math.sin(pu * 2 - flowT * 0.58);
         return [x, y, z];
       }
-
-      // Monolith 3-Stage Click Tempo Constants
-      const SUCK_DUR = 0.92;    // Slow, weighty inward suction
-      const PAUSE_DUR = 0.34;   // Tense suspended pause at singularity
-      const EXPAND_DUR = 10.35; // Rapid ultra-wide outward blast (~0.35s) + slow ~10s graceful return
 
       const monolith = {
         baseTime: 0,
         flowTime: 0,
         flowSurge: 0,
         lastClickX: 0.84,
-        lastClickY: 0.34,
-        phase: 'idle',
+        lastClickY: 0.32,
+        phase: prefersReducedMotion ? 'idle' : 'intro_compressed',
         phaseTime: 0,
-        startScale: 1,
-        scale: 1,
+        startScale: prefersReducedMotion ? 1 : 0.14,
+        scale: prefersReducedMotion ? 1 : 0.14,
+        prevScale: prefersReducedMotion ? 1 : 0.14,
+        scaleVel: 0,
         wireframe: 0,
-        layerBurst: 0,
-        twist: 0,
+        layerBurst: prefersReducedMotion ? 0 : -0.78,
+        twist: prefersReducedMotion ? 0 : 1.95,
         pullToView: 0,
-        tremor: 0,
-        coreGlow: 0,
+        tremor: prefersReducedMotion ? 0 : 0.16,
+        coreGlow: prefersReducedMotion ? 0 : 0.58,
         shockwave: 0,
-        waveBoost: 0,
+        waveBoost: prefersReducedMotion ? 0 : 0.45,
         skillRipple: 0,
+        introHovered: false,
+        introHoverLerp: 0,
+        screenX: window.innerWidth * 0.84,
+        screenY: window.innerHeight * 0.32,
         scrollRotX: 0,
         scrollRotY: 0,
         scrollRotZ: 0,
+        flywheelOmega: 0,
+        totalOmega: 0,
+        eulerX: 0.42,
+        eulerY: -0.52,
+        kineticEnergy: 0,
         scrollAxis: { x: 0.44, y: 0.82, z: 0.36 },
         targetAxis: { x: 0.44, y: 0.82, z: 0.36 },
         lastScrollSign: 0,
         scrollDistAccum: 0,
+        activeSection: 'overview',
+        activeSkill: 'languages',
+        morphWeights: { overview: 1, projects: 0, experience: 0, skills: 0 },
+        skillMod: { ampMul: 1.0, tension: 1.0, twistOff: 0.0, harm4: 0.0, harm8: 0.0 },
         ribbons: fluidGeo.ribbons,
         tendrils: fluidGeo.tendrils,
         droplets: fluidGeo.droplets,
         arcs: fluidGeo.arcs,
       };
 
+      // Evaluate convex-blended watertight 3D spine across active closed integer (p, q) presets
+      function evalBlendedSpine(kind, idx, u, flowT, waveBoost, activePresets) {
+        let bx = 0, by = 0, bz = 0;
+        const sm = monolith.skillMod;
+        for (let k = 0; k < activePresets.length; k++) {
+          const item = activePresets[k];
+          const cfg = item.preset[kind][idx];
+          const isSkills = item.key === 'skills';
+          const ampM = isSkills ? sm.ampMul : 1.0;
+          const h4 = isSkills ? sm.harm4 : 0;
+          const h8 = isSkills ? sm.harm8 : 0;
+          const pt = evalFluidCurve(cfg, u, flowT, waveBoost, ampM, h4, h8);
+          bx += pt[0] * item.w;
+          by += pt[1] * item.w;
+          bz += pt[2] * item.w;
+        }
+        return [bx, by, bz];
+      }
+
       const foldIndicator = document.getElementById('fold-indicator');
+      const hudEulerEl = document.getElementById('hud-euler');
+      const hudModeEl = document.getElementById('hud-mode');
+      const hudPhaseEl = document.getElementById('hud-phase');
+      let lastHudUpdate = 0;
+
+      function updateTelemetryHUD(force) {
+        if (!foldIndicator || !siteRevealed) return;
+        const now = state.time;
+        if (!force && now - lastHudUpdate < 0.045) return;
+        lastHudUpdate = now;
+
+        const degX = (((monolith.eulerX * 180 / Math.PI) % 360) + 540) % 360 - 180;
+        const degY = (((monolith.eulerY * 180 / Math.PI) % 360) + 540) % 360 - 180;
+        const sx = (degX >= 0 ? '+' : '') + degX.toFixed(1) + '¬∞';
+        const sy = (degY >= 0 ? '+' : '') + degY.toFixed(1) + '¬∞';
+        const om = monolith.totalOmega.toFixed(2);
+
+        if (hudEulerEl) {
+          hudEulerEl.textContent = `Œ∏x ${sx}  Œ∏y ${sy}  œâ ${om} rad/s`;
+        }
+
+        if (hudModeEl) {
+          const modeLabel = monolith.activeSection === 'skills'
+            ? (SKILL_RESONANCE[monolith.activeSkill] ? SKILL_RESONANCE[monolith.activeSkill].label : 'RESONANCE')
+            : SCULPTURE_PRESETS[monolith.activeSection].label;
+          hudModeEl.textContent = `MODE: ${modeLabel}`;
+        }
+
+        if (hudPhaseEl) {
+          const ph = monolith.phase;
+          const wfPct = Math.round(monolith.wireframe * 100);
+          if (ph === 'suck' || ph === 'intro_suck') {
+            hudPhaseEl.textContent = `PHASE: SUCTION ¬∑ SCALE: ${monolith.scale.toFixed(2)}√ó ¬∑ WIREFRAME: ${wfPct}%`;
+            hudPhaseEl.style.color = 'var(--accent)';
+          } else if (ph === 'pause' || ph === 'intro_pause') {
+            hudPhaseEl.textContent = `PHASE: HOLD ¬∑ SCALE: ${monolith.scale.toFixed(2)}√ó ¬∑ WIREFRAME: ${wfPct}%`;
+            hudPhaseEl.style.color = 'var(--accent)';
+          } else if (ph === 'expand' || ph === 'intro_expand') {
+            const dur = ph === 'intro_expand' ? NAME_EXPAND_DUR : EXPAND_DUR;
+            const split = ph === 'intro_expand' ? NAME_HANG_SPLIT : 0.055;
+            const u = Math.min(1, monolith.phaseTime / dur);
+            const label = u < split ? 'BLAST' : 'REFORMING';
+            hudPhaseEl.textContent = `PHASE: ${label} ¬∑ SCALE: ${monolith.scale.toFixed(2)}√ó ¬∑ WIREFRAME: ${wfPct}%`;
+            hudPhaseEl.style.color = label === 'BLAST' ? 'var(--accent)' : '';
+          } else {
+            hudPhaseEl.textContent = 'CLICK TO IMPLODE';
+            hudPhaseEl.style.color = '';
+          }
+        }
+      }
 
       function stepMonolith(dt) {
-        if (prefersReducedMotion || !siteRevealed) return;
+        if (prefersReducedMotion) return;
 
+        monolith.prevScale = monolith.scale;
         monolith.baseTime += dt * 0.045;
         monolith.skillRipple *= Math.exp(-dt * 2.1);
 
-        // Dynamic-direction 3D scroll rotation + smooth fluid wave surge
-        const vel = state.scrollVel;
+        const targetHover = (monolith.phase === 'intro_compressed' && monolith.introHovered) ? 1 : 0;
+        monolith.introHoverLerp += (targetHover - monolith.introHoverLerp) * (1 - Math.exp(-dt * 9));
+
+        // Smooth section topology morph weights (convex sum = 1, zero jumps)
+        const morphLerp = 1 - Math.exp(-dt * 2.6);
+        let weightSum = 0;
+        for (let i = 0; i < SECTION_PRESET_KEYS.length; i++) {
+          const key = SECTION_PRESET_KEYS[i];
+          const target = key === monolith.activeSection ? 1 : 0;
+          monolith.morphWeights[key] += (target - monolith.morphWeights[key]) * morphLerp;
+          weightSum += monolith.morphWeights[key];
+        }
+        if (weightSum > 0) {
+          for (let i = 0; i < SECTION_PRESET_KEYS.length; i++) {
+            monolith.morphWeights[SECTION_PRESET_KEYS[i]] /= weightSum;
+          }
+        }
+
+        // Smooth skill resonance sub-modulation
+        const targetSkill = SKILL_RESONANCE[monolith.activeSkill] || SKILL_RESONANCE.languages;
+        const skillLerp = 1 - Math.exp(-dt * 3.8);
+        monolith.skillMod.ampMul += (targetSkill.ampMul - monolith.skillMod.ampMul) * skillLerp;
+        monolith.skillMod.tension += (targetSkill.tension - monolith.skillMod.tension) * skillLerp;
+        monolith.skillMod.twistOff += (targetSkill.twistOff - monolith.skillMod.twistOff) * skillLerp;
+        monolith.skillMod.harm4 += (targetSkill.harm4 - monolith.skillMod.harm4) * skillLerp;
+        monolith.skillMod.harm8 += (targetSkill.harm8 - monolith.skillMod.harm8) * skillLerp;
+
+        // Smooth fast-scroll rotation with soft tanh velocity saturation + damped flywheel momentum
+        const vel = siteRevealed ? state.scrollVel : 0;
         const speed = Math.abs(vel);
-        const targetSurge = Math.min(2.4, speed * 0.0018);
+        const targetSurge = Math.min(2.2, Math.tanh(speed / 1200) * 2.2);
         monolith.flowSurge += (targetSurge - monolith.flowSurge) * (1 - Math.exp(-dt * 4.5));
 
         if (speed > 2) {
@@ -1223,29 +1560,135 @@
             const len = Math.hypot(ax, ay, az) || 1;
             monolith.targetAxis = { x: ax / len, y: ay / len, z: az / len };
           }
-
-          const axisLerp = 1 - Math.exp(-dt * 3.5);
-          monolith.scrollAxis.x += (monolith.targetAxis.x - monolith.scrollAxis.x) * axisLerp;
-          monolith.scrollAxis.y += (monolith.targetAxis.y - monolith.scrollAxis.y) * axisLerp;
-          monolith.scrollAxis.z += (monolith.targetAxis.z - monolith.scrollAxis.z) * axisLerp;
-
-          const angVel = vel * 0.00145;
-          monolith.scrollRotX += monolith.scrollAxis.x * angVel * dt;
-          monolith.scrollRotY += monolith.scrollAxis.y * angVel * dt;
-          monolith.scrollRotZ += monolith.scrollAxis.z * angVel * dt;
         }
 
-        // Advance traveling fluid phase slowly at rest, accelerating smoothly during scroll or click burst
+        const axisLerp = 1 - Math.exp(-dt * 3.2);
+        monolith.scrollAxis.x += (monolith.targetAxis.x - monolith.scrollAxis.x) * axisLerp;
+        monolith.scrollAxis.y += (monolith.targetAxis.y - monolith.scrollAxis.y) * axisLerp;
+        monolith.scrollAxis.z += (monolith.targetAxis.z - monolith.scrollAxis.z) * axisLerp;
+
+        const targetOmega = Math.tanh(vel / 1500) * 3.1;
+        const omegaRate = Math.abs(targetOmega) > Math.abs(monolith.flywheelOmega) ? 7.0 : 2.15;
+        monolith.flywheelOmega += (targetOmega - monolith.flywheelOmega) * (1 - Math.exp(-dt * omegaRate));
+        if (Math.abs(monolith.flywheelOmega) < 0.001 && speed < 1) monolith.flywheelOmega = 0;
+
+        monolith.scrollRotX += monolith.scrollAxis.x * monolith.flywheelOmega * dt;
+        monolith.scrollRotY += monolith.scrollAxis.y * monolith.flywheelOmega * dt;
+        monolith.scrollRotZ += monolith.scrollAxis.z * monolith.flywheelOmega * dt;
+
+        // Advance traveling fluid phase smoothly
         let flowSpeed = 0.56 + monolith.flowSurge * 0.85 + monolith.skillRipple * 0.9;
-        if (monolith.phase === 'suck') flowSpeed += 1.45;
-        else if (monolith.phase === 'pause') flowSpeed += 0.25;
-        else if (monolith.phase === 'expand') {
-          const rem = 1 - Math.min(1, monolith.phaseTime / EXPAND_DUR);
+        if (monolith.phase === 'intro_compressed') flowSpeed = 0.95 + monolith.introHoverLerp * 0.85;
+        else if (monolith.phase === 'suck' || monolith.phase === 'intro_suck') flowSpeed += 1.45;
+        else if (monolith.phase === 'pause' || monolith.phase === 'intro_pause') flowSpeed += 0.28;
+        else if (monolith.phase === 'expand' || monolith.phase === 'intro_expand') {
+          const dur = monolith.phase === 'intro_expand' ? NAME_EXPAND_DUR : EXPAND_DUR;
+          const rem = 1 - Math.min(1, monolith.phaseTime / dur);
           flowSpeed += 2.65 * Math.pow(rem, 1.6);
         }
         monolith.flowTime += dt * flowSpeed;
 
-        if (monolith.phase === 'suck') {
+        // Phase state machine
+        if (monolith.phase === 'intro_compressed') {
+          const hl = monolith.introHoverLerp;
+          monolith.scale = 0.14 + Math.sin(state.time * 2.1) * 0.006 + hl * 0.015;
+          monolith.layerBurst = -0.78 + hl * 0.05;
+          monolith.twist = 1.95 + Math.sin(state.time * 1.4) * 0.07 + hl * 0.22;
+          monolith.pullToView = 0;
+          monolith.tremor = 0.14 + 0.06 * Math.sin(state.time * 3.1) + hl * 0.36;
+          monolith.coreGlow = 0.54 + 0.16 * Math.sin(state.time * 2.4) + hl * 0.38;
+          monolith.waveBoost = 0.50 + hl * 0.45;
+          monolith.shockwave = 0;
+        } else if (monolith.phase === 'intro_suck') {
+          // Charged pre-detonation coil synced to NAME_SUCK_DUR (1.12s)
+          monolith.phaseTime += dt;
+          const u = Math.min(1, monolith.phaseTime / NAME_SUCK_DUR);
+          const ease = u * u * (3 - 2 * u);
+
+          monolith.scale = 0.145 + (0.105 - 0.145) * ease;
+          monolith.layerBurst = -0.78 + (-0.88 - -0.78) * ease;
+          monolith.twist = 1.95 + 0.50 * ease;
+          monolith.pullToView = 0.56 * ease;
+          monolith.tremor = 0.24 + 0.44 * u * u;
+          monolith.coreGlow = 0.68 + 0.26 * ease;
+          monolith.waveBoost = 0.72 + 0.55 * ease;
+          monolith.shockwave = 0;
+
+          if (u >= 1) {
+            monolith.phase = 'intro_pause';
+            monolith.phaseTime = 0;
+          }
+        } else if (monolith.phase === 'intro_pause') {
+          // Suspended singularity hold synced to NAME_PAUSE_DUR (0.44s)
+          monolith.phaseTime += dt;
+          const u = Math.min(1, monolith.phaseTime / NAME_PAUSE_DUR);
+
+          monolith.scale = 0.105 - Math.sin(u * Math.PI) * 0.016;
+          monolith.layerBurst = -0.88;
+          monolith.twist = 2.45 + u * 0.32;
+          monolith.pullToView = 0.56;
+          monolith.tremor = 0.64 + 0.42 * u;
+          monolith.coreGlow = 0.90 + 0.14 * Math.sin(u * Math.PI * 3);
+          monolith.waveBoost = 1.28;
+
+          if (u >= 1) {
+            monolith.phase = 'intro_expand';
+            monolith.phaseTime = 0;
+          }
+        } else if (monolith.phase === 'intro_expand') {
+          // Simultaneous violent detonation & sweeping reformation synced to NAME_EXPAND_DUR (4.65s)
+          monolith.phaseTime += dt;
+          const u = Math.min(1, monolith.phaseTime / NAME_EXPAND_DUR);
+          const peakScale = 4.65;
+          const peakLayerBurst = 2.85;
+
+          if (u < NAME_BLAST_SPLIT) {
+            const b = u / NAME_BLAST_SPLIT;
+            const bEase = 1 - Math.pow(1 - b, 3.2);
+            monolith.scale = 0.105 + (peakScale - 0.105) * bEase;
+            monolith.layerBurst = -0.88 + (peakLayerBurst + 0.88) * bEase;
+            monolith.twist = 2.77 * (1 - bEase * 0.62);
+            monolith.pullToView = 0.56 * (1 - bEase * 0.22);
+            monolith.tremor = 0.38 * (1 - bEase);
+            monolith.coreGlow = 1.0 - bEase * 0.42;
+            monolith.waveBoost = 1.28 + bEase * 1.52;
+          } else if (u < NAME_HANG_SPLIT) {
+            const h = (u - NAME_BLAST_SPLIT) / (NAME_HANG_SPLIT - NAME_BLAST_SPLIT);
+            monolith.scale = peakScale + Math.sin(h * Math.PI) * 0.22;
+            monolith.layerBurst = peakLayerBurst + Math.sin(h * Math.PI) * 0.16;
+            monolith.twist = 1.05;
+            monolith.pullToView = 0.44;
+            monolith.tremor = 0;
+            monolith.coreGlow = 0.58 * (1 - h * 0.42);
+            monolith.waveBoost = 2.8;
+          } else {
+            const r = (u - NAME_HANG_SPLIT) / (1 - NAME_HANG_SPLIT);
+            const smooth = r * r * (3 - 2 * r);
+            const rEase = smooth * 0.68 + (1 - Math.pow(1 - r, 3)) * 0.32;
+            monolith.scale = peakScale + (1.0 - peakScale) * rEase;
+            monolith.layerBurst = peakLayerBurst * (1 - rEase);
+            monolith.twist = 1.05 * (1 - rEase);
+            monolith.pullToView = 0.44 * (1 - rEase);
+            monolith.tremor = 0;
+            monolith.coreGlow = 0.34 * (1 - rEase);
+            monolith.waveBoost = 2.8 * (1 - rEase);
+          }
+
+          monolith.shockwave = Math.min(1, u * 1.55);
+
+          if (u >= 1) {
+            monolith.phase = 'idle';
+            monolith.phaseTime = 0;
+            monolith.scale = 1;
+            monolith.layerBurst = 0;
+            monolith.twist = 0;
+            monolith.pullToView = 0;
+            monolith.tremor = 0;
+            monolith.coreGlow = 0;
+            monolith.waveBoost = 0;
+            monolith.shockwave = 0;
+          }
+        } else if (monolith.phase === 'suck') {
           monolith.phaseTime += dt;
           const u = Math.min(1, monolith.phaseTime / SUCK_DUR);
           const ease = u * u * (3 - 2 * u);
@@ -1262,7 +1705,6 @@
           if (u >= 1) {
             monolith.phase = 'pause';
             monolith.phaseTime = 0;
-            if (foldIndicator) foldIndicator.textContent = 'SINGULARITY HOLD';
           }
         } else if (monolith.phase === 'pause') {
           monolith.phaseTime += dt;
@@ -1279,7 +1721,6 @@
           if (u >= 1) {
             monolith.phase = 'expand';
             monolith.phaseTime = 0;
-            if (foldIndicator) foldIndicator.textContent = 'EXPANSION BURST';
           }
         } else if (monolith.phase === 'expand') {
           monolith.phaseTime += dt;
@@ -1309,7 +1750,6 @@
             monolith.tremor = 0;
             monolith.coreGlow = 0.65 * Math.pow(1 - r, 1.8);
             monolith.waveBoost = 2.8 * (1 - rEase);
-            if (foldIndicator && r > 0.04) foldIndicator.textContent = 'REFORMING...';
           }
 
           monolith.shockwave = Math.min(1, monolith.phaseTime / 1.9);
@@ -1325,10 +1765,6 @@
             monolith.coreGlow = 0;
             monolith.waveBoost = 0;
             monolith.shockwave = 0;
-            if (foldIndicator) {
-              foldIndicator.textContent = 'CLICK TO IMPLODE';
-              foldIndicator.style.color = '';
-            }
           }
         } else {
           monolith.scale = 1 + monolith.skillRipple * 0.035;
@@ -1339,10 +1775,22 @@
         // Smoothly dissolve solid 3D fills into ultra-fine wireframes when expanded past 1.08x
         const wfRaw = Math.max(0, Math.min(1, (monolith.scale - 1.08) / 0.82));
         monolith.wireframe = wfRaw * wfRaw * (3 - 2 * wfRaw);
+
+        // Compute scale velocity & live kinetic energy scalar (0..1, near zero at rest)
+        monolith.scaleVel = (monolith.scale - monolith.prevScale) / Math.max(0.001, dt);
+        const scrollKinetic = Math.min(1, Math.max(0, (Math.abs(monolith.flywheelOmega) - 0.32) / 1.85));
+        const blastKinetic = Math.min(1, Math.max(0, (Math.abs(monolith.scaleVel) - 0.35) / 3.8));
+        const targetKinetic = Math.min(1, Math.max(scrollKinetic, blastKinetic));
+        monolith.kineticEnergy += (targetKinetic - monolith.kineticEnergy) * (1 - Math.exp(-dt * 8.5));
+        if (monolith.kineticEnergy < 0.004 && targetKinetic === 0) monolith.kineticEnergy = 0;
+
+        // Effective angular velocity readout (rad/s)
+        const baseSpin = 0.045 * 0.32;
+        monolith.totalOmega = Math.abs(monolith.flywheelOmega) + baseSpin + Math.abs(monolith.scaleVel) * 0.18;
       }
 
       function renderAmbient() {
-        if (!ambientCtx || !siteRevealed) return;
+        if (!ambientCtx) return;
         const ctx = ambientCtx;
         const w = ambDim.w;
         const h = ambDim.h;
@@ -1361,16 +1809,43 @@
         const flowT = monolith.flowTime;
         const waveBoost = monolith.waveBoost;
         const wf = monolith.wireframe;
+        const kEnergy = monolith.kineticEnergy;
 
-        // Keep sculpture anchored to the right margin (subtle edge breath only, never jumping over text)
+        // Gather active section presets with weight > 0.002 + blended global shading params
+        const activePresets = [];
+        let arcVisMul = 0;
+        let fresnelBoost = 0;
+        for (let i = 0; i < SECTION_PRESET_KEYS.length; i++) {
+          const key = SECTION_PRESET_KEYS[i];
+          const weight = monolith.morphWeights[key];
+          if (weight > 0.002) {
+            const preset = SCULPTURE_PRESETS[key];
+            activePresets.push({ key, w: weight, preset });
+            arcVisMul += preset.arcVis * weight;
+            fresnelBoost += preset.fresnelBoost * weight;
+          }
+        }
+        if (activePresets.length === 0) {
+          activePresets.push({ key: 'overview', w: 1, preset: SCULPTURE_PRESETS.overview });
+          arcVisMul = 1;
+          fresnelBoost = 1;
+        }
+        const skillW = monolith.morphWeights.skills;
+        const tensionMul = 1 + (monolith.skillMod.tension - 1) * skillW;
+        const skillTwistOff = monolith.skillMod.twistOff * skillW;
+
+        // Keep sculpture anchored to exact right-edge coordinates (w * 0.84, h * 0.32)
         const pull = monolith.pullToView;
-        const restX = w * 0.84 + mx * 24;
-        const restY = h * 0.32 + my * 24;
+        const mouseShift = monolith.phase === 'intro_compressed' ? 10 : 24;
+        const restX = w * 0.84 + mx * mouseShift;
+        const restY = h * 0.32 + my * mouseShift;
 
-        const jitterX = monolith.tremor > 0 ? Math.sin(state.time * 67) * 5 * monolith.tremor : 0;
-        const jitterY = monolith.tremor > 0 ? Math.cos(state.time * 73) * 5 * monolith.tremor : 0;
+        const jitterX = monolith.tremor > 0 ? Math.sin(state.time * 67) * 4.5 * monolith.tremor : 0;
+        const jitterY = monolith.tremor > 0 ? Math.cos(state.time * 73) * 4.5 * monolith.tremor : 0;
         const cx = restX - w * 0.035 * pull + jitterX;
         const cy = restY + h * 0.04 * pull + jitterY;
+        monolith.screenX = cx;
+        monolith.screenY = cy;
 
         function getLayerScale(layer) {
           if (monolith.layerBurst >= 0) {
@@ -1382,6 +1857,8 @@
         const globalRx = 0.42 + monolith.scrollRotX + my * 0.24 + Math.sin(bt * 1.1) * 0.05 + monolith.twist * 0.42;
         const globalRy = -0.52 + monolith.scrollRotY + mx * 0.28 + bt * 0.32 + monolith.twist * 1.18;
         const globalRz = 0.22 + monolith.scrollRotZ + Math.cos(bt * 0.8) * 0.04 - monolith.twist * 0.36;
+        monolith.eulerX = globalRx;
+        monolith.eulerY = globalRy;
 
         // Dual directional lights for liquid-metal / architectural ribbon shading
         const lx = -0.56, ly = -0.58, lz = -0.59;
@@ -1389,15 +1866,38 @@
 
         if (monolith.coreGlow > 0.02) {
           const glowFade = 1 - wf * 0.55;
-          const glowR = Math.max(28, R * 1.15);
+          const glowR = Math.max(monolith.phase === 'intro_compressed' ? 56 : 28, R * (monolith.phase === 'intro_compressed' ? 1.55 : 1.15));
           const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, glowR);
-          grad.addColorStop(0, pal.accent + (0.26 * monolith.coreGlow * glowFade).toFixed(3) + ')');
-          grad.addColorStop(0.55, pal.accent + (0.07 * monolith.coreGlow * glowFade).toFixed(3) + ')');
+          grad.addColorStop(0, pal.accent + (0.30 * monolith.coreGlow * glowFade).toFixed(3) + ')');
+          grad.addColorStop(0.50, pal.accent + (0.09 * monolith.coreGlow * glowFade).toFixed(3) + ')');
           grad.addColorStop(1, pal.accent + '0)');
           ctx.fillStyle = grad;
           ctx.beginPath();
           ctx.arc(cx, cy, glowR, 0, Math.PI * 2);
           ctx.fill();
+        }
+
+        // Subtle interactive pulse halo on start screen to invite clicking the compressed sculpture
+        if (monolith.phase === 'intro_compressed') {
+          const pulse = (state.time * 0.48) % 1;
+          const baseRing = Math.max(44, R * 0.72);
+          const ringR = baseRing + pulse * (34 + monolith.introHoverLerp * 18);
+          const ringAlpha = Math.pow(1 - pulse, 1.7) * (0.24 + monolith.introHoverLerp * 0.26);
+          ctx.beginPath();
+          ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+          ctx.strokeStyle = pal.accent + ringAlpha.toFixed(3) + ')';
+          ctx.lineWidth = 0.9 + monolith.introHoverLerp * 0.5;
+          ctx.stroke();
+
+          if (monolith.introHoverLerp > 0.02) {
+            ctx.beginPath();
+            ctx.arc(cx, cy, baseRing * 0.96, 0, Math.PI * 2);
+            ctx.strokeStyle = pal.accent + (0.32 * monolith.introHoverLerp).toFixed(3) + ')';
+            ctx.lineWidth = 0.8;
+            ctx.setLineDash([4, 4]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
         }
 
         if (monolith.shockwave > 0.01 && monolith.shockwave < 0.99) {
@@ -1417,7 +1917,7 @@
           ctx.stroke();
         }
 
-        // 1. Dynamically tessellate all 3 interlocking fluid ribbons + 28 mercury droplets
+        // 1. Dynamically tessellate all 3 interlocking fluid ribbons (watertight blended topology) + 28 droplets
         const drawTris = [];
         const ribbonBorders = [];
 
@@ -1437,8 +1937,8 @@
 
           for (let iu = 0; iu < uSegs; iu++) {
             const u = (iu / uSegs) * Math.PI * 2;
-            const c0 = evalFluidCurve(rib, u, flowT, waveBoost);
-            const c1 = evalFluidCurve(rib, u + 0.005, flowT, waveBoost);
+            const c0 = evalBlendedSpine('ribbons', rib.idx, u, flowT, waveBoost, activePresets);
+            const c1 = evalBlendedSpine('ribbons', rib.idx, u + 0.005, flowT, waveBoost, activePresets);
 
             let tx = c1[0] - c0[0], ty = c1[1] - c0[1], tz = c1[2] - c0[2];
             const tLen = Math.hypot(tx, ty, tz) || 1;
@@ -1460,10 +1960,29 @@
             const ny0 = bz * tx - bx * tz;
             const nz0 = bx * ty - by * tx;
 
-            const twistAng = u * rib.twistFreq
-              + Math.sin(u * rib.p - flowT * 0.85 + rib.phaseOffset) * 0.62
-              + monolith.twist * (0.45 + rib.layer * 0.38);
-            const ct = Math.cos(twistAng), st = Math.sin(twistAng);
+            // Watertight integer-periodic blending of twist direction, width swell, and camber
+            let ctSum = 0, stSum = 0, halfW = 0, camber = 0, swellAvg = 0;
+            for (let k = 0; k < activePresets.length; k++) {
+              const item = activePresets[k];
+              const rc = item.preset.ribbons[rib.idx];
+              const tAng = u * rc.twistFreq
+                + Math.sin(u * rc.p - flowT * 0.85 + rc.phaseOffset) * 0.62
+                + monolith.twist * (0.45 + rib.layer * 0.38)
+                + skillTwistOff;
+              ctSum += Math.cos(tAng) * item.w;
+              stSum += Math.sin(tAng) * item.w;
+
+              const sw = 0.26 + 0.74 * Math.pow(
+                0.5 + 0.5 * Math.sin(u * rc.crestFreq - flowT * rc.waveSpeed * 0.75 + rc.phaseOffset),
+                1.45
+              );
+              halfW += rc.baseWidth * sw * item.w;
+              camber += rc.camber * item.w;
+              swellAvg += sw * item.w;
+            }
+            const tVecLen = Math.hypot(ctSum, stSum);
+            const ct = tVecLen > 0.05 ? ctSum / tVecLen : 1;
+            const st = tVecLen > 0.05 ? stSum / tVecLen : 0;
 
             const ux = nx0 * ct + bx * st;
             const uy = ny0 * ct + by * st;
@@ -1473,21 +1992,22 @@
             const vy = -ny0 * st + by * ct;
             const vz = -nz0 * st + bz * ct;
 
-            const swell = 0.26 + 0.74 * Math.pow(
-              0.5 + 0.5 * Math.sin(u * rib.crestFreq - flowT * rib.waveSpeed * 0.75 + rib.phaseOffset),
-              1.45
-            );
-            const halfW = rib.baseWidth * swell * (1 + waveBoost * 0.18);
+            const finalHalfW = halfW * (1 + waveBoost * 0.18) * (1 / Math.sqrt(tensionMul));
 
             const row = new Array(cols);
             for (let iv = 0; iv < cols; iv++) {
-              const v = (iv / vSegs) * 2 - 1; // -1 to 1
-              const crossRip = Math.sin(u * (rib.waveFreq + 1) - flowT * rib.waveSpeed * 1.15 + v * 1.35) * 0.032 * (1 + waveBoost);
-              const bulge = rib.camber * (1 - v * v) * swell + crossRip;
+              const v = (iv / vSegs) * 2 - 1;
+              let crossRip = 0;
+              for (let k = 0; k < activePresets.length; k++) {
+                const item = activePresets[k];
+                const rc = item.preset.ribbons[rib.idx];
+                crossRip += Math.sin(u * (rc.waveFreq + 1) - flowT * rc.waveSpeed * 1.15 + v * 1.35) * item.w;
+              }
+              const bulge = camber * tensionMul * (1 - v * v) * swellAvg + crossRip * 0.032 * (1 + waveBoost);
 
-              const px = (c0[0] + ux * (v * halfW) + vx * bulge) * lScale;
-              const py = (c0[1] + uy * (v * halfW) + vy * bulge) * lScale;
-              const pz = (c0[2] + uz * (v * halfW) + vz * bulge) * lScale;
+              const px = (c0[0] + ux * (v * finalHalfW) + vx * bulge) * lScale;
+              const py = (c0[1] + uy * (v * finalHalfW) + vy * bulge) * lScale;
+              const pz = (c0[2] + uz * (v * finalHalfW) + vz * bulge) * lScale;
 
               const wp = rotateVec3(px, py, pz, rx, ry, rz);
               row[iv] = wp;
@@ -1519,7 +2039,6 @@
                   avgZ: (p00.z + p10.z + p11.z) / 3,
                   isAccent: accentCrest,
                   layer: rib.layer,
-                  isEdge: iv === 0 || iv === vSegs - 1,
                 });
               }
               if (p00.z >= nearClip && p11.z >= nearClip && p01.z >= nearClip) {
@@ -1528,7 +2047,6 @@
                   avgZ: (p00.z + p11.z + p01.z) / 3,
                   isAccent: accentCrest,
                   layer: rib.layer,
-                  isEdge: iv === 0 || iv === vSegs - 1,
                 });
               }
             }
@@ -1572,20 +2090,26 @@
               avgZ: (pHead.z + pWingA.z + pTail.z) / 3,
               isAccent: dr.isAccent,
               layer: dr.layer,
-              isEdge: true,
             });
             drawTris.push({
               p0: pHead, p1: pTail, p2: pWingB,
               avgZ: (pHead.z + pTail.z + pWingB.z) / 3,
               isAccent: dr.isAccent,
               layer: dr.layer,
-              isEdge: true,
             });
           }
         });
 
-        // 2. Painter's algorithm Z-sort and draw shaded fluid triangles with Fresnel sheen
+        // 2. Painter's algorithm Z-sort + Z-Depth Atmospheric Attenuation + Kinetic Specular Split
         drawTris.sort((a, b) => b.avgZ - a.avgZ);
+
+        let minZ = Infinity, maxZ = -Infinity;
+        for (let i = 0; i < drawTris.length; i++) {
+          const z = drawTris[i].avgZ;
+          if (z < minZ) minZ = z;
+          if (z > maxZ) maxZ = z;
+        }
+        const zSpan = Math.max(1, maxZ - minZ);
 
         drawTris.forEach((tri) => {
           const { p0, p1, p2, avgZ, isAccent, layer } = tri;
@@ -1597,7 +2121,6 @@
           const nLen = Math.hypot(nx, ny, nz) || 1;
           nx /= nLen; ny /= nLen; nz /= nLen;
 
-          // Double-sided silk/liquid lighting (flip normal if facing away from camera)
           const backFacing = nz > 0;
           if (backFacing) {
             nx = -nx; ny = -ny; nz = -nz;
@@ -1605,9 +2128,8 @@
 
           const keyDot = Math.max(0, nx * lx + ny * ly + nz * lz);
           const rimDot = Math.max(0, nx * rlX + ny * rlY + nz * rlZ);
-          const fresnel = Math.pow(1 - Math.min(1, Math.abs(nz)), 2.2);
-          const spec = Math.pow(keyDot, 12) * 0.34;
-          const shade = Math.min(1, 0.14 + keyDot * 0.58 + rimDot * 0.24 + fresnel * 0.32 + spec);
+          const fresnel = Math.min(1, Math.pow(1 - Math.min(1, Math.abs(nz)), 2.2) * fresnelBoost);
+          const spec = Math.pow(keyDot, 12) * 0.36;
 
           const s0 = fov / Math.max(fov * 0.2, fov + p0.z);
           const s1 = fov / Math.max(fov * 0.2, fov + p1.z);
@@ -1628,12 +2150,18 @@
             return;
           }
 
-          const depthAlpha = Math.max(0.16, Math.min(1, 0.56 + (avgZ / Math.max(1, R)) * 0.44));
-          const layerBoost = layer === 2 ? 1.12 : layer === 1 ? 1.02 : 0.86;
+          // Normalized Z-depth (1 = closest foreground crest, 0 = farthest rear facet)
+          const zNear = Math.max(0, Math.min(1, (maxZ - avgZ) / zSpan));
+          const dofContrast = 0.62 + 0.38 * zNear;
+          const backAtten = backFacing ? 0.78 : 1.0;
+          const depthAlpha = (0.20 + 0.80 * Math.pow(zNear, 1.32)) * backAtten;
+
+          const shade = Math.min(1, (0.14 + keyDot * 0.58 + rimDot * 0.24 + fresnel * 0.32 + spec) * dofContrast);
+          const layerBoost = layer === 2 ? 1.14 : layer === 1 ? 1.02 : 0.86;
           const basePrefix = isAccent ? pal.accent : pal.ink;
 
           // Dissolve solid facet fills as sculpture expands into ultra-fine wireframe mode
-          const solidFillAlpha = Math.min(0.44, (0.032 + shade * 0.175) * depthAlpha * layerBoost);
+          const solidFillAlpha = Math.min(0.46, (0.030 + shade * 0.185) * depthAlpha * layerBoost);
           const fillAlpha = solidFillAlpha * (1 - wf * 0.95);
           ctx.beginPath();
           ctx.moveTo(x0, y0);
@@ -1645,19 +2173,31 @@
             ctx.fill();
           }
 
-          const solidStrokeAlpha = Math.min(0.54, (0.045 + fresnel * 0.22 + keyDot * 0.14) * depthAlpha);
+          const solidStrokeAlpha = Math.min(0.56, (0.042 + fresnel * 0.24 + keyDot * 0.14) * depthAlpha);
           const wireStrokeAlpha = Math.min(0.24, (0.035 + fresnel * 0.105 + keyDot * 0.055) * depthAlpha);
           const strokeAlpha = solidStrokeAlpha * (1 - wf) + wireStrokeAlpha * wf;
           ctx.strokeStyle = basePrefix + strokeAlpha.toFixed(3) + ')';
           ctx.lineWidth = (isAccent ? 0.8 : 0.5) * (1 - wf * 0.34);
           ctx.stroke();
 
-          if (spec > 0.14 && wf < 0.85) {
+          if (spec > 0.15 && wf < 0.85) {
+            // Kinetic Specular Glint Split: strictly when kineticEnergy is elevated
+            if (kEnergy > 0.04) {
+              const splitDx = 1.5 * kEnergy;
+              const splitDy = -0.9 * kEnergy;
+              ctx.beginPath();
+              ctx.moveTo(x0 + splitDx, y0 + splitDy);
+              ctx.lineTo(x2 + splitDx, y2 + splitDy);
+              ctx.strokeStyle = pal.accent + (spec * 0.78 * depthAlpha * kEnergy * (1 - wf)).toFixed(3) + ')';
+              ctx.lineWidth = 0.85;
+              ctx.stroke();
+            }
+
             ctx.beginPath();
             ctx.moveTo(x0, y0);
             ctx.lineTo(x2, y2);
-            ctx.strokeStyle = 'rgba(255,255,255,' + (spec * 0.65 * depthAlpha * (1 - wf)).toFixed(3) + ')';
-            ctx.lineWidth = 0.7;
+            ctx.strokeStyle = 'rgba(255,255,255,' + (spec * (0.62 + 0.28 * kEnergy) * depthAlpha * (1 - wf)).toFixed(3) + ')';
+            ctx.lineWidth = 0.7 + 0.25 * kEnergy;
             ctx.stroke();
           }
         });
@@ -1688,7 +2228,7 @@
           const pts = [];
           for (let s = 0; s <= td.segs; s++) {
             const u = (s / td.segs) * Math.PI * 2;
-            const c0 = evalFluidCurve(td, u, flowT, waveBoost);
+            const c0 = evalBlendedSpine('tendrils', td.idx, u, flowT, waveBoost, activePresets);
             const wp = rotateVec3(c0[0] * lScale, c0[1] * lScale, c0[2] * lScale, globalRx, globalRy, globalRz);
             if (wp.z < nearClip) {
               pts.push(null);
@@ -1711,7 +2251,6 @@
           ctx.lineWidth = (td.isAccent ? 0.9 : 0.65) * (1 - wf * 0.25);
           ctx.stroke();
 
-          // Traveling liquid-light nodes gliding along each streamline
           for (let k = 0; k < 2; k++) {
             const nodeIdx = Math.floor((((flowT * 0.22 * (ti % 2 === 0 ? 1 : -1) + k * 0.5 + ti * 0.17) % 1 + 1) % 1) * td.segs);
             const np = pts[nodeIdx];
@@ -1724,7 +2263,7 @@
           }
         });
 
-        // 5. Delicate open architectural telemetry arcs framing the fluid motion
+        // 5. Delicate open architectural telemetry arcs (amplified in Experience Orbital mode)
         monolith.arcs.forEach((arc, ai) => {
           const arcBurst = monolith.layerBurst >= 0
             ? (ai + 0.6) * 0.22 * monolith.layerBurst
@@ -1747,9 +2286,9 @@
             if (!penDown) { ctx.moveTo(sx, sy); penDown = true; }
             else { ctx.lineTo(sx, sy); }
           }
-          const arcAlpha = (arc.isAccent ? 0.22 : 0.11) * (1 - wf * 0.35);
+          const arcAlpha = Math.min(0.65, (arc.isAccent ? 0.22 : 0.11) * arcVisMul * (1 - wf * 0.35));
           ctx.strokeStyle = prefix + arcAlpha.toFixed(3) + ')';
-          ctx.lineWidth = arc.isAccent ? 0.9 : 0.6;
+          ctx.lineWidth = (arc.isAccent ? 0.9 : 0.6) * (0.85 + 0.15 * Math.min(2, arcVisMul));
           ctx.stroke();
 
           if (arc.ticks) {
@@ -1765,7 +2304,7 @@
                 ctx.beginPath();
                 ctx.moveTo(cx + pIn.x * sIn, cy + pIn.y * sIn);
                 ctx.lineTo(cx + pOut.x * sOut, cy + pOut.y * sOut);
-                ctx.strokeStyle = prefix + ((t % 4 === 0 ? 0.28 : 0.13) * (1 - wf * 0.35)).toFixed(3) + ')';
+                ctx.strokeStyle = prefix + Math.min(0.68, (t % 4 === 0 ? 0.28 : 0.13) * arcVisMul * (1 - wf * 0.35)).toFixed(3) + ')';
                 ctx.lineWidth = 0.65;
                 ctx.stroke();
               }
@@ -2019,11 +2558,6 @@
       }
 
       const heroNameGeo = buildHeroNameSculpture();
-
-      // Dedicated Longer, Sweeping Tempo for the One-Time Intro Name Explosion
-      const NAME_SUCK_DUR = 1.12;   // Slow, coiled inward fracture build-up
-      const NAME_PAUSE_DUR = 0.44;  // High-tension suspended stillness
-      const NAME_EXPAND_DUR = 4.65; // Violent off-screen blast + zero-G drift + long cinematic reassembly
 
       const heroNameObj = {
         mode: 'intro',
@@ -2296,28 +2830,62 @@
         document.querySelectorAll('#overview .reveal-fade, #overview .reveal-line').forEach((el) => {
           el.classList.add('is-visible');
         });
+        document.querySelectorAll('#overview .draw-hairline-bar').forEach((el) => {
+          el.classList.add('is-drawn');
+        });
         resizeCanvases();
         updateScrollTargets();
+        updateTelemetryHUD(true);
+        if (typeof flushPendingQuantMetrics === 'function') {
+          flushPendingQuantMetrics();
+        }
       }
 
       function finishIntro() {
         if (introCompleted) return;
         introCompleted = true;
         revealWebsiteNow();
+
+        // Ensure fluid sculpture settles cleanly into resting idle state
+        monolith.phase = 'idle';
+        monolith.phaseTime = 0;
+        monolith.scale = 1;
+        monolith.layerBurst = 0;
+        monolith.twist = 0;
+        monolith.pullToView = 0;
+        monolith.tremor = 0;
+        monolith.coreGlow = 0;
+        monolith.waveBoost = 0;
+        monolith.shockwave = 0;
+        monolith.introHovered = false;
+        monolith.introHoverLerp = 0;
+
         if (heroNameCanvas) {
           heroNameCanvas.classList.remove('opacity-0');
           heroNameCanvas.style.opacity = '1';
         }
-        // Render live hero canvas immediately and clear intro canvas for a seamless handoff
         renderActiveNameCanvas();
         if (introCtx) {
           introCtx.clearRect(0, 0, introDim.w, introDim.h);
         }
         if (introOverlay) {
           introOverlay.classList.add('is-done');
+          introOverlay.style.cursor = 'default';
           introOverlay.setAttribute('aria-hidden', 'true');
           introOverlay.tabIndex = -1;
         }
+        if (cursorRing) {
+          cursorRing.classList.remove('is-hovering');
+        }
+        updateTelemetryHUD(true);
+      }
+
+      function isPointOnCompressedShape(clientX, clientY) {
+        const w = ambDim.w || window.innerWidth;
+        const h = ambDim.h || window.innerHeight;
+        const hitRadius = Math.max(95, Math.min(w, h) * 0.14);
+        const dist = Math.hypot(clientX - monolith.screenX, clientY - monolith.screenY);
+        return dist <= hitRadius;
       }
 
       function triggerIntroClick(clientX, clientY) {
@@ -2335,6 +2903,13 @@
         heroNameObj.pressY = Math.max(-0.8, Math.min(0.8, relY));
         heroNameObj.phase = 'suck';
         heroNameObj.phaseTime = 0;
+
+        // Simultaneously launch fluid sculpture on exact same intro tempo
+        monolith.phase = 'intro_suck';
+        monolith.phaseTime = 0;
+        monolith.introHovered = false;
+        if (introOverlay) introOverlay.style.cursor = 'default';
+        if (cursorRing) cursorRing.classList.remove('is-hovering');
       }
 
       function stepHeroName(dt) {
@@ -2343,8 +2918,6 @@
         const targetHover = heroNameObj.isHovered ? 1 : 0;
         heroNameObj.hoverGlow += (targetHover - heroNameObj.hoverGlow) * (1 - Math.exp(-dt * 8));
 
-        // Longer, more dramatic 3-stage intro explosion:
-        // Slow Coiled Suction -> Charged Pause -> Massive Off-Screen Blast & Drift -> Sweeping Reassembly
         if (heroNameObj.phase === 'suck') {
           heroNameObj.phaseTime += dt;
           const u = Math.min(1, heroNameObj.phaseTime / NAME_SUCK_DUR);
@@ -2376,25 +2949,22 @@
         } else if (heroNameObj.phase === 'expand') {
           heroNameObj.phaseTime += dt;
           const u = Math.min(1, heroNameObj.phaseTime / NAME_EXPAND_DUR);
-          const blastSplit = 0.15; // Rapid violent detonation sending shards completely off-screen
-          const hangSplit = 0.29;  // Weightless off-screen zero-G apex drift
 
-          if (u < blastSplit) {
-            const b = u / blastSplit;
+          if (u < NAME_BLAST_SPLIT) {
+            const b = u / NAME_BLAST_SPLIT;
             const bEase = 1 - Math.pow(1 - b, 3.2);
             heroNameObj.compress = 1.0 * (1 - bEase);
             heroNameObj.split = bEase;
             heroNameObj.tremor = 0.35 * (1 - bEase);
             heroNameObj.coreGlow = 1.0 - bEase * 0.45;
-          } else if (u < hangSplit) {
-            const h = (u - blastSplit) / (hangSplit - blastSplit);
+          } else if (u < NAME_HANG_SPLIT) {
+            const h = (u - NAME_BLAST_SPLIT) / (NAME_HANG_SPLIT - NAME_BLAST_SPLIT);
             heroNameObj.compress = 0;
             heroNameObj.split = 1.0 + Math.sin(h * Math.PI) * 0.16;
             heroNameObj.tremor = 0;
             heroNameObj.coreGlow = 0.55 * (1 - h * 0.5);
           } else {
-            const r = (u - hangSplit) / (1 - hangSplit);
-            // Smooth sweeping acceleration back in from beyond screen edges, gliding cleanly into lock
+            const r = (u - NAME_HANG_SPLIT) / (1 - NAME_HANG_SPLIT);
             const smooth = r * r * (3 - 2 * r);
             const rEase = smooth * 0.68 + (1 - Math.pow(1 - r, 3)) * 0.32;
             heroNameObj.compress = 0;
@@ -2402,11 +2972,9 @@
             heroNameObj.tremor = 0;
             heroNameObj.coreGlow = 0.35 * (1 - rEase);
 
-            // Shift destination smoothly from center screen to exact #hero-name PNG slot
             const glideU = Math.max(0, Math.min(1, (r - 0.12) / 0.88));
             heroNameObj.glideToHero = glideU * glideU * (3 - 2 * glideU);
 
-            // Reveal the fluid 3D background and website harmoniously as pieces converge
             if (r > 0.68 && !siteRevealed) {
               revealWebsiteNow();
             }
@@ -2428,7 +2996,6 @@
       }
 
       function renderActiveNameCanvas() {
-        // Shared subtle 3D poise so the handoff from intro overlay to hero slot is seamless
         const liveRx = prefersReducedMotion ? 0.04 : (0.04 - state.mouseY * 0.10 + Math.sin(state.time * 0.55) * 0.02);
         const liveRy = prefersReducedMotion ? -0.05 : (-0.05 + state.mouseX * 0.12 + Math.cos(state.time * 0.42) * 0.025);
         const liveRz = prefersReducedMotion ? 0 : (state.mouseX * 0.012);
@@ -2439,12 +3006,10 @@
           const w = introDim.w;
           const h = introDim.h;
 
-          // Start centered & bold on the blank dark screen
           const startScale = Math.min((w * 0.84) / heroNameGeo.totalWidth, (h * 0.28) / 1.0);
           const startX = w * 0.5;
           const startY = h * 0.5;
 
-          // Target exact hero slot coordinates
           let endX = startX, endY = startY, endScale = startScale;
           if (heroNameEl) {
             const r = heroNameEl.getBoundingClientRect();
@@ -2479,7 +3044,6 @@
           return;
         }
 
-        // Post-intro: keep rendering the live assembled 3D faceted name (never replays explosion)
         if (!heroNameCtx || !heroNameEl) return;
         const rect = heroNameEl.getBoundingClientRect();
         if (rect.bottom < -80 || rect.top > window.innerHeight + 80) return;
@@ -2509,8 +3073,82 @@
       }
 
       /* ----------------------------------------------------------------------
-         4. DEDICATED SIDE-BY-SIDE PROJECT GRAPHS
+         4. LIVE INTERACTIVE QUANTITATIVE PROJECT SIMULATORS (FIG. 02.1 ‚Äì 02.3)
          ---------------------------------------------------------------------- */
+
+      // --- 4A. FIG. 02.1: CQR Demand Forecasting & Newsvendor Simulator ---
+      const simForecast = {
+        fractile: 0.68,
+        displayFractile: 0.68,
+        dragging: false,
+      };
+      const fractileSlider = document.getElementById('sim-fractile-slider');
+      const fractileValEl = document.getElementById('sim-fractile-val');
+      const simQStarEl = document.getElementById('sim-qstar');
+      const simSpoilageEl = document.getElementById('sim-spoilage');
+      const simStockoutEl = document.getElementById('sim-stockout');
+      const simCostEl = document.getElementById('sim-cost');
+
+      function computeForecastMetrics(f) {
+        const spoilagePct = 0.6 + 14.2 * Math.pow(Math.max(0, (f - 0.20) / 0.70), 1.95);
+        const stockoutPct = 1.1 + 38.0 * Math.pow(Math.max(0, (0.94 - f) / 0.74), 2.15);
+        const dev = f - 0.68;
+        const asym = dev < 0 ? 45 : 28;
+        const costRed = Math.max(12.4, 63.8 - (175 + asym) * dev * dev);
+        const qPct = Math.round(f * 100);
+        const nearOpt = Math.abs(dev) <= 0.045;
+        return { spoilagePct, stockoutPct, costRed, qPct, nearOpt };
+      }
+
+      function updateForecastUI(f) {
+        const m = computeForecastMetrics(f);
+        if (fractileValEl) fractileValEl.textContent = f.toFixed(2);
+        if (simQStarEl) simQStarEl.textContent = `p${m.qPct}`;
+        if (simSpoilageEl) simSpoilageEl.textContent = `${m.spoilagePct.toFixed(1)}%`;
+        if (simStockoutEl) simStockoutEl.textContent = `${m.stockoutPct.toFixed(1)}%`;
+        if (simCostEl) {
+          simCostEl.textContent = `-${m.costRed.toFixed(1)}%`;
+          simCostEl.classList.toggle('text-accent', m.nearOpt);
+          simCostEl.classList.toggle('text-ink', !m.nearOpt);
+        }
+      }
+
+      if (fractileSlider) {
+        fractileSlider.addEventListener('input', () => {
+          simForecast.fractile = Math.max(0.25, Math.min(0.90, parseFloat(fractileSlider.value) || 0.68));
+          updateForecastUI(simForecast.fractile);
+        });
+      }
+
+      const canvas0 = projectCanvases[0] && projectCanvases[0].canvas;
+      if (canvas0) {
+        function updateFractileFromPointer(e) {
+          const rect = canvas0.getBoundingClientRect();
+          const padT = 20, padB = 34;
+          const plotH = Math.max(40, rect.height - padT - padB);
+          const localY = e.clientY - rect.top;
+          const yNorm = 1 - Math.max(0, Math.min(1, (localY - padT) / plotH));
+          // Map yNorm back to fractile (yNorm = 0.16 + f * 0.74)
+          const f = Math.max(0.25, Math.min(0.90, (yNorm - 0.16) / 0.74));
+          simForecast.fractile = Math.round(f * 100) / 100;
+          if (fractileSlider) fractileSlider.value = simForecast.fractile.toFixed(2);
+          updateForecastUI(simForecast.fractile);
+        }
+        canvas0.addEventListener('pointerdown', (e) => {
+          simForecast.dragging = true;
+          if (canvas0.setPointerCapture) canvas0.setPointerCapture(e.pointerId);
+          updateFractileFromPointer(e);
+        });
+        canvas0.addEventListener('pointermove', (e) => {
+          if (!simForecast.dragging) return;
+          updateFractileFromPointer(e);
+        });
+        const stopDrag = () => { simForecast.dragging = false; };
+        canvas0.addEventListener('pointerup', stopDrag);
+        canvas0.addEventListener('pointercancel', stopDrag);
+      }
+      updateForecastUI(simForecast.fractile);
+
       function renderProjectForecast(pc, pal) {
         const ctx = pc.ctx;
         const w = pc.w, h = pc.h;
@@ -2532,13 +3170,13 @@
 
         const n = 14;
         const stepX = plotW / (n - 1);
-        const pulse = Math.sin(state.time * 1.4) * 0.03;
+        const pulse = prefersReducedMotion ? 0 : Math.sin(state.time * 1.4) * 0.025;
 
         const pts = [];
         for (let i = 0; i < n; i++) {
           const u = i / (n - 1);
           const x = padL + i * stepX;
-          const p50Val = 0.46 + 0.22 * Math.sin(u * Math.PI * 2.3 - 0.5 + pulse) + 0.09 * Math.cos(u * Math.PI * 4.2);
+          const p50Val = 0.46 + 0.21 * Math.sin(u * Math.PI * 2.3 - 0.5 + pulse) + 0.08 * Math.cos(u * Math.PI * 4.2);
           const spread = 0.14 + 0.09 * Math.abs(Math.sin(u * Math.PI * 1.6 + 0.4));
           const p90Val = Math.min(0.94, p50Val + spread);
           const p10Val = Math.max(0.12, p50Val - spread * 0.85);
@@ -2553,6 +3191,11 @@
           });
         }
 
+        const f = simForecast.displayFractile;
+        const qNorm = Math.max(0.14, Math.min(0.92, 0.16 + f * 0.74));
+        const qStarY = padT + (1 - qNorm) * plotH;
+
+        // CQR p10-p90 ribbon
         ctx.beginPath();
         pts.forEach((p, idx) => {
           if (idx === 0) ctx.moveTo(p.x, p.p90);
@@ -2562,8 +3205,26 @@
           ctx.lineTo(pts[idx].x, pts[idx].p10);
         }
         ctx.closePath();
+        ctx.fillStyle = pal.accent + '0.13)';
+        ctx.fill();
+
+        // Subtle shading showing stockout exposure where p90 rises above Q*
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(padL, padT, plotW, Math.max(0, qStarY - padT));
+        ctx.clip();
+        ctx.beginPath();
+        pts.forEach((p, idx) => {
+          if (idx === 0) ctx.moveTo(p.x, p.p90);
+          else ctx.lineTo(p.x, p.p90);
+        });
+        for (let idx = pts.length - 1; idx >= 0; idx--) {
+          ctx.lineTo(pts[idx].x, Math.min(pts[idx].p10, qStarY));
+        }
+        ctx.closePath();
         ctx.fillStyle = pal.accent + '0.14)';
         ctx.fill();
+        ctx.restore();
 
         ['p90', 'p10'].forEach((key) => {
           ctx.beginPath();
@@ -2587,15 +3248,21 @@
         ctx.lineWidth = 1.8;
         ctx.stroke();
 
-        const qStarY = padT + plotH * 0.34;
+        // Draggable Newsvendor Q* horizontal threshold line
         ctx.beginPath();
         ctx.moveTo(padL, qStarY);
         ctx.lineTo(padL + plotW, qStarY);
-        ctx.strokeStyle = pal.ink + '0.45)';
-        ctx.lineWidth = 1;
+        ctx.strokeStyle = pal.ink + (simForecast.dragging ? '0.90)' : '0.68)');
+        ctx.lineWidth = simForecast.dragging ? 1.5 : 1.15;
         ctx.setLineDash([5, 3]);
         ctx.stroke();
         ctx.setLineDash([]);
+
+        // Interactive Q* grip marker on left edge
+        ctx.beginPath();
+        ctx.arc(padL, qStarY, simForecast.dragging ? 4.2 : 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = pal.accent + '0.95)';
+        ctx.fill();
 
         pts.forEach((p) => {
           if (p.obs === null) return;
@@ -2605,14 +3272,79 @@
           ctx.fill();
         });
 
+        const metrics = computeForecastMetrics(f);
         ctx.font = '10px "JetBrains Mono", monospace';
         ctx.fillStyle = pal.ink + '0.55)';
         ctx.fillText('p90', 6, padT + 14);
         ctx.fillText('p10', 6, padT + plotH - 4);
-        ctx.fillStyle = pal.accent + '0.9)';
-        ctx.fillText('Q* (Newsvendor)', padL + plotW - 94, qStarY - 5);
-        ctx.fillStyle = pal.ink + '0.6)';
-        ctx.fillText('Pinball -39.2%  ·  Cost -63.8%', padL, h - 10);
+
+        const labelY = qStarY < padT + 16 ? qStarY + 13 : qStarY - 6;
+        ctx.fillStyle = pal.accent + '0.95)';
+        ctx.fillText(`Q* (p${metrics.qPct}) ‚Üï`, padL + plotW - 76, labelY);
+
+        ctx.fillStyle = pal.ink + '0.62)';
+        ctx.fillText(`Pinball -39.2%  ¬∑  Cost -${metrics.costRed.toFixed(1)}%`, padL, h - 10);
+      }
+
+      // --- 4B. FIG. 02.2: Athabasca 4-Track Wireline Log & Isopach Inspector ---
+      const simWell = {
+        active: false,
+        depthNorm: 0.50,
+        smoothDepth: 0.50,
+      };
+      const wellReadoutEl = document.getElementById('sim-well-readout');
+      const wellZoneEl = document.getElementById('sim-well-zone');
+
+      function evalWellCurves(v) {
+        const inPay = v > 0.34 && v < 0.72;
+        const grNorm = Math.max(0.08, Math.min(0.92, 0.5 + 0.32 * Math.sin(v * 19 + 0.4) * Math.cos(v * 7)));
+        const resNorm = Math.max(0.08, Math.min(0.92, inPay ? 0.76 + 0.16 * Math.sin(v * 25) : 0.25 + 0.12 * Math.cos(v * 14)));
+        const phiNorm = Math.max(0.08, Math.min(0.92, inPay ? 0.72 + 0.14 * Math.cos(v * 21) : 0.28 + 0.1 * Math.sin(v * 12)));
+        const payNorm = inPay ? 0.82 : 0.12;
+        const depthM = 285.0 + v * 115.0;
+        const grAPI = 18 + grNorm * 112;
+        const resOhm = Math.pow(10, 0.2 + resNorm * 2.1);
+        const phiPct = 6 + phiNorm * 30;
+        const nearAnomaly = Math.abs(v - 0.22) < 0.055;
+        return { inPay, grNorm, resNorm, phiNorm, payNorm, depthM, grAPI, resOhm, phiPct, nearAnomaly };
+      }
+
+      // Deterministic metadata for 24 Athabasca wells so hover depth highlights matching wells
+      const wellNodes = Array.from({ length: 24 }, (_, k) => {
+        const angle = k * 2.39996;
+        const rad = Math.sqrt((k + 0.5) / 24);
+        return {
+          k,
+          angle,
+          rad,
+          isAnomaly: k % 5 === 0,
+          isCorePay: rad < 0.64,
+        };
+      });
+
+      const canvas1 = projectCanvases[1] && projectCanvases[1].canvas;
+      if (canvas1) {
+        function updateWellPointer(e) {
+          const rect = canvas1.getBoundingClientRect();
+          const padT = 22, padB = 34;
+          const plotH = Math.max(40, rect.height - padT - padB);
+          const localY = e.clientY - rect.top;
+          simWell.depthNorm = Math.max(0, Math.min(1, (localY - padT) / plotH));
+          simWell.active = true;
+        }
+        canvas1.addEventListener('pointermove', updateWellPointer);
+        canvas1.addEventListener('pointerdown', (e) => {
+          if (canvas1.setPointerCapture) canvas1.setPointerCapture(e.pointerId);
+          updateWellPointer(e);
+        });
+        canvas1.addEventListener('pointerleave', () => {
+          simWell.active = false;
+          if (wellReadoutEl) wellReadoutEl.textContent = 'HOVER LOG TO INSPECT ¬∑ 24 WELLS ¬∑ 26.4m AVG PAY';
+          if (wellZoneEl) {
+            wellZoneEl.textContent = 'McMURRAY';
+            wellZoneEl.classList.add('text-accent');
+          }
+        });
       }
 
       function renderProjectWellLogs(pc, pal) {
@@ -2629,6 +3361,16 @@
         const tracks = 4;
         const trackW = logW / tracks;
 
+        const vCur = simWell.smoothDepth;
+        const curSample = evalWellCurves(vCur);
+        const crossY = padT + vCur * plotH;
+
+        // Highlight depth band across 4 tracks when inspecting
+        if (simWell.active) {
+          ctx.fillStyle = pal.accent + (curSample.nearAnomaly ? '0.18)' : '0.10)');
+          ctx.fillRect(logL, Math.max(padT, crossY - 6), logW, 12);
+        }
+
         for (let t = 0; t <= tracks; t++) {
           const tx = logL + t * trackW;
           ctx.beginPath();
@@ -2640,24 +3382,21 @@
         }
 
         const headers = ['GR', 'RES', 'PHI', 'PAY'];
+        const curNorms = [curSample.grNorm, curSample.resNorm, curSample.phiNorm, curSample.payNorm];
+
         headers.forEach((lbl, t) => {
           ctx.font = '9px "JetBrains Mono", monospace';
-          ctx.fillStyle = pal.ink + '0.6)';
+          ctx.fillStyle = pal.ink + '0.62)';
           ctx.fillText(lbl, logL + t * trackW + 4, padT - 7);
 
-          const steps = 36;
+          const steps = 40;
           ctx.beginPath();
           for (let s = 0; s <= steps; s++) {
             const v = s / steps;
             const y = padT + v * plotH;
-            const inPay = v > 0.34 && v < 0.72;
-            const wave =
-              t === 0 ? 0.5 + 0.32 * Math.sin(v * 19 + 0.4) * Math.cos(v * 7)
-              : t === 1 ? (inPay ? 0.76 + 0.16 * Math.sin(v * 25) : 0.25 + 0.12 * Math.cos(v * 14))
-              : t === 2 ? (inPay ? 0.72 + 0.14 * Math.cos(v * 21) : 0.28 + 0.1 * Math.sin(v * 12))
-              : (inPay ? 0.82 : 0.12);
-            const clamped = Math.max(0.08, Math.min(0.92, wave));
-            const x = logL + t * trackW + clamped * (trackW - 4) + 2;
+            const ev = evalWellCurves(v);
+            const val = t === 0 ? ev.grNorm : t === 1 ? ev.resNorm : t === 2 ? ev.phiNorm : ev.payNorm;
+            const x = logL + t * trackW + val * (trackW - 4) + 2;
             if (s === 0) ctx.moveTo(x, y);
             else ctx.lineTo(x, y);
           }
@@ -2666,14 +3405,54 @@
           ctx.stroke();
         });
 
+        // Signal anomaly marker on GR track (v = 0.22)
         const anomY = padT + plotH * 0.22;
-        const anomX = logL + trackW * 0.65;
+        const anomX = logL + evalWellCurves(0.22).grNorm * (trackW - 4) + 2;
         ctx.beginPath();
-        ctx.arc(anomX, anomY, 4, 0, Math.PI * 2);
+        ctx.arc(anomX, anomY, curSample.nearAnomaly && simWell.active ? 5.2 : 4.0, 0, Math.PI * 2);
         ctx.strokeStyle = pal.accent + '0.95)';
-        ctx.lineWidth = 1.3;
+        ctx.lineWidth = curSample.nearAnomaly && simWell.active ? 1.8 : 1.3;
         ctx.stroke();
 
+        if (curSample.nearAnomaly && simWell.active) {
+          const aPulse = (state.time * 2.4) % 1;
+          ctx.beginPath();
+          ctx.arc(anomX, anomY, 5 + aPulse * 9, 0, Math.PI * 2);
+          ctx.strokeStyle = pal.accent + ((1 - aPulse) * 0.85).toFixed(3) + ')';
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+        }
+
+        // Crisp horizontal hairline crosshair + track intersection dots
+        if (simWell.active) {
+          ctx.beginPath();
+          ctx.moveTo(logL - 4, crossY);
+          ctx.lineTo(logL + logW + 4, crossY);
+          ctx.strokeStyle = pal.accent + '0.88)';
+          ctx.lineWidth = 0.9;
+          ctx.stroke();
+
+          for (let t = 0; t < tracks; t++) {
+            const dotX = logL + t * trackW + curNorms[t] * (trackW - 4) + 2;
+            ctx.beginPath();
+            ctx.arc(dotX, crossY, 2.4, 0, Math.PI * 2);
+            ctx.fillStyle = (t === 1 || t === 3) ? pal.accent + '1)' : pal.ink + '0.95)';
+            ctx.fill();
+          }
+
+          // Update live footer readout
+          const zoneText = curSample.nearAnomaly ? '‚ö† ANOMALY' : (curSample.inPay ? 'NET PAY' : 'SHALE');
+          if (wellReadoutEl) {
+            wellReadoutEl.textContent = `DEPTH: ${curSample.depthM.toFixed(1)}m ¬∑ GR ${Math.round(curSample.grAPI)} ¬∑ RES ${Math.round(curSample.resOhm)}Œ© ¬∑ PHI ${Math.round(curSample.phiPct)}%`;
+          }
+          if (wellZoneEl) {
+            wellZoneEl.textContent = zoneText;
+            wellZoneEl.classList.toggle('text-accent', curSample.inPay || curSample.nearAnomaly);
+            wellZoneEl.classList.toggle('text-secondary', !curSample.inPay && !curSample.nearAnomaly);
+          }
+        }
+
+        // Adjacent Athabasca Net-Pay Isopach Contour Map
         const isoL = splitX + 10;
         const isoW = Math.max(40, w - isoL - 14);
         const isoCx = isoL + isoW * 0.52;
@@ -2691,30 +3470,104 @@
             else ctx.lineTo(px, py);
           }
           ctx.closePath();
+          const highlightContour = simWell.active && ((curSample.inPay && ci >= 1) || (!curSample.inPay && ci === 0));
           if (ci === 1) {
-            ctx.fillStyle = pal.accent + '0.10)';
+            ctx.fillStyle = pal.accent + (highlightContour ? '0.18)' : '0.10)');
             ctx.fill();
           }
-          ctx.strokeStyle = ci === 1 ? pal.accent + '0.75)' : pal.ink + '0.24)';
-          ctx.lineWidth = ci === 1 ? 1.2 : 0.85;
+          ctx.strokeStyle = ci === 1 ? pal.accent + (highlightContour ? '0.92)' : '0.75)') : pal.ink + (highlightContour ? '0.38)' : '0.24)');
+          ctx.lineWidth = ci === 1 ? 1.25 : 0.85;
           ctx.stroke();
         });
 
-        for (let k = 0; k < 24; k++) {
-          const angle = k * 2.39996;
-          const rad = Math.sqrt((k + 0.5) / 24);
-          const wx = isoCx + Math.cos(angle) * rad * (isoW * 0.41);
-          const wy = isoCy + Math.sin(angle) * rad * (plotH * 0.39);
+        const wellPulse = 0.5 + 0.5 * Math.sin(state.time * 5.2);
+        wellNodes.forEach((wn) => {
+          const wx = isoCx + Math.cos(wn.angle) * wn.rad * (isoW * 0.41);
+          const wy = isoCy + Math.sin(wn.angle) * wn.rad * (plotH * 0.39);
+          const isMatched = simWell.active && (
+            curSample.nearAnomaly ? wn.isAnomaly
+            : curSample.inPay ? wn.isCorePay
+            : !wn.isCorePay
+          );
+
+          if (isMatched) {
+            ctx.beginPath();
+            ctx.arc(wx, wy, 3.6 + wellPulse * 3.0, 0, Math.PI * 2);
+            ctx.strokeStyle = pal.accent + (0.28 + 0.45 * (1 - wellPulse)).toFixed(3) + ')';
+            ctx.lineWidth = 0.9;
+            ctx.stroke();
+          }
+
           ctx.beginPath();
-          ctx.arc(wx, wy, 2.0, 0, Math.PI * 2);
-          ctx.fillStyle = k % 5 === 0 ? pal.accent + '0.9)' : pal.ink + '0.68)';
+          ctx.arc(wx, wy, isMatched ? 2.6 : 1.9, 0, Math.PI * 2);
+          ctx.fillStyle = (wn.isAnomaly || isMatched) ? pal.accent + '0.95)' : pal.ink + '0.62)';
           ctx.fill();
+        });
+
+        // Floating live telemetry pill directly on canvas when active
+        if (simWell.active) {
+          const badge = curSample.nearAnomaly
+            ? `${curSample.depthM.toFixed(1)}m ¬∑ ! ANOMALY`
+            : `${curSample.depthM.toFixed(1)}m ¬∑ ${curSample.inPay ? 'NET PAY' : 'SHALE'}`;
+          ctx.font = '9px "JetBrains Mono", monospace';
+          const tw = ctx.measureText(badge).width + 12;
+          const bx = Math.min(w - tw - 8, Math.max(logL, splitX - tw + 4));
+          const by = Math.max(padT + 2, Math.min(padT + plotH - 18, crossY - 18));
+          ctx.fillStyle = isDark ? 'rgba(10,10,12,0.88)' : 'rgba(246,245,241,0.92)';
+          ctx.fillRect(bx, by, tw, 15);
+          ctx.strokeStyle = pal.accent + '0.85)';
+          ctx.lineWidth = 0.85;
+          ctx.strokeRect(bx, by, tw, 15);
+          ctx.fillStyle = pal.accent + '0.98)';
+          ctx.fillText(badge, bx + 6, by + 10.5);
         }
 
         ctx.font = '10px "JetBrains Mono", monospace';
         ctx.fillStyle = pal.ink + '0.6)';
-        ctx.fillText('24 Wells · 26.4m Avg Pay · 99.2% QA', 16, h - 10);
+        ctx.fillText(
+          simWell.active
+            ? `GR ${Math.round(curSample.grAPI)} API ¬∑ RES ${Math.round(curSample.resOhm)}Œ©¬∑m ¬∑ PHI ${Math.round(curSample.phiPct)}%`
+            : '24 Wells ¬∑ 26.4m Avg Pay ¬∑ 99.2% QA',
+          16,
+          h - 10
+        );
       }
+
+      // --- 4C. FIG. 02.3: Macro Housing Student-t Copula Stress Tester ---
+      const STRESS_REGIMES = {
+        base: { id: 'base', label: 'BASE', mean: 0.65, sigma: 0.152, tailAmp: 0.035, tailCenter: 0.30, tailWidth: 0.115, cvarU: 0.22, mult: 1.0, varPct: -4.2, cvarPct: -6.1 },
+        100:  { id: '100',  label: '+100 bps', mean: 0.605, sigma: 0.164, tailAmp: 0.150, tailCenter: 0.255, tailWidth: 0.112, cvarU: 0.275, mult: 1.7, varPct: -8.9, cvarPct: -13.4 },
+        200:  { id: '200',  label: '+200 bps', mean: 0.56, sigma: 0.174, tailAmp: 0.275, tailCenter: 0.215, tailWidth: 0.110, cvarU: 0.325, mult: 2.6, varPct: -14.6, cvarPct: -22.8 },
+      };
+
+      const simStress = {
+        targetKey: '200',
+        cur: { ...STRESS_REGIMES[200] },
+      };
+
+      const stressPills = Array.from(document.querySelectorAll('.stress-pill'));
+      const stressReadoutEl = document.getElementById('sim-stress-readout');
+      const stressMultEl = document.getElementById('sim-stress-mult');
+
+      stressPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const key = pill.getAttribute('data-shock') || '200';
+          if (!STRESS_REGIMES[key]) return;
+          simStress.targetKey = key;
+          stressPills.forEach((p) => {
+            const active = p.getAttribute('data-shock') === key;
+            p.classList.toggle('is-active', active);
+            p.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+          const reg = STRESS_REGIMES[key];
+          if (stressReadoutEl) {
+            stressReadoutEl.textContent = `VaR ${reg.varPct.toFixed(1)}% ¬∑ CVaR ${reg.cvarPct.toFixed(1)}% ¬∑ Student-t Copula`;
+          }
+          if (stressMultEl) {
+            stressMultEl.textContent = `${reg.mult.toFixed(1)}√ó TAIL RISK`;
+          }
+        });
+      });
 
       function renderProjectTailRisk(pc, pal) {
         const ctx = pc.ctx;
@@ -2733,8 +3586,9 @@
         ctx.lineWidth = 0.9;
         ctx.stroke();
 
-        const samples = 90;
-        const cvarCutoffX = padL + plotW * 0.28;
+        const st = simStress.cur;
+        const samples = 96;
+        const cvarCutoffX = padL + plotW * st.cvarU;
         const copulaPts = [];
         const indepPts = [];
 
@@ -2742,17 +3596,18 @@
           const u = i / samples;
           const x = padL + u * plotW;
 
-          const d1 = (u - 0.58) / 0.17;
-          const skewTail = u < 0.42 ? 0.26 * Math.exp(-Math.pow((u - 0.22) / 0.11, 2)) : 0;
+          const d1 = (u - st.mean) / st.sigma;
+          const skewTail = u < 0.48 ? st.tailAmp * Math.exp(-Math.pow((u - st.tailCenter) / st.tailWidth, 2)) : 0;
           const copVal = Math.min(0.95, 0.78 * Math.exp(-0.5 * d1 * d1) + skewTail);
 
-          const d2 = (u - 0.62) / 0.15;
+          const d2 = (u - 0.65) / 0.148;
           const indVal = Math.min(0.92, 0.84 * Math.exp(-0.5 * d2 * d2));
 
           copulaPts.push({ x, y: baseY - copVal * plotH });
           indepPts.push({ x, y: baseY - indVal * plotH });
         }
 
+        // Shaded 97.5% CVaR left-tail loss region
         ctx.beginPath();
         ctx.moveTo(padL, baseY);
         copulaPts.forEach((p) => {
@@ -2762,43 +3617,60 @@
         ctx.lineTo(cutoffPt.x, cutoffPt.y);
         ctx.lineTo(cutoffPt.x, baseY);
         ctx.closePath();
-        ctx.fillStyle = pal.accent + '0.22)';
+        const shadeAlpha = 0.14 + Math.min(0.20, (st.mult - 1.0) * 0.10);
+        ctx.fillStyle = pal.accent + shadeAlpha.toFixed(3) + ')';
         ctx.fill();
 
+        // Independent Gaussian baseline (dashed)
         ctx.beginPath();
         indepPts.forEach((p, idx) => {
           if (idx === 0) ctx.moveTo(p.x, p.y);
           else ctx.lineTo(p.x, p.y);
         });
-        ctx.strokeStyle = pal.ink + '0.45)';
-        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = pal.ink + '0.42)';
+        ctx.lineWidth = 1.15;
         ctx.setLineDash([4, 3]);
         ctx.stroke();
         ctx.setLineDash([]);
 
+        // Student-t Copula stressed density curve
         ctx.beginPath();
         copulaPts.forEach((p, idx) => {
           if (idx === 0) ctx.moveTo(p.x, p.y);
           else ctx.lineTo(p.x, p.y);
         });
         ctx.strokeStyle = pal.accent + '0.95)';
-        ctx.lineWidth = 1.9;
+        ctx.lineWidth = 1.95;
         ctx.stroke();
 
+        // CVaR cutoff vertical hairline
         ctx.beginPath();
         ctx.moveTo(cvarCutoffX, padT + 10);
         ctx.lineTo(cvarCutoffX, baseY);
-        ctx.strokeStyle = pal.accent + '0.7)';
+        ctx.strokeStyle = pal.accent + '0.75)';
         ctx.lineWidth = 1;
         ctx.setLineDash([2, 2]);
         ctx.stroke();
         ctx.setLineDash([]);
 
+        const activeReg = STRESS_REGIMES[simStress.targetKey];
         ctx.font = '10px "JetBrains Mono", monospace';
         ctx.fillStyle = pal.accent + '0.95)';
-        ctx.fillText('97.5% CVaR (2.6×)', padL + 4, padT + 12);
-        ctx.fillStyle = pal.ink + '0.6)';
-        ctx.fillText('+200 bps Shock · GRU p05 -43.7% · AUC 0.81', padL, h - 10);
+        ctx.fillText(`97.5% CVaR (${st.mult.toFixed(1)}√ó)`, padL + 4, padT + 12);
+        ctx.fillStyle = pal.ink + '0.62)';
+        ctx.fillText(`${activeReg.label} ¬∑ VaR ${st.varPct.toFixed(1)}% ¬∑ CVaR ${st.cvarPct.toFixed(1)}%`, padL, h - 10);
+      }
+
+      function stepSimulators(dt) {
+        const lerpFast = prefersReducedMotion ? 1 : (1 - Math.exp(-dt * 12));
+        simForecast.displayFractile += (simForecast.fractile - simForecast.displayFractile) * lerpFast;
+        simWell.smoothDepth += (simWell.depthNorm - simWell.smoothDepth) * lerpFast;
+
+        const targetReg = STRESS_REGIMES[simStress.targetKey];
+        const stressLerp = prefersReducedMotion ? 1 : (1 - Math.exp(-dt * 7.2));
+        ['mean', 'sigma', 'tailAmp', 'tailCenter', 'tailWidth', 'cvarU', 'mult', 'varPct', 'cvarPct'].forEach((k) => {
+          simStress.cur[k] += (targetReg[k] - simStress.cur[k]) * stressLerp;
+        });
       }
 
       const projectRenderers = [renderProjectForecast, renderProjectWellLogs, renderProjectTailRisk];
@@ -2813,7 +3685,214 @@
       }
 
       /* ----------------------------------------------------------------------
-         5. SCROLL TELEMETRY, POINTER INPUT & INTERACTIVE CLICK HANDLERS
+         5. PROCEDURAL WEB AUDIO SOUNDSCAPE ‚Äî CONSISTENT DEEP HUM ONLY
+         ---------------------------------------------------------------------- */
+      const deepHum = {
+        enabled: false,
+        ctx: null,
+        oscFund: null,
+        oscChorus: null,
+        oscFifth: null,
+        oscSub: null,
+        subGain: null,
+        lpMain: null,
+        masterGain: null,
+        scrollWarmth: 0,
+      };
+
+      const audioToggleBtn = document.getElementById('audio-toggle');
+      const audioLabelEl = document.getElementById('audio-label');
+      const audioDotEl = document.getElementById('audio-dot');
+
+      function initDeepHumContext() {
+        if (deepHum.ctx) return true;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return false;
+
+        try {
+          const ctx = new AudioCtx();
+          const now = ctx.currentTime;
+
+          // Pure warm deep low-frequency oscillators (strictly zero sharp or high-frequency sources)
+          const oscFund = ctx.createOscillator();
+          oscFund.type = 'sine';
+          oscFund.frequency.setValueAtTime(52, now);
+
+          const oscChorus = ctx.createOscillator();
+          oscChorus.type = 'sine';
+          oscChorus.frequency.setValueAtTime(52.35, now);
+
+          const oscFifth = ctx.createOscillator();
+          oscFifth.type = 'triangle';
+          oscFifth.frequency.setValueAtTime(78, now);
+
+          const oscSub = ctx.createOscillator();
+          oscSub.type = 'sine';
+          oscSub.frequency.setValueAtTime(39, now);
+
+          const gFund = ctx.createGain();
+          gFund.gain.setValueAtTime(0.42, now);
+          const gChorus = ctx.createGain();
+          gChorus.gain.setValueAtTime(0.16, now);
+          const gFifth = ctx.createGain();
+          gFifth.gain.setValueAtTime(0.13, now);
+          const gSub = ctx.createGain();
+          gSub.gain.setValueAtTime(0.30, now);
+
+          // Primary resonant-free low-pass filter (145 Hz baseline, Q ‚âà 0.78)
+          const lpMain = ctx.createBiquadFilter();
+          lpMain.type = 'lowpass';
+          lpMain.frequency.setValueAtTime(145, now);
+          lpMain.Q.setValueAtTime(0.78, now);
+
+          // Secondary gentle smoothing low-pass filter (strictly prevents any harsh upper overtones)
+          const lpSafety = ctx.createBiquadFilter();
+          lpSafety.type = 'lowpass';
+          lpSafety.frequency.setValueAtTime(360, now);
+          lpSafety.Q.setValueAtTime(0.5, now);
+
+          // Very slow organic LFO breathing (~0.12 Hz)
+          const breathGain = ctx.createGain();
+          breathGain.gain.setValueAtTime(1.0, now);
+          const lfo = ctx.createOscillator();
+          lfo.type = 'sine';
+          lfo.frequency.setValueAtTime(0.12, now);
+          const lfoDepth = ctx.createGain();
+          lfoDepth.gain.setValueAtTime(0.045, now);
+          lfo.connect(lfoDepth);
+          lfoDepth.connect(breathGain.gain);
+
+          // Master gain (ramps smoothly, never clicks) + soft safety compressor
+          const masterGain = ctx.createGain();
+          masterGain.gain.setValueAtTime(0.0001, now);
+
+          const comp = ctx.createDynamicsCompressor();
+          comp.threshold.setValueAtTime(-10, now);
+          comp.knee.setValueAtTime(18, now);
+          comp.ratio.setValueAtTime(4, now);
+          comp.attack.setValueAtTime(0.04, now);
+          comp.release.setValueAtTime(0.35, now);
+
+          oscFund.connect(gFund).connect(lpMain);
+          oscChorus.connect(gChorus).connect(lpMain);
+          oscFifth.connect(gFifth).connect(lpMain);
+          oscSub.connect(gSub).connect(lpMain);
+
+          lpMain.connect(lpSafety).connect(breathGain).connect(masterGain).connect(comp).connect(ctx.destination);
+
+          oscFund.start(now);
+          oscChorus.start(now);
+          oscFifth.start(now);
+          oscSub.start(now);
+          lfo.start(now);
+
+          deepHum.ctx = ctx;
+          deepHum.oscFund = oscFund;
+          deepHum.oscChorus = oscChorus;
+          deepHum.oscFifth = oscFifth;
+          deepHum.oscSub = oscSub;
+          deepHum.subGain = gSub;
+          deepHum.lpMain = lpMain;
+          deepHum.masterGain = masterGain;
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function setAudioEnabled(on) {
+        if (on) {
+          const ok = initDeepHumContext();
+          if (!ok) return;
+          if (deepHum.ctx.state === 'suspended') {
+            deepHum.ctx.resume().catch(() => {});
+          }
+        }
+        deepHum.enabled = on;
+        if (audioToggleBtn) audioToggleBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        if (audioLabelEl) audioLabelEl.textContent = on ? 'Audio: On' : 'Audio: Off';
+        if (audioDotEl) {
+          audioDotEl.style.backgroundColor = on ? 'var(--accent)' : 'var(--ink-muted)';
+        }
+        if (deepHum.ctx && deepHum.masterGain) {
+          const now = deepHum.ctx.currentTime;
+          deepHum.masterGain.gain.setTargetAtTime(on ? 0.18 : 0.0001, now, on ? 0.24 : 0.18);
+        }
+      }
+
+      if (audioToggleBtn) {
+        audioToggleBtn.addEventListener('click', () => {
+          setAudioEnabled(!deepHum.enabled);
+        });
+      }
+
+      function stepDeepHum(dt) {
+        if (!deepHum.enabled || !deepHum.ctx || !deepHum.masterGain) return;
+        const now = deepHum.ctx.currentTime;
+
+        // Heavily damped subtle scroll warmth modulation
+        const scrollTarget = Math.min(1, Math.abs(state.scrollVel) / 2200);
+        deepHum.scrollWarmth += (scrollTarget - deepHum.scrollWarmth) * (1 - Math.exp(-dt * 2.2));
+
+        let targetFreq = 52 + deepHum.scrollWarmth * 2.5;
+        let targetCutoff = 148 + deepHum.scrollWarmth * 34;
+        let targetGain = 0.18 + deepHum.scrollWarmth * 0.025;
+        let targetSubGain = 0.30;
+        let timeConst = 0.22;
+
+        const ph = monolith.phase;
+        if (ph === 'suck' || ph === 'intro_suck') {
+          const dur = ph === 'intro_suck' ? NAME_SUCK_DUR : SUCK_DUR;
+          const u = Math.min(1, monolith.phaseTime / dur);
+          const ease = u * u * (3 - 2 * u);
+          targetFreq = 52 - 10 * ease;        // ~52 Hz -> ~42 Hz
+          targetCutoff = 148 - 53 * ease;     // ~148 Hz -> ~95 Hz
+          targetGain = 0.18 + 0.065 * ease;   // Quiet dense sub-bass pressure
+          targetSubGain = 0.30 + 0.14 * ease;
+          timeConst = 0.14;
+        } else if (ph === 'pause' || ph === 'intro_pause') {
+          // Sustained heavy compressed low-end resonance (never cuts to silence)
+          targetFreq = 41.5;
+          targetCutoff = 92;
+          targetGain = 0.255;
+          targetSubGain = 0.46;
+          timeConst = 0.10;
+        } else if (ph === 'expand' || ph === 'intro_expand') {
+          // Exaggerated deep sub-bass bloom & warm low-pass swell decaying smoothly over full reformation
+          const dur = ph === 'intro_expand' ? NAME_EXPAND_DUR : EXPAND_DUR;
+          const blastSplit = ph === 'intro_expand' ? NAME_BLAST_SPLIT : 0.034;
+          const u = Math.min(1, monolith.phaseTime / dur);
+
+          if (u < blastSplit) {
+            const b = u / blastSplit;
+            const bEase = 1 - Math.pow(1 - b, 2.4);
+            targetFreq = 42 + 22 * bEase;       // ~42 Hz -> ~64 Hz pitch bloom
+            targetCutoff = 95 + 225 * bEase;    // opens warmly to ~320 Hz (still strictly deep)
+            targetGain = 0.255 + 0.32 * bEase;  // dramatic deep hum swell
+            targetSubGain = 0.46 + 0.18 * bEase;
+            timeConst = 0.09;
+          } else {
+            const r = (u - blastSplit) / (1 - blastSplit);
+            const decay = Math.pow(1 - r, 1.45);
+            targetFreq = 52 + 12 * decay;       // 64 Hz -> 52 Hz baseline
+            targetCutoff = 148 + 172 * decay;   // 320 Hz -> 148 Hz baseline
+            targetGain = 0.18 + 0.395 * decay;  // swells down gently to calm 0.18 hum
+            targetSubGain = 0.30 + 0.34 * decay;
+            timeConst = 0.28;
+          }
+        }
+
+        deepHum.oscFund.frequency.setTargetAtTime(targetFreq, now, timeConst);
+        deepHum.oscChorus.frequency.setTargetAtTime(targetFreq + 0.35, now, timeConst);
+        deepHum.oscFifth.frequency.setTargetAtTime(targetFreq * 1.5, now, timeConst);
+        deepHum.oscSub.frequency.setTargetAtTime(targetFreq * 0.75, now, timeConst);
+        deepHum.lpMain.frequency.setTargetAtTime(targetCutoff, now, timeConst);
+        deepHum.subGain.gain.setTargetAtTime(targetSubGain, now, timeConst);
+        deepHum.masterGain.gain.setTargetAtTime(targetGain, now, timeConst);
+      }
+
+      /* ----------------------------------------------------------------------
+         6. SCROLL TELEMETRY, POINTER INPUT & INTERACTIVE CLICK HANDLERS
          ---------------------------------------------------------------------- */
       const scrollBar = document.getElementById('scroll-progress-bar');
       const timelineSection = document.getElementById('experience-timeline');
@@ -2845,41 +3924,55 @@
         state.targetMouseY = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
       }, { passive: true });
 
-      // Blank Intro Screen Click / Key Handler
+      // Start Screen: Click-on-Compressed-Sculpture Trigger (NOT Click-Anywhere) + Keyboard
       if (introOverlay) {
-        introOverlay.addEventListener('pointerenter', () => {
-          heroNameObj.isHovered = true;
-        });
+        introOverlay.addEventListener('pointermove', (e) => {
+          if (introCompleted || heroNameObj.phase !== 'idle') {
+            monolith.introHovered = false;
+            heroNameObj.isHovered = false;
+            introOverlay.style.cursor = 'default';
+            if (cursorRing) cursorRing.classList.remove('is-hovering');
+            return;
+          }
+          const hit = isPointOnCompressedShape(e.clientX, e.clientY);
+          monolith.introHovered = hit;
+          heroNameObj.isHovered = hit;
+          introOverlay.style.cursor = hit ? 'pointer' : 'default';
+          if (cursorRing) cursorRing.classList.toggle('is-hovering', hit);
+        }, { passive: true });
+
         introOverlay.addEventListener('pointerleave', () => {
+          monolith.introHovered = false;
           heroNameObj.isHovered = false;
+          introOverlay.style.cursor = 'default';
+          if (cursorRing) cursorRing.classList.remove('is-hovering');
         });
+
         introOverlay.addEventListener('click', (e) => {
+          if (!isPointOnCompressedShape(e.clientX, e.clientY)) return;
           triggerIntroClick(e.clientX, e.clientY);
         });
+
         introOverlay.addEventListener('keydown', (e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            triggerIntroClick(window.innerWidth * 0.5, window.innerHeight * 0.5);
+            triggerIntroClick(monolith.screenX, monolith.screenY);
           }
         });
       }
 
-      // Click anywhere on revealed page (outside buttons/links) implodes the background monolith
+      // Post-Intro Click Handler: Ignores buttons, links, tabs, and ALL interactive figure cards
       document.addEventListener('click', (e) => {
         if (!introCompleted || prefersReducedMotion) return;
         if (monolith.phase !== 'idle') return;
-        if (e.target.closest('a, button, [role="tab"], #intro-overlay')) return;
+        if (e.target.closest('.project-figure-card, input, button, canvas, label, a, [role="tab"], #intro-overlay')) return;
 
         monolith.lastClickX = e.clientX / Math.max(1, window.innerWidth);
         monolith.lastClickY = e.clientY / Math.max(1, window.innerHeight);
         monolith.startScale = monolith.scale;
         monolith.phase = 'suck';
         monolith.phaseTime = 0;
-
-        if (foldIndicator) {
-          foldIndicator.textContent = 'INWARD SUCTION...';
-          foldIndicator.style.color = 'var(--accent)';
-        }
+        updateTelemetryHUD(true);
       });
 
       function updateScrollVisuals() {
@@ -2925,6 +4018,9 @@
           }
         });
 
+        if (SCULPTURE_PRESETS[currentId]) {
+          monolith.activeSection = currentId;
+        }
         if (navIndicator) navIndicator.textContent = currentLabel;
         navLinks.forEach((lnk) => {
           lnk.classList.toggle('text-accent', lnk.getAttribute('data-section') === currentId);
@@ -2932,8 +4028,90 @@
       }
 
       /* ----------------------------------------------------------------------
-         6. THEME TOGGLE, EMAIL COPY, REVEAL OBSERVERS & SKILLS FILTER
+         7. QUANT-TICKER METRICS, SELF-DRAWING HAIRLINES, THEME & SKILLS
          ---------------------------------------------------------------------- */
+      const quantMetricEls = Array.from(document.querySelectorAll('.quant-metric'));
+      const pendingQuantEls = new Set();
+
+      function animateQuantMetric(el) {
+        if (el.dataset.decoded === '1') return;
+        el.dataset.decoded = '1';
+        const finalText = el.dataset.finalText || el.textContent;
+        if (prefersReducedMotion) {
+          el.textContent = finalText;
+          return;
+        }
+        const match = finalText.match(/^([^\d.-]*)(\d+(?:\.\d+)?)(.*)$/);
+        if (!match) return;
+        const prefix = match[1];
+        const numStr = match[2];
+        const suffix = match[3];
+        const targetVal = parseFloat(numStr);
+        const decimals = numStr.includes('.') ? numStr.split('.')[1].length : 0;
+        const duration = 650;
+        const startTs = performance.now();
+
+        function frame(now) {
+          const p = Math.min(1, (now - startTs) / duration);
+          const ease = 1 - Math.pow(1 - p, 3);
+          const curVal = targetVal * ease;
+          el.textContent = p >= 1
+            ? finalText
+            : prefix + curVal.toFixed(decimals) + suffix;
+          if (p < 1) requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      }
+
+      function flushPendingQuantMetrics() {
+        pendingQuantEls.forEach((el) => animateQuantMetric(el));
+        pendingQuantEls.clear();
+      }
+
+      quantMetricEls.forEach((el) => {
+        el.dataset.finalText = el.textContent;
+      });
+
+      if (!prefersReducedMotion && quantMetricEls.length > 0) {
+        const quantObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              const el = entry.target;
+              quantObserver.unobserve(el);
+              if (siteRevealed) {
+                animateQuantMetric(el);
+              } else {
+                pendingQuantEls.add(el);
+              }
+            });
+          },
+          { threshold: 0.25 }
+        );
+        quantMetricEls.forEach((el) => quantObserver.observe(el));
+      }
+
+      // Self-Drawing Section Hairlines
+      const hairlineBars = Array.from(document.querySelectorAll('.draw-hairline-bar'));
+      if (prefersReducedMotion) {
+        hairlineBars.forEach((bar) => bar.classList.add('is-drawn'));
+      } else {
+        const hairlineObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-drawn');
+                hairlineObserver.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.05, rootMargin: '0px 0px -24px 0px' }
+        );
+        hairlineBars.forEach((bar) => {
+          if (!bar.closest('#overview')) hairlineObserver.observe(bar);
+        });
+      }
+
       const themeToggle = document.getElementById('theme-toggle');
       const themeLabel = document.getElementById('theme-label');
 
@@ -2942,6 +4120,8 @@
         document.documentElement.classList.toggle('dark', isDark);
         if (themeLabel) themeLabel.textContent = isDark ? 'Light' : 'Dark';
         renderActiveNameCanvas();
+        renderAmbient();
+        renderProjectGraphs();
       }
 
       if (themeToggle) {
@@ -3007,6 +4187,12 @@
       const skillRows = Array.from(document.querySelectorAll('.skill-row'));
 
       function setSkillFilter(category) {
+        monolith.activeSkill = SKILL_RESONANCE[category] ? category : 'languages';
+        if (siteRevealed && !prefersReducedMotion) {
+          monolith.skillRipple = Math.min(1, monolith.skillRipple + 0.55);
+        }
+        updateTelemetryHUD(true);
+
         filterBtns.forEach((btn) => {
           const active = btn.getAttribute('data-filter') === category;
           btn.setAttribute('aria-selected', active ? 'true' : 'false');
@@ -3046,7 +4232,6 @@
         });
       });
 
-      const cursorRing = document.getElementById('cursor-ring');
       let curX = -100, curY = -100;
       if (cursorRing && window.matchMedia('(pointer: fine)').matches) {
         document.addEventListener('pointermove', (e) => {
@@ -3077,7 +4262,7 @@
       });
 
       /* ----------------------------------------------------------------------
-         7. MASTER 60FPS ANIMATION LOOP
+         8. MASTER 60FPS ANIMATION LOOP
          ---------------------------------------------------------------------- */
       let lastTs = performance.now();
 
@@ -3099,10 +4284,13 @@
 
         stepMonolith(dt);
         stepHeroName(dt);
+        stepSimulators(dt);
+        stepDeepHum(dt);
         renderAmbient();
         renderActiveNameCanvas();
         renderProjectGraphs();
         updateScrollVisuals();
+        updateTelemetryHUD(false);
 
         requestAnimationFrame(tick);
       }
@@ -3112,6 +4300,7 @@
       if (prefersReducedMotion) {
         finishIntro();
       } else {
+        renderAmbient();
         renderActiveNameCanvas();
       }
       requestAnimationFrame(tick);
