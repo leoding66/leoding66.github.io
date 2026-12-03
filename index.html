@@ -50,13 +50,12 @@
     }
   </script>
 
-  <!-- Zero-FOUC Theme Initialization -->
+  <!-- Zero-FOUC Theme Initialization (Dark Gallery Default) -->
   <script>
     (function () {
       try {
         var saved = localStorage.getItem('lc_theme');
-        var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
-        var useDark = saved ? saved === 'dark' : !prefersLight;
+        var useDark = saved ? saved === 'dark' : true;
         document.documentElement.classList.toggle('dark', useDark);
         var meta = document.getElementById('theme-color-meta');
         if (meta) meta.setAttribute('content', useDark ? '#0A0A0C' : '#F6F5F1');
@@ -1883,9 +1882,9 @@
       // Build static topology metadata for ribbons, tendrils, droplets, and architectural arcs
       function buildFluidSculpture() {
         const ribbons = [
-          { idx: 0, uSegs: 76, vSegs: 2, layer: 1, isAccent: false },
-          { idx: 1, uSegs: 68, vSegs: 2, layer: 2, isAccent: true },
-          { idx: 2, uSegs: 48, vSegs: 1, layer: 0, isAccent: false },
+          { idx: 0, uSegs: 96, vSegs: 2, layer: 1, isAccent: false },
+          { idx: 1, uSegs: 88, vSegs: 2, layer: 2, isAccent: true },
+          { idx: 2, uSegs: 64, vSegs: 1, layer: 0, isAccent: false },
         ];
 
         const tendrils = [
@@ -1941,74 +1940,118 @@
         return [x, y, z];
       }
 
-      // Closed Watertight 3D Sculptural Cow Curves (Post-Intro Click Singularity Easter Egg)
+      // Closed Watertight High-Detail 3D Sculptural Cow Curves (Post-Intro Click Singularity Easter Egg)
       // Orientation: -x = head/muzzle (facing left), +x = rump/tail, -y = up (horns/back), +y = down (hooves)
       const COW_CURVES = {
         ribbons: [
-          // Ribbon 0: Primary Near-Side 3D Cow Silhouette (muzzle, horn, ear, back, tail, hind leg, udder, belly, front leg)
+          // Ribbon 0: High-Detail Near-Side 3D Cow Profile (sculpted muzzle, nostril, S-horn, ear, withers, tail switch, hock/knee joints, hooves, udder, dewlap)
           [
-            [-1.12, -0.04, -0.14], [-1.14, 0.11, -0.14], [-1.00, 0.17, -0.15],
-            [-0.84, 0.13, -0.16], [-0.72, 0.25, -0.18], [-0.63, 0.30, -0.20],
-            [-0.57, 0.50, -0.20], [-0.58, 0.78, -0.20], [-0.45, 0.78, -0.20], [-0.44, 0.44, -0.20],
-            [-0.24, 0.34, -0.24], [0.06, 0.35, -0.25], [0.28, 0.34, -0.23],
-            [0.36, 0.44, -0.16], [0.46, 0.43, -0.16], [0.51, 0.33, -0.20],
-            [0.59, 0.50, -0.20], [0.62, 0.78, -0.20], [0.75, 0.78, -0.20], [0.74, 0.44, -0.20],
-            [0.83, 0.16, -0.18], [0.89, -0.06, -0.08], [1.01, 0.22, -0.02], [1.07, 0.19, 0.00], [0.94, -0.16, -0.06],
-            [0.82, -0.35, -0.14], [0.56, -0.41, -0.18], [0.16, -0.37, -0.20], [-0.24, -0.38, -0.20],
-            [-0.48, -0.44, -0.18], [-0.61, -0.44, -0.16],
-            [-0.63, -0.57, -0.24], [-0.71, -0.48, -0.18],
-            [-0.77, -0.62, -0.28], [-0.88, -0.77, -0.34], [-0.77, -0.52, -0.20],
-            [-0.89, -0.40, -0.16], [-1.01, -0.22, -0.14],
+            [-1.14, -0.05, -0.13], [-1.17, 0.05, -0.13], [-1.13, 0.14, -0.14], [-1.01, 0.17, -0.15],
+            [-0.88, 0.13, -0.16], [-0.79, 0.19, -0.17], [-0.70, 0.28, -0.19], [-0.62, 0.31, -0.20],
+            [-0.57, 0.44, -0.20], [-0.54, 0.56, -0.20], [-0.57, 0.70, -0.20], [-0.60, 0.78, -0.20],
+            [-0.47, 0.78, -0.20], [-0.46, 0.68, -0.20], [-0.44, 0.54, -0.20], [-0.43, 0.39, -0.21],
+            [-0.28, 0.34, -0.24], [-0.04, 0.36, -0.26], [0.20, 0.35, -0.25], [0.31, 0.34, -0.22],
+            [0.36, 0.45, -0.15], [0.43, 0.46, -0.15], [0.49, 0.42, -0.16], [0.52, 0.33, -0.20],
+            [0.58, 0.45, -0.21], [0.64, 0.54, -0.20], [0.61, 0.69, -0.20], [0.59, 0.78, -0.20],
+            [0.72, 0.78, -0.20], [0.73, 0.67, -0.20], [0.76, 0.50, -0.20], [0.79, 0.30, -0.20],
+            [0.85, 0.12, -0.18], [0.89, -0.06, -0.08], [0.97, 0.10, -0.03], [1.04, 0.24, -0.01],
+            [1.09, 0.22, 0.00], [1.01, 0.04, -0.02], [0.94, -0.18, -0.06], [0.85, -0.33, -0.13],
+            [0.68, -0.41, -0.17], [0.42, -0.39, -0.19], [0.12, -0.36, -0.20], [-0.18, -0.37, -0.20],
+            [-0.42, -0.44, -0.19], [-0.57, -0.44, -0.17],
+            [-0.60, -0.53, -0.23], [-0.65, -0.58, -0.25], [-0.69, -0.49, -0.19],
+            [-0.75, -0.58, -0.26], [-0.82, -0.71, -0.33], [-0.91, -0.79, -0.36], [-0.82, -0.63, -0.28], [-0.76, -0.51, -0.20],
+            [-0.86, -0.43, -0.17], [-0.96, -0.30, -0.15], [-1.06, -0.16, -0.14],
           ],
-          // Ribbon 1 (Accent): Far-Side 3D Cow Silhouette with Second Curved Horn & Staggered Far Legs
+          // Ribbon 1 (Accent): High-Detail Far-Side 3D Profile with Second Sweeping Horn & Staggered Far Legs
           [
-            [-1.10, -0.04, 0.14], [-1.12, 0.11, 0.14], [-0.98, 0.17, 0.15],
-            [-0.82, 0.13, 0.16], [-0.68, 0.25, 0.18], [-0.52, 0.30, 0.20],
-            [-0.41, 0.50, 0.22], [-0.42, 0.77, 0.22], [-0.30, 0.77, 0.22], [-0.30, 0.42, 0.22],
-            [-0.12, 0.33, 0.24], [0.16, 0.34, 0.24], [0.36, 0.32, 0.22],
-            [0.44, 0.50, 0.22], [0.46, 0.77, 0.22], [0.58, 0.77, 0.22], [0.58, 0.42, 0.22],
-            [0.74, 0.16, 0.18], [0.85, -0.12, 0.12],
-            [0.80, -0.34, 0.14], [0.54, -0.40, 0.18], [0.16, -0.36, 0.20], [-0.24, -0.37, 0.20],
-            [-0.46, -0.43, 0.18], [-0.60, -0.44, 0.16],
-            [-0.62, -0.56, 0.24], [-0.70, -0.47, 0.18],
-            [-0.75, -0.61, 0.28], [-0.85, -0.76, 0.35], [-0.76, -0.51, 0.20],
-            [-0.87, -0.39, 0.16], [-0.99, -0.22, 0.14],
+            [-1.12, -0.05, 0.13], [-1.15, 0.05, 0.13], [-1.11, 0.14, 0.14], [-0.99, 0.17, 0.15],
+            [-0.86, 0.13, 0.16], [-0.74, 0.22, 0.17], [-0.56, 0.29, 0.20],
+            [-0.44, 0.45, 0.22], [-0.41, 0.56, 0.22], [-0.44, 0.70, 0.22], [-0.46, 0.77, 0.22],
+            [-0.34, 0.77, 0.22], [-0.33, 0.67, 0.22], [-0.31, 0.52, 0.22], [-0.30, 0.37, 0.23],
+            [-0.10, 0.34, 0.25], [0.16, 0.35, 0.25], [0.35, 0.33, 0.22],
+            [0.42, 0.45, 0.22], [0.47, 0.55, 0.22], [0.45, 0.69, 0.22], [0.43, 0.77, 0.22],
+            [0.55, 0.77, 0.22], [0.56, 0.67, 0.22], [0.60, 0.48, 0.22], [0.70, 0.24, 0.19],
+            [0.82, 0.04, 0.15], [0.85, -0.22, 0.12], [0.79, -0.35, 0.14],
+            [0.56, -0.40, 0.18], [0.22, -0.36, 0.20], [-0.14, -0.37, 0.20],
+            [-0.41, -0.43, 0.19], [-0.56, -0.44, 0.17],
+            [-0.59, -0.53, 0.23], [-0.64, -0.57, 0.25], [-0.68, -0.48, 0.19],
+            [-0.74, -0.57, 0.26], [-0.80, -0.70, 0.34], [-0.89, -0.78, 0.37], [-0.80, -0.62, 0.28], [-0.75, -0.50, 0.20],
+            [-0.84, -0.42, 0.17], [-0.94, -0.29, 0.15], [-1.04, -0.15, 0.14],
           ],
-          // Ribbon 2: 3D Volumetric Barrel Ribcage & Shoulder Saddle Loop
+          // Ribbon 2: 3D Volumetric Multi-Rib Cage & Spine Arch Connecting Near and Far Sides
           [
-            [-0.46, -0.36, 0.00], [-0.46, -0.06, -0.28], [-0.44, 0.26, -0.14], [-0.44, 0.28, 0.14], [-0.46, -0.06, 0.28],
-            [-0.14, -0.35, 0.22], [0.18, -0.34, 0.24], [0.48, -0.36, 0.16],
-            [0.54, -0.04, 0.27], [0.46, 0.26, 0.14], [0.16, 0.30, 0.22],
-            [-0.14, 0.28, -0.22], [0.18, 0.28, -0.24], [0.50, 0.24, -0.16],
-            [0.54, -0.06, -0.27], [0.48, -0.36, -0.16], [0.16, -0.35, -0.24], [-0.16, -0.36, -0.22],
+            [-0.46, -0.39, 0.00], [-0.47, -0.10, -0.26], [-0.45, 0.26, -0.15], [-0.45, 0.28, 0.15], [-0.47, -0.10, 0.26],
+            [-0.22, -0.36, 0.21], [-0.04, -0.35, 0.00], [-0.04, -0.06, -0.29], [-0.04, 0.31, -0.18], [-0.04, 0.31, 0.18], [-0.04, -0.06, 0.29],
+            [0.24, -0.35, 0.22], [0.46, -0.37, 0.00], [0.50, -0.06, -0.26], [0.46, 0.27, -0.15], [0.46, 0.27, 0.15], [0.50, -0.06, 0.26],
+            [0.26, -0.35, -0.22], [-0.18, -0.36, -0.22],
           ],
         ],
         tendrils: [
           // Tendril 0 (Accent): Iconic Cow Saddle Spot (Near Flank)
           [
-            [-0.16, -0.24, -0.25], [0.06, -0.28, -0.26], [0.22, -0.14, -0.27],
-            [0.18, 0.08, -0.27], [-0.04, 0.14, -0.27], [-0.22, 0.02, -0.26],
+            [-0.18, -0.24, -0.26], [0.06, -0.29, -0.27], [0.24, -0.14, -0.28],
+            [0.19, 0.10, -0.28], [-0.04, 0.16, -0.28], [-0.24, 0.02, -0.27],
           ],
-          // Tendril 1: Bovine Head, Eye & Nostril Contour
+          // Tendril 1: Bovine Head, Cheek & Brow Contour
           [
-            [-0.96, -0.18, -0.20], [-0.84, -0.30, -0.21], [-0.74, -0.24, -0.22],
-            [-0.78, -0.08, -0.22], [-0.94, -0.02, -0.20], [-1.04, -0.08, -0.19],
+            [-0.98, -0.18, -0.20], [-0.85, -0.32, -0.21], [-0.73, -0.24, -0.22],
+            [-0.78, -0.06, -0.22], [-0.95, 0.00, -0.20], [-1.06, -0.07, -0.19],
           ],
           // Tendril 2: Rear Hip Spot
           [
-            [0.38, -0.26, -0.23], [0.58, -0.28, -0.21], [0.68, -0.10, -0.22],
-            [0.56, 0.08, -0.23], [0.40, -0.04, -0.24],
+            [0.36, -0.26, -0.24], [0.58, -0.29, -0.22], [0.70, -0.10, -0.23],
+            [0.56, 0.09, -0.24], [0.39, -0.04, -0.25],
           ],
-          // Tendril 3 (Accent): Hanging Cowbell & Neck Collar
+          // Tendril 3 (Accent): Hanging 3D Cowbell & Neck Collar
           [
-            [-0.64, -0.40, -0.18], [-0.66, -0.06, -0.22], [-0.70, 0.24, -0.08],
-            [-0.76, 0.36, 0.00], [-0.64, 0.36, 0.00], [-0.68, 0.22, 0.08],
-            [-0.64, -0.06, 0.22], [-0.62, -0.40, 0.18],
+            [-0.63, -0.41, -0.18], [-0.66, -0.06, -0.22], [-0.69, 0.24, -0.08],
+            [-0.76, 0.37, 0.00], [-0.63, 0.37, 0.00], [-0.67, 0.23, 0.08],
+            [-0.63, -0.06, 0.22], [-0.61, -0.41, 0.18],
           ],
         ],
+        // High-Detail Swiss Anatomical CAD Overlay (fades in smoothly as cowMorph -> 1)
+        details: {
+          // Primal butcher-cut dashed lines (Chuck, Rib, Loin, Round) + spine ridge + muzzle bridge
+          dashed: [
+            // Chuck / Rib divider
+            [[-0.32, -0.39, -0.22], [-0.34, -0.08, -0.27], [-0.30, 0.31, -0.24]],
+            // Rib / Loin divider
+            [[0.12, -0.36, -0.22], [0.10, -0.04, -0.28], [0.14, 0.33, -0.25]],
+            // Loin / Round divider
+            [[0.48, -0.39, -0.20], [0.46, -0.04, -0.25], [0.50, 0.31, -0.22]],
+            // Mid-flank horizontal primal split (plate/flank)
+            [[-0.50, 0.08, -0.26], [-0.10, 0.11, -0.29], [0.34, 0.09, -0.27], [0.70, 0.04, -0.23]],
+          ],
+          solid: [
+            // Dorsal spine ridge connecting near/far crowns
+            [[-0.64, -0.45, 0.00], [-0.42, -0.44, 0.00], [-0.14, -0.37, 0.00], [0.20, -0.36, 0.00], [0.56, -0.40, 0.00], [0.84, -0.33, 0.00]],
+            // Muzzle bridge & nose plate across 3D snout
+            [[-1.13, -0.05, -0.14], [-1.17, 0.01, 0.00], [-1.11, -0.05, 0.14]],
+            [[-1.12, 0.13, -0.14], [-1.16, 0.13, 0.00], [-1.10, 0.13, 0.14]],
+            // Tail switch filaments
+            [[1.04, 0.24, -0.01], [1.13, 0.32, -0.03]],
+            [[1.06, 0.22, 0.00], [1.15, 0.26, 0.03]],
+            [[1.02, 0.23, -0.01], [1.07, 0.34, 0.01]],
+          ],
+          dots: [
+            // Eyes (near & far)
+            { pt: [-0.84, -0.24, -0.21], r: 2.3, accent: true },
+            { pt: [-0.82, -0.24, 0.21], r: 1.9, accent: true },
+            // Nostrils (near & far)
+            { pt: [-1.11, 0.04, -0.12], r: 1.7, accent: false },
+            { pt: [-1.09, 0.04, 0.12], r: 1.5, accent: false },
+            // Cowbell clapper
+            { pt: [-0.695, 0.39, 0.00], r: 2.0, accent: true },
+            // Cloven hoof caps (all 4 feet)
+            { pt: [-0.54, 0.78, -0.20], r: 1.8, accent: true },
+            { pt: [-0.40, 0.77, 0.22], r: 1.6, accent: true },
+            { pt: [0.65, 0.78, -0.20], r: 1.8, accent: true },
+            { pt: [0.49, 0.77, 0.22], r: 1.6, accent: true },
+          ],
+        },
       };
 
-      const COW_RIBBON_WIDTHS = [0.046, 0.042, 0.052];
+      const COW_RIBBON_WIDTHS = [0.032, 0.028, 0.034];
 
       function evalClosedPolyline(pts, u, flowT) {
         const n = pts.length;
@@ -2359,17 +2402,17 @@
             monolith.shockwave = 0;
           }
         } else if (monolith.phase === 'suck') {
-          // Post-intro click: coil & compress smoothly into compact 3D Bovine Singularity
+          // Post-intro click: coil & compress smoothly into compact, high-detail 3D Bovine Singularity
           monolith.phaseTime += dt;
           const u = Math.min(1, monolith.phaseTime / SUCK_DUR);
           const ease = u * u * (3 - 2 * u);
 
           monolith.cowMorph = ease;
-          monolith.scale = monolith.startScale + (0.46 - monolith.startScale) * ease;
-          monolith.layerBurst = -0.10 * ease;
+          monolith.scale = monolith.startScale + (0.28 - monolith.startScale) * ease;
+          monolith.layerBurst = -0.08 * ease;
           monolith.twist = 0.65 * Math.sin(u * Math.PI);
           monolith.pullToView = 1.0 * ease;
-          monolith.tremor = 0.14 * u * u;
+          monolith.tremor = 0.12 * u * u;
           monolith.coreGlow = 0.65 * ease;
           monolith.waveBoost = 0.35 * (1 - ease);
           monolith.shockwave = 0;
@@ -2379,18 +2422,18 @@
             monolith.phaseTime = 0;
           }
         } else if (monolith.phase === 'pause') {
-          // Suspended dramatic hold as a crisp glowing 3D Cow before detonation
+          // Suspended dramatic hold as a crisp miniature glowing 3D Cow before detonation
           monolith.phaseTime += dt;
           const u = Math.min(1, monolith.phaseTime / PAUSE_DUR);
 
           monolith.cowMorph = 1;
-          monolith.scale = 0.46 - Math.sin(u * Math.PI) * 0.025;
-          monolith.layerBurst = -0.10;
+          monolith.scale = 0.28 - Math.sin(u * Math.PI) * 0.015;
+          monolith.layerBurst = -0.08;
           monolith.twist = 0;
           monolith.pullToView = 1.0;
-          monolith.tremor = 0.12 + 0.28 * u * u;
+          monolith.tremor = 0.10 + 0.24 * u * u;
           monolith.coreGlow = 0.85 + 0.15 * Math.sin(u * Math.PI * 3);
-          monolith.waveBoost = 0.12;
+          monolith.waveBoost = 0.10;
 
           if (u >= 1) {
             monolith.phase = 'expand';
@@ -2407,8 +2450,8 @@
             const b = u / blastSplit;
             const bEase = 1 - Math.pow(1 - b, 3.2);
             monolith.cowMorph = 1 - bEase * 0.18;
-            monolith.scale = 0.46 + (peakScale - 0.46) * bEase;
-            monolith.layerBurst = -0.10 + (peakLayerBurst + 0.10) * bEase;
+            monolith.scale = 0.28 + (peakScale - 0.28) * bEase;
+            monolith.layerBurst = -0.08 + (peakLayerBurst + 0.08) * bEase;
             monolith.twist = 1.65 * bEase;
             monolith.pullToView = 1.0 * (1 - bEase * 0.25);
             monolith.tremor = 0.35 * (1 - bEase);
@@ -2974,6 +3017,62 @@
           }
         });
 
+        // 4B. High-Detail Swiss Anatomical CAD Cow Overlay (primal cuts, eyes, nostrils, muzzle bridge, hooves)
+        if (cw > 0.12 && COW_CURVES.details) {
+          const detAlpha = Math.pow(cw, 2.2) * (1 - wf * 0.85);
+          if (detAlpha > 0.015) {
+            const detScale = getLayerScale(1);
+            const projectCowPt = (pt) => {
+              const wp = rotateVec3(pt[0] * detScale, pt[1] * detScale, pt[2] * detScale, globalRx, globalRy, globalRz);
+              if (wp.z < nearClip) return null;
+              const sc = fov / Math.max(fov * 0.2, fov + wp.z);
+              return { x: cx + wp.x * sc, y: cy + wp.y * sc };
+            };
+
+            // Primal butcher-cut dashed contour lines (Chuck / Rib / Loin / Round)
+            ctx.setLineDash([3, 3]);
+            COW_CURVES.details.dashed.forEach((seg) => {
+              ctx.beginPath();
+              let started = false;
+              for (let i = 0; i < seg.length; i++) {
+                const p = projectCowPt(seg[i]);
+                if (!p) { started = false; continue; }
+                if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+                else ctx.lineTo(p.x, p.y);
+              }
+              ctx.strokeStyle = pal.accent + (0.58 * detAlpha).toFixed(3) + ')';
+              ctx.lineWidth = 0.85;
+              ctx.stroke();
+            });
+            ctx.setLineDash([]);
+
+            // Dorsal spine ridge, muzzle cross-bridge & tail switch filaments
+            COW_CURVES.details.solid.forEach((seg) => {
+              ctx.beginPath();
+              let started = false;
+              for (let i = 0; i < seg.length; i++) {
+                const p = projectCowPt(seg[i]);
+                if (!p) { started = false; continue; }
+                if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+                else ctx.lineTo(p.x, p.y);
+              }
+              ctx.strokeStyle = pal.ink + (0.64 * detAlpha).toFixed(3) + ')';
+              ctx.lineWidth = 0.85;
+              ctx.stroke();
+            });
+
+            // Eyes, nostrils, cowbell clapper & cloven hoof accent caps
+            COW_CURVES.details.dots.forEach((d) => {
+              const p = projectCowPt(d.pt);
+              if (!p) return;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, d.r, 0, Math.PI * 2);
+              ctx.fillStyle = (d.accent ? pal.accent : pal.ink) + (0.90 * detAlpha).toFixed(3) + ')';
+              ctx.fill();
+            });
+          }
+        }
+
         // 5. Delicate open architectural telemetry arcs (amplified in Experience Orbital mode)
         monolith.arcs.forEach((arc, ai) => {
           const arcBurst = monolith.layerBurst >= 0
@@ -3160,33 +3259,82 @@
         addHorizontalBar(ox + t, ox + 0.66, 0.50 - t, 0.50, [ox + 0.42], -1);
         ox += 0.66 + 0.14;
 
-        // O
+        // O (Sculpted 3D Faceted Bone-In Marbled Steak Cut: Outer Ivory Fat Cap -> Vermilion Marbled Meat -> Inner Ivory Marrow-Bone Ring)
         {
-          const W = 0.78, ch = 0.175, chIn = 0.085;
+          const W = 0.84;
+          // 10-vertex organic ribeye/round-steak silhouette preserving unmistakable "O" legibility
           const out = [
-            [ox + ch, -0.50], [ox + W - ch, -0.50],
-            [ox + W, -0.50 + ch], [ox + W, 0.50 - ch],
-            [ox + W - ch, 0.50], [ox + ch, 0.50],
-            [ox, 0.50 - ch], [ox, -0.50 + ch],
+            [ox + 0.17, -0.49],
+            [ox + 0.44, -0.52],
+            [ox + 0.69, -0.46],
+            [ox + 0.84, -0.25],
+            [ox + 0.83,  0.08],
+            [ox + 0.72,  0.39],
+            [ox + 0.48,  0.51],
+            [ox + 0.18,  0.48],
+            [ox + 0.01,  0.27],
+            [ox + 0.02, -0.22],
           ];
-          const inn = [
-            [ox + t + chIn, -0.50 + t], [ox + W - t - chIn, -0.50 + t],
-            [ox + W - t, -0.50 + t + chIn], [ox + W - t, 0.50 - t - chIn],
-            [ox + W - t - chIn, 0.50 - t], [ox + t + chIn, 0.50 - t],
-            [ox + t, 0.50 - t - chIn], [ox + t, -0.50 + t + chIn],
+          // Outer fat-cap boundary (thin ivory rind hugging the steak silhouette)
+          const fat = [
+            [ox + 0.21, -0.42],
+            [ox + 0.44, -0.45],
+            [ox + 0.65, -0.39],
+            [ox + 0.77, -0.21],
+            [ox + 0.76,  0.07],
+            [ox + 0.66,  0.33],
+            [ox + 0.46,  0.44],
+            [ox + 0.22,  0.41],
+            [ox + 0.08,  0.23],
+            [ox + 0.09, -0.19],
           ];
-          for (let k = 0; k < 8; k++) {
-            const nk = (k + 1) % 8;
-            if (k === 2 || k === 6) {
-              const midO = [(out[k][0] + out[nk][0]) * 0.5, (out[k][1] + out[nk][1]) * 0.5 + (k === 2 ? 0.03 : -0.03)];
-              const midI = [(inn[k][0] + inn[nk][0]) * 0.5, (inn[k][1] + inn[nk][1]) * 0.5 - (k === 2 ? 0.03 : -0.03)];
-              addQuadShard(out[k], midO, midI, inn[k], { isAccent: k === 2 });
-              addQuadShard(midO, out[nk], inn[nk], midI, { isAccent: false });
+          // Inner bone collar outer edge (ruby steak meat ring sits between fat[] and boneOut[])
+          const boneOut = [
+            [ox + 0.30, -0.24],
+            [ox + 0.45, -0.27],
+            [ox + 0.56, -0.21],
+            [ox + 0.61, -0.09],
+            [ox + 0.60,  0.09],
+            [ox + 0.54,  0.22],
+            [ox + 0.42,  0.28],
+            [ox + 0.29,  0.25],
+            [ox + 0.22,  0.12],
+            [ox + 0.23, -0.11],
+          ];
+          // Inner hollow marrow counter (keeps the "O" crisp & readable while resembling a bone-in cut)
+          const boneIn = [
+            [ox + 0.33, -0.19],
+            [ox + 0.44, -0.21],
+            [ox + 0.52, -0.17],
+            [ox + 0.55, -0.07],
+            [ox + 0.54,  0.07],
+            [ox + 0.50,  0.17],
+            [ox + 0.41,  0.22],
+            [ox + 0.32,  0.19],
+            [ox + 0.27,  0.09],
+            [ox + 0.28, -0.08],
+          ];
+
+          for (let k = 0; k < 10; k++) {
+            const nk = (k + 1) % 10;
+            // 1. Outer ivory fat-cap rind
+            addQuadShard(out[k], out[nk], fat[nk], fat[k], { isAccent: false, depth: 0.16 });
+            // 2. Rich marbled vermilion steak meat body (with 2 subtle ivory intramuscular marbling veins at k=1 and k=6)
+            if (k === 1 || k === 6) {
+              const mF1 = [fat[k][0] * 0.62 + fat[nk][0] * 0.38, fat[k][1] * 0.62 + fat[nk][1] * 0.38];
+              const mF2 = [fat[k][0] * 0.42 + fat[nk][0] * 0.58, fat[k][1] * 0.42 + fat[nk][1] * 0.58];
+              const mB1 = [boneOut[k][0] * 0.56 + boneOut[nk][0] * 0.44, boneOut[k][1] * 0.56 + boneOut[nk][1] * 0.44];
+              const mB2 = [boneOut[k][0] * 0.36 + boneOut[nk][0] * 0.64, boneOut[k][1] * 0.36 + boneOut[nk][1] * 0.64];
+              addQuadShard(fat[k], mF1, mB1, boneOut[k], { isAccent: true, depth: 0.21 });
+              addQuadShard(mF1, mF2, mB2, mB1, { isAccent: false, depth: 0.19 }); // Ivory marbling streak
+              addQuadShard(mF2, fat[nk], boneOut[nk], mB2, { isAccent: true, depth: 0.21 });
             } else {
-              addQuadShard(out[k], out[nk], inn[nk], inn[k], { isAccent: k === 7 });
+              addQuadShard(fat[k], fat[nk], boneOut[nk], boneOut[k], { isAccent: true, depth: 0.21 });
             }
+            // 3. Inner ivory bone collar framing the hollow "O" marrow counter
+            addQuadShard(boneOut[k], boneOut[nk], boneIn[nk], boneIn[k], { isAccent: false, depth: 0.22 });
           }
-          ox += W + 0.42;
+          ox += W + 0.40;
         }
 
         // C
