@@ -1,0 +1,3142 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Leo Chai — Applied Mathematics &amp; Scientific Machine Learning</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          letterSpacing: {
+            editorial: '-0.045em',
+            tighter: '-0.03em',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS — LIGHT GALLERY & DARK GALLERY MODES
+       ========================================================================== */
+    :root {
+      --bg: #F6F5F1;
+      --bg-elevated: rgba(246, 245, 241, 0.80);
+      --ink: #111113;
+      --ink-secondary: #585860;
+      --ink-muted: #8C8C94;
+      --hairline: rgba(17, 17, 19, 0.10);
+      --hairline-strong: rgba(17, 17, 19, 0.24);
+      --accent: #1D4ED8;
+      --accent-soft: rgba(29, 78, 216, 0.08);
+      --surface-hover: rgba(17, 17, 19, 0.035);
+    }
+
+    html.dark {
+      --bg: #0A0A0C;
+      --bg-elevated: rgba(10, 10, 12, 0.80);
+      --ink: #F2F1EC;
+      --ink-secondary: #9A9AA3;
+      --ink-muted: #64646E;
+      --hairline: rgba(242, 241, 236, 0.10);
+      --hairline-strong: rgba(242, 241, 236, 0.26);
+      --accent: #3B82F6;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --surface-hover: rgba(242, 241, 236, 0.045);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+      transition: background-color 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+                  color 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Editorial Hairlines */
+    .hairline-b { border-bottom: 1px solid var(--hairline); }
+    .hairline-t { border-top: 1px solid var(--hairline); }
+    .hairline-all { border: 1px solid var(--hairline); }
+
+    .text-ink { color: var(--ink); }
+    .text-secondary { color: var(--ink-secondary); }
+    .text-muted { color: var(--ink-muted); }
+    .text-accent { color: var(--accent); }
+    .bg-gallery { background-color: var(--bg); }
+    .bg-elevated { background-color: var(--bg-elevated); }
+
+    /* ==========================================================================
+       MASKED TYPOGRAPHY & STAGGERED REVEALS
+       ========================================================================== */
+    .reveal-mask {
+      overflow: hidden;
+      display: block;
+    }
+
+    .reveal-line {
+      display: block;
+      transform: translateY(108%);
+      opacity: 0;
+      transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+                  opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform, opacity;
+    }
+
+    .reveal-line.is-visible {
+      transform: translateY(0%);
+      opacity: 1;
+    }
+
+    .reveal-fade {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+                  opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform, opacity;
+    }
+
+    .reveal-fade.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       PRECISION CUSTOM CURSOR (FINE POINTER ONLY)
+       ========================================================================== */
+    #cursor-ring {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      border: 1px solid var(--hairline-strong);
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate3d(-100px, -100px, 0);
+      transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+                  height 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+                  border-color 0.25s ease,
+                  background-color 0.25s ease,
+                  opacity 0.25s ease;
+      opacity: 0;
+    }
+
+    #cursor-ring.is-active { opacity: 1; }
+
+    #cursor-ring.is-hovering {
+      width: 44px;
+      height: 44px;
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    @media (pointer: coarse), (hover: none) {
+      #cursor-ring { display: none !important; }
+    }
+
+    /* ==========================================================================
+       EXPERIENCE GEOMETRIC GLYPHS
+       ========================================================================== */
+    .exp-glyph {
+      transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+                  color 0.4s ease;
+    }
+
+    .exp-item.is-focused .exp-glyph {
+      color: var(--accent);
+    }
+
+    /* ==========================================================================
+       SKILLS FILTER TRANSITIONS
+       ========================================================================== */
+    .skill-row {
+      transition: opacity 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                  background-color 0.22s ease,
+                  border-color 0.22s ease;
+    }
+
+    .skill-row:hover {
+      background-color: var(--surface-hover);
+      border-color: var(--hairline-strong);
+      transform: translateY(-1px);
+    }
+
+    .skill-row.is-hidden {
+      display: none;
+    }
+
+    .skill-row.is-entering {
+      animation: skillReveal 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes skillReveal {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Magnetic Button Micro-Interaction */
+    .magnetic {
+      transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                  color 0.22s ease,
+                  border-color 0.22s ease,
+                  background-color 0.22s ease;
+      will-change: transform;
+    }
+
+    /* ==========================================================================
+       INTRO STAGE LOCK & SITE REVEAL TRANSITIONS
+       ========================================================================== */
+    body.intro-locked {
+      overflow: hidden;
+      height: 100vh;
+    }
+
+    .site-reveal {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.05s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 1.05s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .site-reveal-slide {
+      transform: translateY(18px);
+    }
+
+    body.site-ready .site-reveal {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    body.site-ready .site-reveal-slide {
+      transform: translateY(0);
+    }
+
+    body.site-ready #ambient-canvas,
+    body.site-ready #fold-indicator {
+      pointer-events: none;
+    }
+
+    #intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background-color: var(--bg);
+      cursor: pointer;
+      transition: background-color 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+                  opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    #intro-overlay.is-clearing {
+      background-color: transparent;
+    }
+
+    #intro-overlay.is-done {
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal-line, .reveal-fade {
+        transform: none !important;
+        opacity: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="intro-locked selection:bg-blue-600/15 selection:text-blue-700 dark:selection:text-blue-400">
+
+  <!-- Precision Custom Cursor Ring -->
+  <div id="cursor-ring" aria-hidden="true"></div>
+
+  <!-- ========================================================================
+       INITIAL BLANK INTRO OVERLAY (ONLY THE BIG 3D FACETED NAME ON BLANK BG)
+       ======================================================================== -->
+  <div
+    id="intro-overlay"
+    role="button"
+    tabindex="0"
+    aria-label="Leo Chai — Click anywhere to fracture, reassemble, and enter website"
+    data-cursor="hover"
+  >
+    <canvas
+      id="intro-canvas"
+      class="w-full h-full block"
+      aria-hidden="true"
+    ></canvas>
+  </div>
+
+  <!-- Fixed Full-Viewport Procedural 3D Monolith Canvas (Reveals with Site) -->
+  <canvas
+    id="ambient-canvas"
+    class="site-reveal fixed inset-0 w-full h-full pointer-events-none z-0"
+    aria-hidden="true"
+  ></canvas>
+
+  <!-- Subtle Fold/Invert Telemetry Indicator (Reveals with Site) -->
+  <div
+    id="fold-indicator"
+    class="site-reveal fixed bottom-5 left-6 md:left-10 z-40 pointer-events-none font-mono text-[10px] uppercase tracking-widest text-muted select-none"
+    aria-hidden="true"
+  >
+    CLICK TO IMPLODE
+  </div>
+
+  <!-- ========================================================================
+       FIXED MINIMAL TOP NAVIGATION BAR (REVEALS WITH SITE)
+       ======================================================================== -->
+  <header class="site-reveal fixed top-0 left-0 right-0 z-50 bg-elevated backdrop-blur-md hairline-b">
+    <div class="max-w-7xl mx-auto px-6 md:px-10 h-14 flex items-center justify-between">
+      <!-- Monogram + Live Section Telemetry -->
+      <div class="flex items-center gap-4 md:gap-5">
+        <a
+          href="#overview"
+          class="font-mono font-medium text-xs tracking-widest uppercase text-ink hover:text-accent transition-colors px-2 py-1 rounded hairline-all"
+          data-cursor="hover"
+          aria-label="Leo Chai — Back to top"
+        >
+          LC / 26
+        </a>
+        <span
+          id="nav-section-indicator"
+          class="hidden sm:inline-block font-mono text-[11px] tracking-wider uppercase text-secondary"
+        >
+          01 / OVERVIEW
+        </span>
+      </div>
+
+      <!-- Navigation Links + Theme Toggle -->
+      <div class="flex items-center gap-5 md:gap-7">
+        <nav class="hidden md:flex items-center gap-6 text-xs font-mono uppercase tracking-wider text-secondary" aria-label="Primary Navigation">
+          <a href="#projects" class="nav-link hover:text-ink transition-colors py-1" data-section="projects" data-cursor="hover">Projects</a>
+          <a href="#experience" class="nav-link hover:text-ink transition-colors py-1" data-section="experience" data-cursor="hover">Experience</a>
+          <a href="#skills" class="nav-link hover:text-ink transition-colors py-1" data-section="skills" data-cursor="hover">Skills</a>
+        </nav>
+
+        <!-- Light / Dark Gallery Mode Toggle -->
+        <button
+          id="theme-toggle"
+          type="button"
+          class="magnetic flex items-center gap-2 px-3 py-1.5 rounded-full hairline-all text-[11px] font-mono uppercase tracking-wider text-ink hover:border-[var(--accent)]"
+          aria-label="Toggle Light and Dark Mode"
+          data-cursor="hover"
+        >
+          <span class="w-2 h-2 rounded-full bg-[var(--ink)] transition-colors"></span>
+          <span id="theme-label">Dark</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Scroll Progress Hairline -->
+    <div class="w-full h-[1px] bg-transparent relative overflow-hidden">
+      <div
+        id="scroll-progress-bar"
+        class="h-full bg-[var(--accent)] origin-left scale-x-0 will-change-transform"
+      ></div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN CONTENT FLOW (REVEALS WHEN INTRO PIECES LOCK INTO PNG)
+       ======================================================================== -->
+  <main class="site-reveal site-reveal-slide relative z-10">
+
+    <!-- ======================================================================
+         SECTION 01 — OVERVIEW / HERO (BIG NAME PNG ABOVE CONTACT BUTTONS)
+         ====================================================================== -->
+    <section
+      id="overview"
+      data-section-id="overview"
+      data-section-label="01 / OVERVIEW"
+      class="min-h-screen flex flex-col justify-between pt-28 md:pt-36 pb-16 md:pb-24 px-6 md:px-10 max-w-7xl mx-auto"
+    >
+      <div class="my-auto pt-4 md:pt-8">
+        <!-- Monumental Name Slot: Static High-DPI PNG Once Intro Completes -->
+        <div
+          id="hero-name"
+          class="relative z-20 w-full max-w-[1040px] aspect-[5.68/1] min-h-[68px] select-none will-change-transform mb-8 md:mb-10"
+        >
+          <h1 class="sr-only">LEO CHAI</h1>
+          <!-- Dynamically Baked High-DPI PNG of the Assembled 3D Faceted Name -->
+          <img
+            id="hero-name-png"
+            alt="LEO CHAI"
+            draggable="false"
+            class="w-full h-full object-contain block pointer-events-none select-none opacity-0 transition-opacity duration-300"
+          />
+        </div>
+
+        <!-- Tactile Contact Action Bar (No Phone Number) -->
+        <div class="flex flex-wrap items-center gap-3 mb-14 md:mb-20 reveal-fade">
+          <div class="inline-flex items-center rounded-full hairline-all bg-elevated backdrop-blur-sm overflow-hidden">
+            <a
+              href="mailto:cleo00466@gmail.com"
+              class="px-4 py-2.5 font-mono text-xs text-ink hover:text-accent transition-colors"
+              data-cursor="hover"
+            >
+              cleo00466@gmail.com
+            </a>
+            <button
+              id="copy-email-btn"
+              type="button"
+              class="px-3.5 py-2.5 border-l border-[var(--hairline)] font-mono text-[11px] uppercase tracking-wider text-secondary hover:text-ink hover:bg-[var(--surface-hover)] transition-colors"
+              data-cursor="hover"
+              aria-label="Copy email address"
+            >
+              <span id="copy-email-label">Copy</span>
+            </button>
+          </div>
+
+          <a
+            href="https://www.linkedin.com/in/leo-chai/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="magnetic px-5 py-2.5 rounded-full hairline-all bg-elevated backdrop-blur-sm font-mono text-xs uppercase tracking-wider text-ink hover:border-[var(--accent)] hover:text-accent"
+            data-cursor="hover"
+          >
+            LinkedIn ↗
+          </a>
+
+          <a
+            href="https://github.com/leoding66"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="magnetic px-5 py-2.5 rounded-full hairline-all bg-elevated backdrop-blur-sm font-mono text-xs uppercase tracking-wider text-ink hover:border-[var(--accent)] hover:text-accent"
+            data-cursor="hover"
+          >
+            GitHub ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- Education & Focus Strip -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 pt-8 hairline-t reveal-fade">
+        <div class="md:col-span-5">
+          <p class="font-mono text-[10px] uppercase tracking-widest text-muted mb-2">Education</p>
+          <p class="text-base sm:text-lg font-normal text-ink">University of Waterloo</p>
+          <p class="text-sm font-light text-secondary mt-1 leading-relaxed">
+            Bachelor of Mathematics (Co-op) in Applied Mathematics with Computing &amp; Scientific Machine Learning
+          </p>
+        </div>
+        <div class="md:col-span-5">
+          <p class="font-mono text-[10px] uppercase tracking-widest text-muted mb-2">Focus</p>
+          <p class="text-sm sm:text-base font-normal text-ink leading-relaxed">
+            Machine learning &amp; AI, quantitative financial modeling, statistical inference, and end-to-end data science.
+          </p>
+        </div>
+        <div class="md:col-span-2 flex md:justify-end items-end">
+          <a
+            href="#projects"
+            class="font-mono text-[11px] uppercase tracking-widest text-secondary hover:text-accent transition-colors"
+            data-cursor="hover"
+          >
+            Scroll ↓
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 02 — PROJECTS (EACH PROJECT PAIRED BESIDE ITS DEDICATED GRAPH)
+         ====================================================================== -->
+    <section
+      id="projects"
+      data-section-id="projects"
+      data-section-label="02 / PROJECTS"
+      class="hairline-t py-24 md:py-36 px-6 md:px-10 max-w-7xl mx-auto"
+    >
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 md:mb-16">
+        <div>
+          <p class="font-mono text-[11px] uppercase tracking-widest text-accent mb-3">02 / 04</p>
+          <h2 class="text-4xl md:text-6xl font-light tracking-editorial text-ink">
+            <span class="reveal-mask"><span class="reveal-line">Selected Projects</span></span>
+          </h2>
+        </div>
+        <p class="font-mono text-xs text-ink max-w-sm">
+          Machine learning &amp; AI, quantitative financial modeling, and end-to-end data science systems.
+        </p>
+      </div>
+
+      <div class="divide-y divide-[var(--hairline)]">
+
+        <!-- Project 1 + Dedicated Graph 01 -->
+        <article
+          id="project-0"
+          data-project-index="0"
+          class="project-card py-14 md:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center"
+          data-cursor="hover"
+        >
+          <div class="lg:col-span-7">
+            <div class="flex items-center justify-between font-mono text-xs uppercase tracking-wider text-ink mb-5">
+              <span class="text-accent">01 / Forecasting &amp; Optimization</span>
+              <span>Sep. 2026</span>
+            </div>
+
+            <h3 class="text-2xl sm:text-3xl md:text-4xl font-light tracking-tighter text-ink leading-tight mb-5">
+              Butcher &amp; Perishable Retail Demand Forecasting Pipeline
+            </h3>
+
+            <p class="font-mono text-xs leading-relaxed text-ink mb-7 pb-5 hairline-b">
+              Python (LightGBM, scikit-learn, SciPy, FastAPI) · SQL · dbt · AWS · Docker · R
+            </p>
+
+            <ul class="space-y-4 text-sm sm:text-base font-normal leading-relaxed text-ink">
+              <li class="flex gap-4">
+                <span class="font-mono text-[11px] text-ink opacity-60 mt-1 select-none">01</span>
+                <span>Built an idempotent Python and AWS (S3, RDS) pipeline loading 636K+ perishable retail rows into PostgreSQL, with modular dbt SQL feature marts and automated leakage and schema tests.</span>
+              </li>
+              <li class="flex gap-4">
+                <span class="font-mono text-[11px] text-ink opacity-60 mt-1 select-none">02</span>
+                <span>Trained LightGBM quantile forecasters with Conformalized Quantile Regression against seasonal naive and Ridge baselines under rolling-origin CV, cutting pinball loss by 39.2% (R Diebold-Mariano p &lt; 0.001).</span>
+              </li>
+              <li class="flex gap-4">
+                <span class="font-mono text-[11px] text-ink opacity-60 mt-1 select-none">03</span>
+                <span>Formulated a perishable Newsvendor optimizer modeling shelf-life decay, case packs, and markdown salvage to cut spoilage and stockout cost by 63.8%, deployed via Dockerized FastAPI with GitHub Actions CI.</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Dedicated Figure 02.1 -->
+          <div class="lg:col-span-5">
+            <div class="rounded-2xl hairline-all bg-elevated backdrop-blur-sm overflow-hidden flex flex-col">
+              <div class="px-4 py-3 hairline-b flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-ink">
+                <span>FIG. 02.1</span>
+                <span class="text-accent">CQR QUANTILE &amp; NEWSVENDOR</span>
+                <span class="opacity-70">SEP. 2026</span>
+              </div>
+              <div class="relative w-full aspect-[4/3]">
+                <canvas
+                  id="project-canvas-0"
+                  class="w-full h-full block"
+                  aria-label="Conformalized Quantile Regression and Newsvendor Order Forecast Graph"
+                ></canvas>
+              </div>
+              <div class="px-4 py-2.5 hairline-t flex items-center justify-between font-mono text-[10px] text-ink">
+                <span class="truncate">LightGBM p10–p90 CQR · Q* Cuts Spoilage/Stockout 63.8%</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Project 2 + Dedicated Graph 02 -->
+        <article
+          id="project-1"
+          data-project-index="1"
+          class="project-card py-14 md:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center"
+          data-cursor="hover"
+        >
+          <div class="lg:col-span-7">
+            <div class="flex items-center justify-between font-mono text-xs uppercase tracking-wider text-ink mb-5">
+              <span class="text-accent">02 / Subsurface ETL &amp; Spatial Mapping</span>
+              <span>Nov. 2026</span>
+            </div>
+
+            <h3 class="text-2xl sm:text-3xl md:text-4xl font-light tracking-tighter text-ink leading-tight mb-5">
+              Oil Sands Well Log ETL &amp; Subsurface Reservoir Mapping
+            </h3>
+
+            <p class="font-mono text-xs leading-relaxed text-ink mb-7 pb-5 hairline-b">
+              Python (lasio, welly, GeoPandas, Matplotlib) · SQL (PostgreSQL) · Power BI · Excel
+            </p>
+
+            <ul class="space-y-4 text-sm sm:text-base font-normal leading-relaxed text-ink">
+              <li class="flex gap-4">
+                <span class="font-mono text-[11px] text-ink opacity-60 mt-1 select-none">01</span>
+                <span>Engineered a Python ETL pipeline ingesting 24 Athabasca .LAS wells into a normalized PostgreSQL schema (6 tables, 2 views, 5,488 records), standardizing curves and flagging 15 signal anomalies (99.2% data completeness).</span>
+              </li>
+              <li class="flex gap-4">
+                <span class="font-mono text-[11px] text-ink opacity-60 mt-1 select-none">02</span>
+                <span>Automated petrophysical evaluation and spatial mapping to generate 4-track wireline logs, stratigraphic cross-sections, and GeoPandas net-pay isopach maps (26.4 m avg. pay) across McMurray-Wabiskaw intervals.</span>
+              </li>
+              <li class="flex gap-4">
+                <span class="font-mono text-[11px] text-ink opacity-60 mt-1 select-none">03</span>
+                <span>Developed an interactive Power BI dashboard backed by SQL views with DAX KPIs, geospatial well maps, and anomaly tables, alongside an automated 6-sheet Excel QA reporting pipeline.</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Dedicated Figure 02.2 -->
+          <div class="lg:col-span-5">
+            <div class="rounded-2xl hairline-all bg-elevated backdrop-blur-sm overflow-hidden flex flex-col">
+              <div class="px-4 py-3 hairline-b flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-ink">
+                <span>FIG. 02.2</span>
+                <span class="text-accent">WIRELINE LOG &amp; ISOPACH</span>
+                <span class="opacity-70">NOV. 2026</span>
+              </div>
+              <div class="relative w-full aspect-[4/3]">
+                <canvas
+                  id="project-canvas-1"
+                  class="w-full h-full block"
+                  aria-label="Athabasca 4-Track Wireline Log and Net-Pay Isopach Contour Map"
+                ></canvas>
+              </div>
+              <div class="px-4 py-2.5 hairline-t flex items-center justify-between font-mono text-[10px] text-ink">
+                <span class="truncate">24 Athabasca Wells · 4-Track Logs &amp; 26.4m Avg Net-Pay</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Project 3 + Dedicated Graph 03 -->
+        <article
+          id="project-2"
+          data-project-index="2"
+          class="project-card py-14 md:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center"
+          data-cursor="hover"
+        >
+          <div class="lg:col-span-7">
+            <div class="flex items-center justify-between font-mono text-xs uppercase tracking-wider text-ink mb-5">
+              <span class="text-accent">03 / Econometrics &amp; Tail-Risk</span>
+              <span>Oct. 2026</span>
+            </div>
+
+            <h3 class="text-2xl sm:text-3xl md:text-4xl font-light tracking-tighter text-ink leading-tight mb-5">
+              Macroeconomic Housing Return, Tail-Risk &amp; Stress-Testing Engine
+            </h3>
+
+            <p class="font-mono text-xs leading-relaxed text-ink mb-7 pb-5 hairline-b">
+              Python (PyTorch, Hugging Face, LightGBM, statsmodels, SciPy, scikit-learn)
+            </p>
+
+            <ul class="space-y-4 text-sm sm:text-base font-normal leading-relaxed text-ink">
+              <li class="flex gap-4">
+                <span class="font-mono text-[11px] text-ink opacity-60 mt-1 select-none">01</span>
+                <span>Built a 23.2K-row panel across 82 US metros from 6 FRED and Zillow datasets, pairing real 12-month log-returns with Hugging Face (FinBERT) FOMC sentiment under purged walk-forward CV.</span>
+              </li>
+              <li class="flex gap-4">
+                <span class="font-mono text-[11px] text-ink opacity-60 mt-1 select-none">02</span>
+                <span>Trained a distributional PyTorch GRU against LightGBM and ARIMAX baselines, cutting p05 tail-risk loss up to 43.7% and RMSE by 19.5% (0.81 ROC-AUC, 0.059 Brier on calibrated downturns).</span>
+              </li>
+              <li class="flex gap-4">
+                <span class="font-mono text-[11px] text-ink opacity-60 mt-1 select-none">03</span>
+                <span>Built a Student-t copula Monte Carlo engine estimating national Portfolio VaR and 97.5% CVaR under +100/+200 bps mortgage-rate shocks, capturing 2.6× higher tail risk than independent models.</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Dedicated Figure 02.3 -->
+          <div class="lg:col-span-5">
+            <div class="rounded-2xl hairline-all bg-elevated backdrop-blur-sm overflow-hidden flex flex-col">
+              <div class="px-4 py-3 hairline-b flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-ink">
+                <span>FIG. 02.3</span>
+                <span class="text-accent">STUDENT-t COPULA TAIL-RISK</span>
+                <span class="opacity-70">OCT. 2026</span>
+              </div>
+              <div class="relative w-full aspect-[4/3]">
+                <canvas
+                  id="project-canvas-2"
+                  class="w-full h-full block"
+                  aria-label="Macroeconomic Housing Return Distribution and Student-t Copula Tail-Risk Stress Test"
+                ></canvas>
+              </div>
+              <div class="px-4 py-2.5 hairline-t flex items-center justify-between font-mono text-[10px] text-ink">
+                <span class="truncate">+200 bps Mortgage Shock · 2.6× Tail Risk · 97.5% CVaR</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 03 — EXPERIENCE (SCROLL-SCRUBBED TIMELINE + GEOMETRIC GLYPHS)
+         ====================================================================== -->
+    <section
+      id="experience"
+      data-section-id="experience"
+      data-section-label="03 / EXPERIENCE"
+      class="hairline-t py-24 md:py-36 px-6 md:px-10 max-w-7xl mx-auto"
+    >
+      <div class="mb-16 md:mb-24">
+        <p class="font-mono text-[11px] uppercase tracking-widest text-accent mb-3">03 / 04</p>
+        <h2 class="text-4xl md:text-6xl font-light tracking-editorial text-ink">
+          <span class="reveal-mask"><span class="reveal-line">Experience</span></span>
+        </h2>
+      </div>
+
+      <div id="experience-timeline" class="relative pl-8 sm:pl-14 md:pl-20">
+        <!-- Base Hairline Rail -->
+        <div class="absolute left-2 sm:left-4 md:left-6 top-2 bottom-2 w-[1px] bg-[var(--hairline)]"></div>
+        <!-- Scroll-Scrubbed Active Fill Rail -->
+        <div
+          id="timeline-fill"
+          class="absolute left-2 sm:left-4 md:left-6 top-2 bottom-2 w-[1px] bg-[var(--accent)] origin-top scale-y-0 will-change-transform"
+        ></div>
+
+        <div class="space-y-16 md:space-y-24">
+          <!-- Role 1 -->
+          <div class="exp-item relative group" data-glyph-rotation="90">
+            <div class="absolute -left-8 sm:-left-14 md:-left-20 top-1 w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center bg-gallery rounded-full">
+              <svg class="exp-glyph w-5 h-5 text-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                <circle cx="12" cy="12" r="8" />
+                <line x1="12" y1="2" x2="12" y2="6" />
+                <circle cx="12" cy="12" r="2" fill="currentColor" />
+              </svg>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 pb-12 hairline-b">
+              <div class="md:col-span-4">
+                <p class="font-mono text-xs text-accent uppercase tracking-wider mb-1.5">Jan. 2027 – Apr. 2027</p>
+                <h3 class="text-xl md:text-2xl font-normal tracking-tight text-ink">Data Analyst</h3>
+                <p class="text-sm text-secondary mt-1">AirBoss of America &nbsp;·&nbsp; Kitchener, ON</p>
+              </div>
+              <div class="md:col-span-8">
+                <ul class="space-y-3 text-sm sm:text-base font-light leading-relaxed text-secondary">
+                  <li>Incoming Winter 2027 intern, focusing on SQL querying, statistical analysis in Python &amp; R, and dashboards.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Role 2 -->
+          <div class="exp-item relative group" data-glyph-rotation="45">
+            <div class="absolute -left-8 sm:-left-14 md:-left-20 top-1 w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center bg-gallery rounded-full">
+              <svg class="exp-glyph w-5 h-5 text-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                <rect x="4" y="4" width="6" height="6" />
+                <rect x="14" y="4" width="6" height="6" />
+                <rect x="4" y="14" width="6" height="6" />
+                <rect x="14" y="14" width="6" height="6" />
+              </svg>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 pb-12 hairline-b">
+              <div class="md:col-span-4">
+                <p class="font-mono text-xs text-secondary uppercase tracking-wider mb-1.5">May 2026 – Aug. 2026</p>
+                <h3 class="text-xl md:text-2xl font-normal tracking-tight text-ink">QA Analyst</h3>
+                <p class="text-sm text-secondary mt-1">University of Waterloo &nbsp;·&nbsp; Waterloo, ON</p>
+              </div>
+              <div class="md:col-span-8">
+                <ul class="space-y-3 text-sm sm:text-base font-light leading-relaxed text-secondary">
+                  <li>Audited 5 repositories against WCAG 2.1 standards, pulling and logging 200+ defects in GitHub and Excel.</li>
+                  <li>Fixed D2L Brightspace transcripts and HTML headings, presenting weekly status updates to supervisors.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Role 3 -->
+          <div class="exp-item relative group" data-glyph-rotation="60">
+            <div class="absolute -left-8 sm:-left-14 md:-left-20 top-1 w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center bg-gallery rounded-full">
+              <svg class="exp-glyph w-5 h-5 text-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                <polygon points="12,3 20,7.5 20,16.5 12,21 4,16.5 4,7.5" />
+                <line x1="12" y1="3" x2="12" y2="21" stroke-opacity="0.45" />
+              </svg>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 pb-12 hairline-b">
+              <div class="md:col-span-4">
+                <p class="font-mono text-xs text-secondary uppercase tracking-wider mb-1.5">Jan. 2026 – Dec. 2026</p>
+                <h3 class="text-xl md:text-2xl font-normal tracking-tight text-ink">Board Director</h3>
+                <p class="text-sm text-secondary mt-1">UW Mathematics Society &nbsp;·&nbsp; Waterloo, ON</p>
+              </div>
+              <div class="md:col-span-8">
+                <ul class="space-y-3 text-sm sm:text-base font-light leading-relaxed text-secondary">
+                  <li>Chaired the CS Club Financial Oversight Committee, setting approval thresholds and internal controls for hardware and server purchases.</li>
+                  <li>Coordinated 4 final exam review sessions for 250+ students, managing bookings, logistics, and feedback analysis.</li>
+                  <li>Evaluated and approved society budgets, capital reserves, and student fees, drafting MoUs to govern multi-term club funding.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Role 4 -->
+          <div class="exp-item relative group" data-glyph-rotation="120">
+            <div class="absolute -left-8 sm:-left-14 md:-left-20 top-1 w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center bg-gallery rounded-full">
+              <svg class="exp-glyph w-5 h-5 text-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                <path d="M4 18 A 10 10 0 0 1 20 18" />
+                <path d="M8 18 A 6 6 0 0 1 16 18" />
+                <line x1="4" y1="18" x2="20" y2="18" />
+              </svg>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 pb-4">
+              <div class="md:col-span-4">
+                <p class="font-mono text-xs text-secondary uppercase tracking-wider mb-1.5">Sep. 2023 – Sep. 2025</p>
+                <h3 class="text-xl md:text-2xl font-normal tracking-tight text-ink">Assistant Butcher</h3>
+                <p class="text-sm text-secondary mt-1">Longo's &nbsp;·&nbsp; Oakville, ON</p>
+              </div>
+              <div class="md:col-span-8">
+                <ul class="space-y-3 text-sm sm:text-base font-light leading-relaxed text-secondary">
+                  <li>Tracked stock across 50+ products to guide weekly orders and optimized daily batch output to cut waste.</li>
+                  <li>Operated commercial slicing equipment following strict workplace and food safety protocols while handling custom orders and POS transactions.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 04 — TECHNICAL SKILLS (NO "ALL" TAB; DEFAULT = "LANGUAGES")
+         ====================================================================== -->
+    <section
+      id="skills"
+      data-section-id="skills"
+      data-section-label="04 / SKILLS"
+      class="hairline-t py-24 md:py-32 px-6 md:px-10 max-w-7xl mx-auto"
+    >
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
+        <div class="lg:col-span-4">
+          <p class="font-mono text-[11px] uppercase tracking-widest text-accent mb-3">04 / 04</p>
+          <h2 class="text-4xl md:text-5xl font-light tracking-editorial text-ink mb-4">
+            <span class="reveal-mask"><span class="reveal-line">Technical Skills</span></span>
+          </h2>
+          <p class="font-mono text-xs text-secondary leading-relaxed">
+            Select a category to inspect stack. Hover any item to perturb the field.
+          </p>
+        </div>
+
+        <div class="lg:col-span-8">
+          <!-- Strictly 3 Category Tabs (Default = Languages, NO "All" Tab) -->
+          <div class="flex flex-wrap items-center gap-2 mb-8" role="tablist" aria-label="Technical Skills Category">
+            <button
+              type="button"
+              role="tab"
+              aria-selected="true"
+              data-filter="languages"
+              data-cursor="hover"
+              class="skill-filter-btn px-4 py-2 rounded-full hairline-all font-mono text-xs uppercase tracking-wider bg-[var(--ink)] text-[var(--bg)] transition-colors"
+            >
+              Languages
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-filter="libraries"
+              data-cursor="hover"
+              class="skill-filter-btn px-4 py-2 rounded-full hairline-all font-mono text-xs uppercase tracking-wider text-secondary hover:text-ink transition-colors"
+            >
+              Libraries &amp; Frameworks
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-filter="tools"
+              data-cursor="hover"
+              class="skill-filter-btn px-4 py-2 rounded-full hairline-all font-mono text-xs uppercase tracking-wider text-secondary hover:text-ink transition-colors"
+            >
+              Tools &amp; Platforms
+            </button>
+          </div>
+
+          <!-- Skills Matrix Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" role="tabpanel">
+            <!-- Languages (Default Visible) -->
+            <div class="skill-row rounded-xl hairline-all px-4 py-3.5 flex items-center justify-between" data-category="languages" data-cursor="hover">
+              <span class="text-sm font-normal text-ink">Python</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Core</span>
+            </div>
+            <div class="skill-row rounded-xl hairline-all px-4 py-3.5 flex items-center justify-between" data-category="languages" data-cursor="hover">
+              <span class="text-sm font-normal text-ink">SQL (PostgreSQL)</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Relational</span>
+            </div>
+            <div class="skill-row rounded-xl hairline-all px-4 py-3.5 flex items-center justify-between" data-category="languages" data-cursor="hover">
+              <span class="text-sm font-normal text-ink">R</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Statistical</span>
+            </div>
+            <div class="skill-row rounded-xl hairline-all px-4 py-3.5 flex items-center justify-between" data-category="languages" data-cursor="hover">
+              <span class="text-sm font-normal text-ink">NoSQL (MongoDB)</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Document</span>
+            </div>
+
+            <!-- Libraries & Frameworks -->
+            <div class="skill-row is-hidden rounded-xl hairline-all px-4 py-3.5 flex items-center justify-between" data-category="libraries" data-cursor="hover">
+              <span class="text-sm font-normal text-ink">PyTorch</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Deep Learning</span>
+            </div>
+            <div class="skill-row is-hidden rounded-xl hairline-all px-4 py-3.5 flex items-center justify-between" data-category="libraries" data-cursor="hover">
+              <span class="text-sm font-normal text-ink">scikit-learn</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">ML</span>
+            </div>
+            <div class="skill-row is-hidden rounded-xl hairline-all px-4 py-3.5 flex items-center justify-between" data-category="libraries" data-cursor="hover">
+              <span class="text-sm font-normal text-ink">XGBoost</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Boosting</span>
+            </div>
+            <div class="skill-row is-hidden rounded-xl hairline-all px-4 py-3.5 flex items-center justify-between" data-category="libraries" data-cursor="hover">
+              <span class="text-sm font-normal text-ink">pandas</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Data</span>
+            </div>
+            <div class="skill-row is-hidden rounded-xl hairline-all px-4 py-3.5 flex items-center justify-between" data-category="libraries" data-cursor="hover">
+              <span class="text-sm font-normal text-ink">NumPy</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Numerics</span>
+            </div>
+            <div class="skill-row is-hidden rounded-xl hairline-all px-4 py-3.5 flex items-center justify-between" data-category="libraries" data-cursor="hover">
+              <span class="text-sm font-normal text-ink">PySpark</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Distributed</span>
+            </div>
+            <div class="skill-row is-hidden rounded-xl hairline-all px-4 py-3.5 flex items-center justify-between" data-category="libraries" data-cursor="hover">
+              <span class="text-sm font-normal text-ink">FastAPI</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Serving</span>
+            </div>
+            <div class="skill-row is-hidden rounded-xl hairline-all px-4 py-3.5 flex items-center justify-between" data-category="libraries" data-cursor="hover">
+              <span class="text-sm font-normal text-ink">Hugging Face</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">NLP / FinBERT</span>
+            </div>
+
+            <!-- Tools & Platforms -->
+            <div class="skill-row is-hidden rounded-xl hairline-all px-4 py-3.5 flex items-center justify-between" data-category="tools" data-cursor="hover">
+              <span class="text-sm font-normal text-ink">AWS</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Cloud</span>
+            </div>
+            <div class="skill-row is-hidden rounded-xl hairline-all px-4 py-3.5 flex items-center justify-between" data-category="tools" data-cursor="hover">
+              <span class="text-sm font-normal text-ink">dbt</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Transforms</span>
+            </div>
+            <div class="skill-row is-hidden rounded-xl hairline-all px-4 py-3.5 flex items-center justify-between" data-category="tools" data-cursor="hover">
+              <span class="text-sm font-normal text-ink">Power BI (DAX)</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">BI</span>
+            </div>
+            <div class="skill-row is-hidden rounded-xl hairline-all px-4 py-3.5 flex items-center justify-between" data-category="tools" data-cursor="hover">
+              <span class="text-sm font-normal text-ink">Excel (VBA, Power Query)</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Analytics</span>
+            </div>
+            <div class="skill-row is-hidden rounded-xl hairline-all px-4 py-3.5 flex items-center justify-between" data-category="tools" data-cursor="hover">
+              <span class="text-sm font-normal text-ink">Git</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Version Control</span>
+            </div>
+            <div class="skill-row is-hidden rounded-xl hairline-all px-4 py-3.5 flex items-center justify-between" data-category="tools" data-cursor="hover">
+              <span class="text-sm font-normal text-ink">ArcGIS</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Geospatial</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimal Single-Line Colophon (No Bottom Contact Section) -->
+  <footer class="site-reveal relative z-10 hairline-t">
+    <div class="max-w-7xl mx-auto px-6 md:px-10 py-6 flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-widest text-muted">
+      <span>Leo Chai &nbsp;·&nbsp; University of Waterloo</span>
+      <span>Applied Mathematics &amp; Scientific ML</span>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       INTERACTIVE ENGINE: INTRO 3D NAME -> PNG BAKE, 3D MONOLITH & PLOTS
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ----------------------------------------------------------------------
+         1. CORE STATE, CANVAS INITIALIZATION & COLOR PALETTE
+         ---------------------------------------------------------------------- */
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let isDark = document.documentElement.classList.contains('dark');
+      let siteRevealed = false;
+      let introCompleted = false;
+      let activePngUrl = null;
+
+      const introOverlay = document.getElementById('intro-overlay');
+      const introCanvas = document.getElementById('intro-canvas');
+      const introCtx = introCanvas ? introCanvas.getContext('2d') : null;
+
+      const ambientCanvas = document.getElementById('ambient-canvas');
+      const ambientCtx = ambientCanvas ? ambientCanvas.getContext('2d') : null;
+
+      const heroNameEl = document.getElementById('hero-name');
+      const heroNamePng = document.getElementById('hero-name-png');
+
+      const projectCanvases = [0, 1, 2].map((i) => {
+        const canvas = document.getElementById(`project-canvas-${i}`);
+        return {
+          canvas,
+          ctx: canvas ? canvas.getContext('2d') : null,
+          w: 320,
+          h: 240,
+          visible: true,
+        };
+      });
+
+      const introDim = { w: window.innerWidth, h: window.innerHeight };
+      const ambDim = { w: window.innerWidth, h: window.innerHeight };
+
+      const state = {
+        time: 0,
+        scroll: 0,
+        targetScroll: 0,
+        scrollVel: 0,
+        progress: 0,
+        targetProgress: 0,
+        mouseX: 0,
+        mouseY: 0,
+        targetMouseX: 0,
+        targetMouseY: 0,
+      };
+
+      function getPalette() {
+        return isDark
+          ? { ink: 'rgba(242, 241, 236, ', accent: 'rgba(59, 130, 246, ', bg: '#0A0A0C' }
+          : { ink: 'rgba(17, 17, 19, ', accent: 'rgba(29, 78, 216, ', bg: '#F6F5F1' };
+      }
+
+      function resizeCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        if (introCanvas && introCtx) {
+          introDim.w = window.innerWidth;
+          introDim.h = window.innerHeight;
+          introCanvas.width = Math.max(1, Math.floor(introDim.w * dpr));
+          introCanvas.height = Math.max(1, Math.floor(introDim.h * dpr));
+          introCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        if (ambientCanvas && ambientCtx) {
+          ambDim.w = window.innerWidth;
+          ambDim.h = window.innerHeight;
+          ambientCanvas.width = Math.max(1, Math.floor(ambDim.w * dpr));
+          ambientCanvas.height = Math.max(1, Math.floor(ambDim.h * dpr));
+          ambientCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        projectCanvases.forEach((pc) => {
+          if (!pc.canvas || !pc.ctx) return;
+          const parent = pc.canvas.parentElement;
+          const rect = parent ? parent.getBoundingClientRect() : pc.canvas.getBoundingClientRect();
+          const w = Math.max(200, Math.floor(rect.width || 320));
+          const h = Math.max(150, Math.floor(rect.height || 240));
+          pc.w = w;
+          pc.h = h;
+          pc.canvas.width = Math.floor(w * dpr);
+          pc.canvas.height = Math.floor(h * dpr);
+          pc.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         2. SHARED 3D MATH & FLUID KINETIC 3D RIBBON-SHELL SCULPTURE
+         ---------------------------------------------------------------------- */
+      function rotateVec3(x, y, z, rx, ry, rz) {
+        const cx = Math.cos(rx), sx = Math.sin(rx);
+        const y1 = y * cx - z * sx;
+        const z1 = y * sx + z * cx;
+        const cy = Math.cos(ry), sy = Math.sin(ry);
+        const x2 = x * cy + z1 * sy;
+        const z2 = -x * sy + z1 * cy;
+        const cz = Math.cos(rz), sz = Math.sin(rz);
+        return {
+          x: x2 * cz - y1 * sz,
+          y: x2 * sz + y1 * cz,
+          z: z2,
+        };
+      }
+
+      // Build parametric 3D fluid ribbons, flowing streamlines, mercury shards, and open telemetry arcs
+      function buildFluidSculpture() {
+        const ribbons = [
+          // Primary sweeping sculptural liquid-silk trefoil veil
+          {
+            p: 2, q: 3,
+            majorR: 0.72, minorR: 0.35,
+            baseWidth: 0.245, crestFreq: 3,
+            twistFreq: 2, waveFreq: 5, waveSpeed: 1.0, waveAmp: 0.095,
+            uSegs: 60, vSegs: 2,
+            phaseOffset: 0.0,
+            layer: 1,
+            isAccent: false,
+            camber: 0.06,
+          },
+          // Secondary counter-weaving cobalt-crested fluid ribbon
+          {
+            p: 3, q: 5,
+            majorR: 0.85, minorR: 0.28,
+            baseWidth: 0.145, crestFreq: 5,
+            twistFreq: 3, waveFreq: 7, waveSpeed: -1.28, waveAmp: 0.105,
+            uSegs: 56, vSegs: 2,
+            phaseOffset: 1.75,
+            layer: 2,
+            isAccent: true,
+            camber: 0.045,
+          },
+          // Inner folded core ribbon for deep layered parallax and internal reflections
+          {
+            p: 3, q: 2,
+            majorR: 0.47, minorR: 0.24,
+            baseWidth: 0.195, crestFreq: 4,
+            twistFreq: 2, waveFreq: 4, waveSpeed: 0.78, waveAmp: 0.08,
+            uSegs: 44, vSegs: 1,
+            phaseOffset: 3.35,
+            layer: 0,
+            isAccent: false,
+            camber: 0.04,
+          },
+        ];
+
+        // Flowing 3D liquid filaments orbiting through the sculpture's wake
+        const tendrils = [
+          { p: 2, q: 3, majorR: 0.94, minorR: 0.34, waveFreq: 6, waveSpeed: 1.35, waveAmp: 0.09, phaseOffset: 0.9, segs: 68, isAccent: true, layer: 2 },
+          { p: 3, q: 4, majorR: 0.64, minorR: 0.42, waveFreq: 5, waveSpeed: -1.05, waveAmp: 0.08, phaseOffset: 2.6, segs: 64, isAccent: false, layer: 1 },
+          { p: 2, q: 5, majorR: 1.04, minorR: 0.26, waveFreq: 8, waveSpeed: 1.5, waveAmp: 0.075, phaseOffset: 4.2, segs: 68, isAccent: false, layer: 3 },
+          { p: 1, q: 3, majorR: 0.80, minorR: 0.38, waveFreq: 4, waveSpeed: -0.92, waveAmp: 0.085, phaseOffset: 5.1, segs: 60, isAccent: true, layer: 2 },
+        ];
+
+        // 28 suspended faceted liquid-mercury slivers riding the harmonic flow
+        const droplets = Array.from({ length: 28 }, (_, i) => {
+          const seed = (i + 1) * 1.6180339;
+          return {
+            u0: (i / 28) * Math.PI * 2,
+            speed: (i % 2 === 0 ? 1 : -1) * (0.12 + ((seed * 3.7) % 1) * 0.14),
+            p: i % 3 === 0 ? 2 : 3,
+            q: i % 2 === 0 ? 3 : 5,
+            majorR: 0.68 + ((seed * 5.3) % 1) * 0.56,
+            minorR: 0.22 + ((seed * 7.1) % 1) * 0.24,
+            size: 0.045 + ((seed * 2.9) % 1) * 0.055,
+            layer: 1 + (i % 3),
+            isAccent: i % 4 === 0,
+            seed,
+          };
+        });
+
+        // 3 delicate open architectural telemetry arcs (Swiss precision framing)
+        const arcs = [
+          { rFrac: 1.08, span: Math.PI * 1.35, offset: 0.4, rx: 0.48, ry: -0.62, rz: 0.24, isAccent: false, ticks: true },
+          { rFrac: 1.24, span: Math.PI * 1.15, offset: 2.3, rx: -0.74, ry: 0.44, rz: -0.52, isAccent: true, ticks: true },
+          { rFrac: 1.38, span: Math.PI * 0.95, offset: 4.1, rx: 0.96, ry: 0.82, rz: 0.38, isAccent: false, ticks: false },
+        ];
+
+        return { ribbons, tendrils, droplets, arcs };
+      }
+
+      const fluidGeo = buildFluidSculpture();
+
+      // Evaluate a seamless, continuously undulating 3D parametric fluid spine
+      function evalFluidCurve(cfg, u, flowT, waveBoost) {
+        const pu = cfg.p * u;
+        const qu = cfg.q * u;
+        const w1 = Math.sin(u * cfg.waveFreq - flowT * cfg.waveSpeed + cfg.phaseOffset);
+        const w2 = Math.cos(u * (cfg.waveFreq + 2) + flowT * cfg.waveSpeed * 0.66 - cfg.phaseOffset * 0.7);
+        const amp = cfg.waveAmp * (1 + waveBoost);
+
+        const rLocal = cfg.majorR + (cfg.minorR + amp * w1) * Math.cos(qu + 0.24 * w2);
+        const x = rLocal * Math.cos(pu) + amp * 0.52 * Math.sin(qu - flowT * 0.68);
+        const y = rLocal * Math.sin(pu) + amp * 0.52 * Math.cos(pu + flowT * 0.54);
+        const z = (cfg.minorR * 1.2 + amp * 1.15 * w2) * Math.sin(qu) + 0.14 * Math.sin(pu * 2 - flowT * 0.58);
+        return [x, y, z];
+      }
+
+      // Monolith 3-Stage Click Tempo Constants
+      const SUCK_DUR = 0.92;    // Slow, weighty inward suction
+      const PAUSE_DUR = 0.34;   // Tense suspended pause at singularity
+      const EXPAND_DUR = 10.35; // Rapid ultra-wide outward blast (~0.35s) + slow ~10s graceful return
+
+      const monolith = {
+        baseTime: 0,
+        flowTime: 0,
+        flowSurge: 0,
+        lastClickX: 0.65,
+        lastClickY: 0.5,
+        phase: 'idle',
+        phaseTime: 0,
+        startScale: 1,
+        scale: 1,
+        layerBurst: 0,
+        twist: 0,
+        pullToView: 0,
+        tremor: 0,
+        coreGlow: 0,
+        shockwave: 0,
+        waveBoost: 0,
+        skillRipple: 0,
+        scrollRotX: 0,
+        scrollRotY: 0,
+        scrollRotZ: 0,
+        scrollAxis: { x: 0.44, y: 0.82, z: 0.36 },
+        targetAxis: { x: 0.44, y: 0.82, z: 0.36 },
+        lastScrollSign: 0,
+        scrollDistAccum: 0,
+        ribbons: fluidGeo.ribbons,
+        tendrils: fluidGeo.tendrils,
+        droplets: fluidGeo.droplets,
+        arcs: fluidGeo.arcs,
+      };
+
+      const foldIndicator = document.getElementById('fold-indicator');
+
+      function stepMonolith(dt) {
+        if (prefersReducedMotion || !siteRevealed) return;
+
+        monolith.baseTime += dt * 0.045;
+        monolith.skillRipple *= Math.exp(-dt * 2.1);
+
+        // Dynamic-direction 3D scroll rotation + smooth fluid wave surge
+        const vel = state.scrollVel;
+        const speed = Math.abs(vel);
+        const targetSurge = Math.min(2.4, speed * 0.0018);
+        monolith.flowSurge += (targetSurge - monolith.flowSurge) * (1 - Math.exp(-dt * 4.5));
+
+        if (speed > 2) {
+          const sign = Math.sign(vel);
+          monolith.scrollDistAccum += speed * dt;
+
+          if (sign !== monolith.lastScrollSign || monolith.scrollDistAccum > 420) {
+            monolith.lastScrollSign = sign;
+            monolith.scrollDistAccum = 0;
+            const phiAngle = state.scroll * 0.0043 + state.time * 0.71;
+            const thetaAngle = state.scroll * 0.0029 - state.time * 0.43;
+            const ax = Math.sin(thetaAngle) * Math.cos(phiAngle);
+            const ay = Math.cos(thetaAngle);
+            const az = Math.sin(thetaAngle) * Math.sin(phiAngle);
+            const len = Math.hypot(ax, ay, az) || 1;
+            monolith.targetAxis = { x: ax / len, y: ay / len, z: az / len };
+          }
+
+          const axisLerp = 1 - Math.exp(-dt * 3.5);
+          monolith.scrollAxis.x += (monolith.targetAxis.x - monolith.scrollAxis.x) * axisLerp;
+          monolith.scrollAxis.y += (monolith.targetAxis.y - monolith.scrollAxis.y) * axisLerp;
+          monolith.scrollAxis.z += (monolith.targetAxis.z - monolith.scrollAxis.z) * axisLerp;
+
+          const angVel = vel * 0.00145;
+          monolith.scrollRotX += monolith.scrollAxis.x * angVel * dt;
+          monolith.scrollRotY += monolith.scrollAxis.y * angVel * dt;
+          monolith.scrollRotZ += monolith.scrollAxis.z * angVel * dt;
+        }
+
+        // Advance traveling fluid phase slowly at rest, accelerating smoothly during scroll or click burst
+        let flowSpeed = 0.56 + monolith.flowSurge * 0.85 + monolith.skillRipple * 0.9;
+        if (monolith.phase === 'suck') flowSpeed += 1.45;
+        else if (monolith.phase === 'pause') flowSpeed += 0.25;
+        else if (monolith.phase === 'expand') {
+          const rem = 1 - Math.min(1, monolith.phaseTime / EXPAND_DUR);
+          flowSpeed += 2.65 * Math.pow(rem, 1.6);
+        }
+        monolith.flowTime += dt * flowSpeed;
+
+        if (monolith.phase === 'suck') {
+          monolith.phaseTime += dt;
+          const u = Math.min(1, monolith.phaseTime / SUCK_DUR);
+          const ease = u * u * (3 - 2 * u);
+
+          monolith.scale = monolith.startScale + (0.14 - monolith.startScale) * ease;
+          monolith.layerBurst = -0.74 * ease;
+          monolith.twist = 1.95 * ease;
+          monolith.pullToView = 0.72 * ease;
+          monolith.tremor = 0.25 * u * u;
+          monolith.coreGlow = 0.65 * ease;
+          monolith.waveBoost = 0.85 * ease;
+          monolith.shockwave = 0;
+
+          if (u >= 1) {
+            monolith.phase = 'pause';
+            monolith.phaseTime = 0;
+            if (foldIndicator) foldIndicator.textContent = 'SINGULARITY HOLD';
+          }
+        } else if (monolith.phase === 'pause') {
+          monolith.phaseTime += dt;
+          const u = Math.min(1, monolith.phaseTime / PAUSE_DUR);
+
+          monolith.scale = 0.14 - Math.sin(u * Math.PI) * 0.02;
+          monolith.layerBurst = -0.78;
+          monolith.twist = 1.95 + u * 0.3;
+          monolith.pullToView = 0.72;
+          monolith.tremor = 0.55 + 0.45 * u;
+          monolith.coreGlow = 0.85 + 0.15 * Math.sin(u * Math.PI * 3);
+          monolith.waveBoost = 1.15;
+
+          if (u >= 1) {
+            monolith.phase = 'expand';
+            monolith.phaseTime = 0;
+            if (foldIndicator) foldIndicator.textContent = 'EXPANSION BURST';
+          }
+        } else if (monolith.phase === 'expand') {
+          monolith.phaseTime += dt;
+          const u = Math.min(1, monolith.phaseTime / EXPAND_DUR);
+          const blastSplit = 0.034; // ~0.35s rapid ultra-wide blast, ~10.0s slow return
+          const peakScale = 4.65;
+          const peakLayerBurst = 2.85;
+
+          if (u < blastSplit) {
+            const b = u / blastSplit;
+            const bEase = 1 - Math.pow(1 - b, 3.2);
+            monolith.scale = 0.14 + (peakScale - 0.14) * bEase;
+            monolith.layerBurst = -0.78 + (peakLayerBurst + 0.78) * bEase;
+            monolith.twist = 2.25 * (1 - bEase * 0.55);
+            monolith.pullToView = 0.72 * (1 - bEase * 0.25);
+            monolith.tremor = 0.4 * (1 - bEase);
+            monolith.coreGlow = 1.0 - bEase * 0.35;
+            monolith.waveBoost = 1.15 + bEase * 1.65;
+          } else {
+            const r = (u - blastSplit) / (1 - blastSplit);
+            const smooth = r * r * (3 - 2 * r);
+            const rEase = smooth * 0.45 + (1 - Math.pow(1 - r, 2.15)) * 0.55;
+            monolith.scale = peakScale + (1.0 - peakScale) * rEase;
+            monolith.layerBurst = peakLayerBurst * (1 - rEase);
+            monolith.twist = 1.01 * (1 - rEase);
+            monolith.pullToView = 0.54 * (1 - rEase);
+            monolith.tremor = 0;
+            monolith.coreGlow = 0.65 * Math.pow(1 - r, 1.8);
+            monolith.waveBoost = 2.8 * (1 - rEase);
+            if (foldIndicator && r > 0.04) foldIndicator.textContent = 'REFORMING...';
+          }
+
+          monolith.shockwave = Math.min(1, monolith.phaseTime / 1.9);
+
+          if (u >= 1) {
+            monolith.phase = 'idle';
+            monolith.phaseTime = 0;
+            monolith.scale = 1;
+            monolith.layerBurst = 0;
+            monolith.twist = 0;
+            monolith.pullToView = 0;
+            monolith.tremor = 0;
+            monolith.coreGlow = 0;
+            monolith.waveBoost = 0;
+            monolith.shockwave = 0;
+            if (foldIndicator) {
+              foldIndicator.textContent = 'CLICK TO IMPLODE';
+              foldIndicator.style.color = '';
+            }
+          }
+        } else {
+          monolith.scale = 1 + monolith.skillRipple * 0.035;
+          monolith.layerBurst = monolith.skillRipple * 0.06;
+          monolith.waveBoost = monolith.flowSurge * 0.38 + monolith.skillRipple * 0.55;
+        }
+      }
+
+      function renderAmbient() {
+        if (!ambientCtx || !siteRevealed) return;
+        const ctx = ambientCtx;
+        const w = ambDim.w;
+        const h = ambDim.h;
+        ctx.clearRect(0, 0, w, h);
+
+        const pal = getPalette();
+        const maxDim = Math.max(w, h);
+        const baseR = maxDim * 0.49;
+        const R = baseR * monolith.scale;
+        const fov = maxDim * 1.48;
+        const nearClip = -fov * 0.74;
+
+        const mx = state.mouseX;
+        const my = state.mouseY;
+        const bt = monolith.baseTime;
+        const flowT = monolith.flowTime;
+        const waveBoost = monolith.waveBoost;
+
+        const pull = monolith.pullToView;
+        const targetX = w * monolith.lastClickX;
+        const targetY = h * monolith.lastClickY;
+        const restX = w * 0.84 + mx * 24;
+        const restY = h * 0.32 + my * 24;
+
+        const jitterX = monolith.tremor > 0 ? Math.sin(state.time * 67) * 5 * monolith.tremor : 0;
+        const jitterY = monolith.tremor > 0 ? Math.cos(state.time * 73) * 5 * monolith.tremor : 0;
+        const cx = restX + (targetX - restX) * pull + jitterX;
+        const cy = restY + (targetY - restY) * pull + jitterY;
+
+        function getLayerScale(layer) {
+          if (monolith.layerBurst >= 0) {
+            return R * (1 + layer * 0.26 * monolith.layerBurst);
+          }
+          return R * (1 + (layer - 1.15) * 0.24 * monolith.layerBurst);
+        }
+
+        const globalRx = 0.42 + monolith.scrollRotX + my * 0.24 + Math.sin(bt * 1.1) * 0.05 + monolith.twist * 0.42;
+        const globalRy = -0.52 + monolith.scrollRotY + mx * 0.28 + bt * 0.32 + monolith.twist * 1.18;
+        const globalRz = 0.22 + monolith.scrollRotZ + Math.cos(bt * 0.8) * 0.04 - monolith.twist * 0.36;
+
+        // Dual directional lights for liquid-metal / architectural ribbon shading
+        const lx = -0.56, ly = -0.58, lz = -0.59;
+        const rlX = 0.64, rlY = 0.38, rlZ = -0.66;
+
+        if (monolith.coreGlow > 0.02) {
+          const glowR = Math.max(28, R * 1.25);
+          const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, glowR);
+          grad.addColorStop(0, pal.accent + (0.28 * monolith.coreGlow).toFixed(3) + ')');
+          grad.addColorStop(0.55, pal.accent + (0.08 * monolith.coreGlow).toFixed(3) + ')');
+          grad.addColorStop(1, pal.accent + '0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(cx, cy, glowR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (monolith.shockwave > 0.01 && monolith.shockwave < 0.99) {
+          const sw = monolith.shockwave;
+          const swRadius = baseR * (0.18 + Math.pow(sw, 0.46) * 4.5);
+          const swAlpha = Math.pow(1 - sw, 1.8) * 0.42;
+          ctx.beginPath();
+          ctx.arc(cx, cy, swRadius, 0, Math.PI * 2);
+          ctx.strokeStyle = pal.accent + swAlpha.toFixed(3) + ')';
+          ctx.lineWidth = 1.6 * (1 - sw) + 0.4;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, swRadius * 0.86, 0, Math.PI * 2);
+          ctx.strokeStyle = pal.ink + (swAlpha * 0.55).toFixed(3) + ')';
+          ctx.lineWidth = 0.7;
+          ctx.stroke();
+        }
+
+        // 1. Dynamically tessellate all 3 interlocking fluid ribbons + 28 mercury droplets
+        const drawTris = [];
+        const ribbonBorders = [];
+
+        monolith.ribbons.forEach((rib) => {
+          const lScale = getLayerScale(rib.layer);
+          const twistMul = rib.layer === 0 ? 0.55 : rib.layer === 1 ? 1.0 : 1.45;
+          const rx = globalRx + monolith.twist * 0.22 * (twistMul - 1);
+          const ry = globalRy + monolith.twist * 0.48 * (twistMul - 1);
+          const rz = globalRz - monolith.twist * 0.20 * (twistMul - 1);
+
+          const uSegs = rib.uSegs;
+          const vSegs = rib.vSegs;
+          const cols = vSegs + 1;
+          const grid = new Array(uSegs);
+          const borderL = new Array(uSegs + 1);
+          const borderR = new Array(uSegs + 1);
+
+          for (let iu = 0; iu < uSegs; iu++) {
+            const u = (iu / uSegs) * Math.PI * 2;
+            const c0 = evalFluidCurve(rib, u, flowT, waveBoost);
+            const c1 = evalFluidCurve(rib, u + 0.005, flowT, waveBoost);
+
+            let tx = c1[0] - c0[0], ty = c1[1] - c0[1], tz = c1[2] - c0[2];
+            const tLen = Math.hypot(tx, ty, tz) || 1;
+            tx /= tLen; ty /= tLen; tz /= tLen;
+
+            const cLen = Math.hypot(c0[0], c0[1], c0[2]) || 1;
+            let refX = c0[0] / cLen, refY = c0[1] / cLen, refZ = c0[2] / cLen;
+            if (Math.abs(tx * refX + ty * refY + tz * refZ) > 0.94) {
+              refX = 0; refY = 0; refZ = 1;
+            }
+
+            let bx = ty * refZ - tz * refY;
+            let by = tz * refX - tx * refZ;
+            let bz = tx * refY - ty * refX;
+            const bLen = Math.hypot(bx, by, bz) || 1;
+            bx /= bLen; by /= bLen; bz /= bLen;
+
+            const nx0 = by * tz - bz * ty;
+            const ny0 = bz * tx - bx * tz;
+            const nz0 = bx * ty - by * tx;
+
+            const twistAng = u * rib.twistFreq
+              + Math.sin(u * rib.p - flowT * 0.85 + rib.phaseOffset) * 0.62
+              + monolith.twist * (0.45 + rib.layer * 0.38);
+            const ct = Math.cos(twistAng), st = Math.sin(twistAng);
+
+            const ux = nx0 * ct + bx * st;
+            const uy = ny0 * ct + by * st;
+            const uz = nz0 * ct + bz * st;
+
+            const vx = -nx0 * st + bx * ct;
+            const vy = -ny0 * st + by * ct;
+            const vz = -nz0 * st + bz * ct;
+
+            const swell = 0.26 + 0.74 * Math.pow(
+              0.5 + 0.5 * Math.sin(u * rib.crestFreq - flowT * rib.waveSpeed * 0.75 + rib.phaseOffset),
+              1.45
+            );
+            const halfW = rib.baseWidth * swell * (1 + waveBoost * 0.18);
+
+            const row = new Array(cols);
+            for (let iv = 0; iv < cols; iv++) {
+              const v = (iv / vSegs) * 2 - 1; // -1 to 1
+              const crossRip = Math.sin(u * (rib.waveFreq + 1) - flowT * rib.waveSpeed * 1.15 + v * 1.35) * 0.032 * (1 + waveBoost);
+              const bulge = rib.camber * (1 - v * v) * swell + crossRip;
+
+              const px = (c0[0] + ux * (v * halfW) + vx * bulge) * lScale;
+              const py = (c0[1] + uy * (v * halfW) + vy * bulge) * lScale;
+              const pz = (c0[2] + uz * (v * halfW) + vz * bulge) * lScale;
+
+              const wp = rotateVec3(px, py, pz, rx, ry, rz);
+              row[iv] = wp;
+            }
+            grid[iu] = row;
+            borderL[iu] = row[0];
+            borderR[iu] = row[cols - 1];
+          }
+          borderL[uSegs] = borderL[0];
+          borderR[uSegs] = borderR[0];
+          ribbonBorders.push({ pts: borderL, isAccent: rib.isAccent, layer: rib.layer });
+          ribbonBorders.push({ pts: borderR, isAccent: rib.isAccent, layer: rib.layer });
+
+          for (let iu = 0; iu < uSegs; iu++) {
+            const nextU = (iu + 1) % uSegs;
+            const rowA = grid[iu];
+            const rowB = grid[nextU];
+            const accentCrest = rib.isAccent || ((iu % 15) < 2 && rib.layer === 1);
+
+            for (let iv = 0; iv < vSegs; iv++) {
+              const p00 = rowA[iv];
+              const p01 = rowA[iv + 1];
+              const p10 = rowB[iv];
+              const p11 = rowB[iv + 1];
+
+              if (p00.z >= nearClip && p01.z >= nearClip && p11.z >= nearClip) {
+                drawTris.push({
+                  p0: p00, p1: p10, p2: p11,
+                  avgZ: (p00.z + p10.z + p11.z) / 3,
+                  isAccent: accentCrest,
+                  layer: rib.layer,
+                  isEdge: iv === 0 || iv === vSegs - 1,
+                });
+              }
+              if (p00.z >= nearClip && p11.z >= nearClip && p01.z >= nearClip) {
+                drawTris.push({
+                  p0: p00, p1: p11, p2: p01,
+                  avgZ: (p00.z + p11.z + p01.z) / 3,
+                  isAccent: accentCrest,
+                  layer: rib.layer,
+                  isEdge: iv === 0 || iv === vSegs - 1,
+                });
+              }
+            }
+          }
+        });
+
+        // Add suspended liquid-mercury crystal slivers orbiting in the fluid current
+        monolith.droplets.forEach((dr) => {
+          const lScale = getLayerScale(dr.layer);
+          const u = dr.u0 + flowT * dr.speed;
+          const pu = dr.p * u;
+          const qu = dr.q * u;
+          const rr = dr.majorR + dr.minorR * Math.cos(qu);
+          const cx0 = rr * Math.cos(pu);
+          const cy0 = rr * Math.sin(pu);
+          const cz0 = dr.minorR * 1.25 * Math.sin(qu);
+
+          const uNext = u + 0.04;
+          const rrN = dr.majorR + dr.minorR * Math.cos(dr.q * uNext);
+          let dx = rrN * Math.cos(dr.p * uNext) - cx0;
+          let dy = rrN * Math.sin(dr.p * uNext) - cy0;
+          let dz = dr.minorR * 1.25 * Math.sin(dr.q * uNext) - cz0;
+          const dl = Math.hypot(dx, dy, dz) || 1;
+          dx /= dl; dy /= dl; dz /= dl;
+
+          const sx = -dy, sy = dx, sz = 0.25;
+          const sl = Math.hypot(sx, sy, sz) || 1;
+          const ux = (sx / sl) * dr.size * 0.42;
+          const uy = (sy / sl) * dr.size * 0.42;
+          const uz = (sz / sl) * dr.size * 0.42;
+          const tipL = dr.size * 1.45;
+
+          const pHead = rotateVec3((cx0 + dx * tipL) * lScale, (cy0 + dy * tipL) * lScale, (cz0 + dz * tipL) * lScale, globalRx, globalRy, globalRz);
+          const pTail = rotateVec3((cx0 - dx * tipL) * lScale, (cy0 - dy * tipL) * lScale, (cz0 - dz * tipL) * lScale, globalRx, globalRy, globalRz);
+          const pWingA = rotateVec3((cx0 + ux) * lScale, (cy0 + uy) * lScale, (cz0 + uz) * lScale, globalRx, globalRy, globalRz);
+          const pWingB = rotateVec3((cx0 - ux) * lScale, (cy0 - uy) * lScale, (cz0 - uz) * lScale, globalRx, globalRy, globalRz);
+
+          if (pHead.z >= nearClip && pTail.z >= nearClip && pWingA.z >= nearClip && pWingB.z >= nearClip) {
+            drawTris.push({
+              p0: pHead, p1: pWingA, p2: pTail,
+              avgZ: (pHead.z + pWingA.z + pTail.z) / 3,
+              isAccent: dr.isAccent,
+              layer: dr.layer,
+              isEdge: true,
+            });
+            drawTris.push({
+              p0: pHead, p1: pTail, p2: pWingB,
+              avgZ: (pHead.z + pTail.z + pWingB.z) / 3,
+              isAccent: dr.isAccent,
+              layer: dr.layer,
+              isEdge: true,
+            });
+          }
+        });
+
+        // 2. Painter's algorithm Z-sort and draw shaded fluid triangles with Fresnel sheen
+        drawTris.sort((a, b) => b.avgZ - a.avgZ);
+
+        drawTris.forEach((tri) => {
+          const { p0, p1, p2, avgZ, isAccent, layer } = tri;
+          const ux = p1.x - p0.x, uy = p1.y - p0.y, uz = p1.z - p0.z;
+          const vx = p2.x - p0.x, vy = p2.y - p0.y, vz = p2.z - p0.z;
+          let nx = uy * vz - uz * vy;
+          let ny = uz * vx - ux * vz;
+          let nz = ux * vy - uy * vx;
+          const nLen = Math.hypot(nx, ny, nz) || 1;
+          nx /= nLen; ny /= nLen; nz /= nLen;
+
+          // Double-sided silk/liquid lighting (flip normal if facing away from camera)
+          const backFacing = nz > 0;
+          if (backFacing) {
+            nx = -nx; ny = -ny; nz = -nz;
+          }
+
+          const keyDot = Math.max(0, nx * lx + ny * ly + nz * lz);
+          const rimDot = Math.max(0, nx * rlX + ny * rlY + nz * rlZ);
+          const fresnel = Math.pow(1 - Math.min(1, Math.abs(nz)), 2.2);
+          const spec = Math.pow(keyDot, 12) * 0.34;
+          const shade = Math.min(1, 0.14 + keyDot * 0.58 + rimDot * 0.24 + fresnel * 0.32 + spec);
+
+          const s0 = fov / Math.max(fov * 0.2, fov + p0.z);
+          const s1 = fov / Math.max(fov * 0.2, fov + p1.z);
+          const s2 = fov / Math.max(fov * 0.2, fov + p2.z);
+
+          const x0 = cx + p0.x * s0, y0 = cy + p0.y * s0;
+          const x1 = cx + p1.x * s1, y1 = cy + p1.y * s1;
+          const x2 = cx + p2.x * s2, y2 = cy + p2.y * s2;
+
+          // Cull off-screen triangles during ultra-wide expansion for smooth 60fps
+          const pad = 220;
+          if (
+            (x0 < -pad && x1 < -pad && x2 < -pad) ||
+            (x0 > w + pad && x1 > w + pad && x2 > w + pad) ||
+            (y0 < -pad && y1 < -pad && y2 < -pad) ||
+            (y0 > h + pad && y1 > h + pad && y2 > h + pad)
+          ) {
+            return;
+          }
+
+          const depthAlpha = Math.max(0.16, Math.min(1, 0.56 + (avgZ / Math.max(1, R)) * 0.44));
+          const layerBoost = layer === 2 ? 1.12 : layer === 1 ? 1.02 : 0.86;
+          const basePrefix = isAccent ? pal.accent : pal.ink;
+
+          const fillAlpha = Math.min(0.44, (0.032 + shade * 0.175) * depthAlpha * layerBoost);
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.lineTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.closePath();
+          ctx.fillStyle = basePrefix + fillAlpha.toFixed(3) + ')';
+          ctx.fill();
+
+          const strokeAlpha = Math.min(0.54, (0.045 + fresnel * 0.22 + keyDot * 0.14) * depthAlpha);
+          ctx.strokeStyle = basePrefix + strokeAlpha.toFixed(3) + ')';
+          ctx.lineWidth = isAccent ? 0.8 : 0.5;
+          ctx.stroke();
+
+          if (spec > 0.14) {
+            ctx.beginPath();
+            ctx.moveTo(x0, y0);
+            ctx.lineTo(x2, y2);
+            ctx.strokeStyle = (isDark ? 'rgba(255,255,255,' : 'rgba(255,255,255,') + (spec * 0.65 * depthAlpha).toFixed(3) + ')';
+            ctx.lineWidth = 0.7;
+            ctx.stroke();
+          }
+        });
+
+        // 3. Crisp continuous silhouette ridges along ribbon edges
+        ribbonBorders.forEach((rb) => {
+          const prefix = rb.isAccent ? pal.accent : pal.ink;
+          ctx.beginPath();
+          let penDown = false;
+          for (let i = 0; i < rb.pts.length; i++) {
+            const pt = rb.pts[i];
+            if (!pt || pt.z < nearClip) { penDown = false; continue; }
+            const sc = fov / Math.max(fov * 0.2, fov + pt.z);
+            const sx = cx + pt.x * sc, sy = cy + pt.y * sc;
+            if (!penDown) { ctx.moveTo(sx, sy); penDown = true; }
+            else { ctx.lineTo(sx, sy); }
+          }
+          ctx.strokeStyle = prefix + (rb.isAccent ? '0.34)' : '0.20)');
+          ctx.lineWidth = rb.isAccent ? 1.05 : 0.75;
+          ctx.stroke();
+        });
+
+        // 4. Flowing 3D liquid streamline tendrils + gliding luminous current nodes
+        monolith.tendrils.forEach((td, ti) => {
+          const lScale = getLayerScale(td.layer);
+          const prefix = td.isAccent ? pal.accent : pal.ink;
+          const pts = [];
+          for (let s = 0; s <= td.segs; s++) {
+            const u = (s / td.segs) * Math.PI * 2;
+            const c0 = evalFluidCurve(td, u, flowT, waveBoost);
+            const wp = rotateVec3(c0[0] * lScale, c0[1] * lScale, c0[2] * lScale, globalRx, globalRy, globalRz);
+            if (wp.z < nearClip) {
+              pts.push(null);
+            } else {
+              const sc = fov / Math.max(fov * 0.2, fov + wp.z);
+              pts.push({ x: cx + wp.x * sc, y: cy + wp.y * sc, z: wp.z });
+            }
+          }
+
+          ctx.beginPath();
+          let penDown = false;
+          for (let s = 0; s < pts.length; s++) {
+            const pt = pts[s];
+            if (!pt) { penDown = false; continue; }
+            if (!penDown) { ctx.moveTo(pt.x, pt.y); penDown = true; }
+            else { ctx.lineTo(pt.x, pt.y); }
+          }
+          ctx.strokeStyle = prefix + (td.isAccent ? '0.26)' : '0.14)');
+          ctx.lineWidth = td.isAccent ? 0.9 : 0.65;
+          ctx.stroke();
+
+          // Traveling liquid-light nodes gliding along each streamline
+          for (let k = 0; k < 2; k++) {
+            const nodeIdx = Math.floor((((flowT * 0.22 * (ti % 2 === 0 ? 1 : -1) + k * 0.5 + ti * 0.17) % 1 + 1) % 1) * td.segs);
+            const np = pts[nodeIdx];
+            if (np) {
+              ctx.beginPath();
+              ctx.arc(np.x, np.y, td.isAccent ? 2.1 : 1.7, 0, Math.PI * 2);
+              ctx.fillStyle = prefix + '0.62)';
+              ctx.fill();
+            }
+          }
+        });
+
+        // 5. Delicate open architectural telemetry arcs framing the fluid motion
+        monolith.arcs.forEach((arc, ai) => {
+          const arcBurst = monolith.layerBurst >= 0
+            ? (ai + 0.6) * 0.22 * monolith.layerBurst
+            : (ai - 1) * 0.08 * monolith.layerBurst;
+          const rRadius = R * arc.rFrac * (1 + arcBurst);
+          const rx = arc.rx + globalRx * 0.65 + monolith.twist * (ai % 2 === 0 ? 0.35 : -0.35);
+          const ry = arc.ry + globalRy * 0.72;
+          const rz = arc.rz + globalRz * 0.5;
+          const prefix = arc.isAccent ? pal.accent : pal.ink;
+
+          const segs = 56;
+          ctx.beginPath();
+          let penDown = false;
+          for (let s = 0; s <= segs; s++) {
+            const a = arc.offset + (s / segs) * arc.span + flowT * 0.06 * (ai % 2 === 0 ? 1 : -1);
+            const p = rotateVec3(Math.cos(a) * rRadius, Math.sin(a) * rRadius, 0, rx, ry, rz);
+            if (p.z < nearClip) { penDown = false; continue; }
+            const sc = fov / Math.max(fov * 0.2, fov + p.z);
+            const sx = cx + p.x * sc, sy = cy + p.y * sc;
+            if (!penDown) { ctx.moveTo(sx, sy); penDown = true; }
+            else { ctx.lineTo(sx, sy); }
+          }
+          ctx.strokeStyle = prefix + (arc.isAccent ? '0.22)' : '0.11)');
+          ctx.lineWidth = arc.isAccent ? 0.9 : 0.6;
+          ctx.stroke();
+
+          if (arc.ticks) {
+            for (let t = 0; t <= 12; t++) {
+              const a = arc.offset + (t / 12) * arc.span + flowT * 0.06 * (ai % 2 === 0 ? 1 : -1);
+              const inner = rRadius * 0.975;
+              const outer = rRadius * (t % 4 === 0 ? 1.032 : 1.015);
+              const pIn = rotateVec3(Math.cos(a) * inner, Math.sin(a) * inner, 0, rx, ry, rz);
+              const pOut = rotateVec3(Math.cos(a) * outer, Math.sin(a) * outer, 0, rx, ry, rz);
+              if (pIn.z >= nearClip && pOut.z >= nearClip) {
+                const sIn = fov / Math.max(fov * 0.2, fov + pIn.z);
+                const sOut = fov / Math.max(fov * 0.2, fov + pOut.z);
+                ctx.beginPath();
+                ctx.moveTo(cx + pIn.x * sIn, cy + pIn.y * sIn);
+                ctx.lineTo(cx + pOut.x * sOut, cy + pOut.y * sOut);
+                ctx.strokeStyle = prefix + (t % 4 === 0 ? '0.28)' : '0.13)');
+                ctx.lineWidth = 0.65;
+                ctx.stroke();
+              }
+            }
+          }
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         3. 3D FACETED ARCHITECTURAL NAME ("LEO CHAI") + INTRO & PNG BAKER
+         ---------------------------------------------------------------------- */
+      function buildHeroNameSculpture() {
+        const shards = [];
+        let shardIndex = 0;
+
+        function addQuadShard(q0, q1, q2, q3, opts = {}) {
+          let pts = [q0, q1, q2, q3];
+          let area = 0;
+          for (let i = 0; i < 4; i++) {
+            const a = pts[i], b = pts[(i + 1) % 4];
+            area += (b[0] - a[0]) * (b[1] + a[1]);
+          }
+          if (area < 0) pts = [pts[0], pts[3], pts[2], pts[1]];
+
+          const cx = (pts[0][0] + pts[1][0] + pts[2][0] + pts[3][0]) * 0.25;
+          const cy = (pts[0][1] + pts[1][1] + pts[2][1] + pts[3][1]) * 0.25;
+          const depth = opts.depth || 0.19;
+
+          const p = pts.map((pt) => [pt[0] - cx, pt[1] - cy, 0]);
+          const d01 = Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1]);
+          const d12 = Math.hypot(p[2][0] - p[1][0], p[2][1] - p[1][1]);
+          let rA2D, rB2D, idxOrder;
+          if (d01 >= d12) {
+            const mA = [(p[3][0] + p[0][0]) * 0.5, (p[3][1] + p[0][1]) * 0.5];
+            const mB = [(p[1][0] + p[2][0]) * 0.5, (p[1][1] + p[2][1]) * 0.5];
+            rA2D = [mA[0] * 0.72, mA[1] * 0.72];
+            rB2D = [mB[0] * 0.72, mB[1] * 0.72];
+            idxOrder = [0, 1, 2, 3];
+          } else {
+            const mA = [(p[0][0] + p[1][0]) * 0.5, (p[0][1] + p[1][1]) * 0.5];
+            const mB = [(p[2][0] + p[3][0]) * 0.5, (p[2][1] + p[3][1]) * 0.5];
+            rA2D = [mA[0] * 0.72, mA[1] * 0.72];
+            rB2D = [mB[0] * 0.72, mB[1] * 0.72];
+            idxOrder = [1, 2, 3, 0];
+          }
+
+          const v0 = p[idxOrder[0]];
+          const v1 = p[idxOrder[1]];
+          const v2 = p[idxOrder[2]];
+          const v3 = p[idxOrder[3]];
+
+          const fA = [rA2D[0], rA2D[1], -depth * 0.62];
+          const fB = [rB2D[0], rB2D[1], -depth * 0.62];
+          const bA = [rA2D[0], rA2D[1], depth * 0.62];
+          const bB = [rB2D[0], rB2D[1], depth * 0.62];
+
+          const isAccent = Boolean(opts.isAccent);
+          const localFacets = [
+            { v0, v1, v2: fB, ao: 0.98, isAccent },
+            { v0, v1: fB, v2: fA, ao: 1.0, isAccent },
+            { v0: v2, v1: v3, v2: fA, ao: 0.88, isAccent },
+            { v0: v2, v1: fA, v2: fB, ao: 0.92, isAccent },
+            { v0: v3, v1: v0, v2: fA, ao: 0.84, isAccent },
+            { v0: v1, v1: v2, v2: fB, ao: 0.86, isAccent },
+            { v0: v1, v1: v0, v2: bB, ao: 0.62, isAccent },
+            { v0: v0, v1: bA, v2: bB, ao: 0.60, isAccent },
+            { v0: v3, v1: v2, v2: bA, ao: 0.65, isAccent },
+            { v0: v2, v1: bB, v2: bA, ao: 0.62, isAccent },
+            { v0: v0, v1: v3, v2: bA, ao: 0.58, isAccent },
+            { v0: v2, v1: v1, v2: bB, ao: 0.58, isAccent },
+          ];
+
+          const seed = (shardIndex + 1) * 1.6180339;
+          const randAngle = ((seed * 13.7) % 1) * Math.PI * 2;
+          const randMag = 0.42 + ((seed * 7.3) % 1) * 0.72;
+          const randZ = (((seed * 5.1) % 1) - 0.45) * 2.0;
+
+          const needle = (shardIndex % 4 === 0)
+            ? { a: fA, b: [fA[0] * 1.38 + Math.cos(randAngle) * 0.06, fA[1] * 1.38 + Math.sin(randAngle) * 0.06, -depth * 1.08] }
+            : null;
+
+          shards.push({
+            id: shardIndex++,
+            cx,
+            cy,
+            isAccent,
+            facets: localFacets,
+            needle,
+            dirX: Math.cos(randAngle) * randMag,
+            dirY: Math.sin(randAngle) * randMag,
+            dirZ: randZ,
+            rotX: (((seed * 3.7) % 1) - 0.5) * 5.2,
+            rotY: (((seed * 9.1) % 1) - 0.5) * 5.8,
+            rotZ: (((seed * 6.3) % 1) - 0.5) * 4.4,
+            lag: ((seed * 11.3) % 1) * 0.16,
+            seed,
+          });
+        }
+
+        function addVerticalStem(x0, x1, y0, y1, cuts, accentIdx = -1) {
+          const ys = [y0, ...cuts, y1];
+          for (let i = 0; i < ys.length - 1; i++) {
+            const topSlant = i === 0 ? 0 : (i % 2 === 0 ? 0.038 : -0.038);
+            const botSlant = i === ys.length - 2 ? 0 : ((i + 1) % 2 === 0 ? 0.038 : -0.038);
+            addQuadShard(
+              [x0, ys[i] - topSlant],
+              [x1, ys[i] + topSlant],
+              [x1, ys[i + 1] + botSlant],
+              [x0, ys[i + 1] - botSlant],
+              { isAccent: i === accentIdx }
+            );
+          }
+        }
+
+        function addHorizontalBar(x0, x1, y0, y1, cuts, accentIdx = -1) {
+          const xs = [x0, ...cuts, x1];
+          for (let i = 0; i < xs.length - 1; i++) {
+            const leftSlant = i === 0 ? 0 : (i % 2 === 0 ? 0.035 : -0.035);
+            const rightSlant = i === xs.length - 2 ? 0 : ((i + 1) % 2 === 0 ? 0.035 : -0.035);
+            addQuadShard(
+              [xs[i] - leftSlant, y0],
+              [xs[i + 1] - rightSlant, y0],
+              [xs[i + 1] + rightSlant, y1],
+              [xs[i] + leftSlant, y1],
+              { isAccent: i === accentIdx }
+            );
+          }
+        }
+
+        const t = 0.175;
+        let ox = 0;
+
+        // L
+        addVerticalStem(ox, ox + t, -0.50, 0.50, [-0.14, 0.20], 0);
+        addHorizontalBar(ox + t, ox + 0.64, 0.50 - t, 0.50, [ox + 0.41], -1);
+        ox += 0.64 + 0.14;
+
+        // E
+        addVerticalStem(ox, ox + t, -0.50, 0.50, [-0.15, 0.17], -1);
+        addHorizontalBar(ox + t, ox + 0.66, -0.50, -0.50 + t, [ox + 0.42], -1);
+        addHorizontalBar(ox + t, ox + 0.56, -0.085, 0.085, [ox + 0.37], 1);
+        addHorizontalBar(ox + t, ox + 0.66, 0.50 - t, 0.50, [ox + 0.42], -1);
+        ox += 0.66 + 0.14;
+
+        // O
+        {
+          const W = 0.78, ch = 0.175, chIn = 0.085;
+          const out = [
+            [ox + ch, -0.50], [ox + W - ch, -0.50],
+            [ox + W, -0.50 + ch], [ox + W, 0.50 - ch],
+            [ox + W - ch, 0.50], [ox + ch, 0.50],
+            [ox, 0.50 - ch], [ox, -0.50 + ch],
+          ];
+          const inn = [
+            [ox + t + chIn, -0.50 + t], [ox + W - t - chIn, -0.50 + t],
+            [ox + W - t, -0.50 + t + chIn], [ox + W - t, 0.50 - t - chIn],
+            [ox + W - t - chIn, 0.50 - t], [ox + t + chIn, 0.50 - t],
+            [ox + t, 0.50 - t - chIn], [ox + t, -0.50 + t + chIn],
+          ];
+          for (let k = 0; k < 8; k++) {
+            const nk = (k + 1) % 8;
+            if (k === 2 || k === 6) {
+              const midO = [(out[k][0] + out[nk][0]) * 0.5, (out[k][1] + out[nk][1]) * 0.5 + (k === 2 ? 0.03 : -0.03)];
+              const midI = [(inn[k][0] + inn[nk][0]) * 0.5, (inn[k][1] + inn[nk][1]) * 0.5 - (k === 2 ? 0.03 : -0.03)];
+              addQuadShard(out[k], midO, midI, inn[k], { isAccent: k === 2 });
+              addQuadShard(midO, out[nk], inn[nk], midI, { isAccent: false });
+            } else {
+              addQuadShard(out[k], out[nk], inn[nk], inn[k], { isAccent: k === 7 });
+            }
+          }
+          ox += W + 0.42;
+        }
+
+        // C
+        {
+          const W = 0.74, ch = 0.175, chIn = 0.085;
+          const out = [
+            [ox + ch, -0.50], [ox + W - ch, -0.50],
+            [ox + W, -0.50 + ch], [ox + W, 0.50 - ch],
+            [ox + W - ch, 0.50], [ox + ch, 0.50],
+            [ox, 0.50 - ch], [ox, -0.50 + ch],
+          ];
+          const inn = [
+            [ox + t + chIn, -0.50 + t], [ox + W - t - chIn, -0.50 + t],
+            [ox + W - t, -0.50 + t + chIn], [ox + W - t, 0.50 - t - chIn],
+            [ox + W - t - chIn, 0.50 - t], [ox + t + chIn, 0.50 - t],
+            [ox + t, 0.50 - t - chIn], [ox + t, -0.50 + t + chIn],
+          ];
+          [0, 1, 3, 4, 5, 6, 7].forEach((k) => {
+            const nk = (k + 1) % 8;
+            if (k === 6) {
+              const midO = [(out[k][0] + out[nk][0]) * 0.5, -0.03];
+              const midI = [(inn[k][0] + inn[nk][0]) * 0.5, 0.03];
+              addQuadShard(out[k], midO, midI, inn[k], { isAccent: false });
+              addQuadShard(midO, out[nk], inn[nk], midI, { isAccent: false });
+            } else {
+              addQuadShard(out[k], out[nk], inn[nk], inn[k], { isAccent: k === 1 });
+            }
+          });
+          addQuadShard(out[2], [ox + W, -0.18], [ox + W - t, -0.18], inn[2], { isAccent: false });
+          addQuadShard([ox + W, 0.18], out[3], inn[3], [ox + W - t, 0.18], { isAccent: false });
+          ox += W + 0.14;
+        }
+
+        // H
+        addVerticalStem(ox, ox + t, -0.50, 0.50, [-0.16, 0.18], -1);
+        addVerticalStem(ox + 0.74 - t, ox + 0.74, -0.50, 0.50, [-0.14, 0.20], 2);
+        addHorizontalBar(ox + t, ox + 0.74 - t, -0.085, 0.085, [ox + 0.37], 0);
+        ox += 0.74 + 0.14;
+
+        // A
+        {
+          const W = 0.80;
+          const xOL = (y) => ox + 0.29 * (0.5 - y);
+          const xIL = (y) => ox + 0.29 * (0.5 - y) + 0.185;
+          const xOR = (y) => ox + W - 0.29 * (0.5 - y);
+          const xIR = (y) => ox + W - 0.29 * (0.5 - y) - 0.185;
+
+          addQuadShard([xOL(-0.50), -0.50], [ox + 0.40, -0.50], [ox + 0.40, -0.24], [xOL(-0.24), -0.24], { isAccent: true });
+          addQuadShard([ox + 0.40, -0.50], [xOR(-0.50), -0.50], [xOR(-0.24), -0.24], [ox + 0.40, -0.24], { isAccent: false });
+          addQuadShard([xOL(-0.24), -0.24], [xIL(-0.24), -0.24], [xIL(0.11), 0.11], [xOL(0.15), 0.15], { isAccent: false });
+          addQuadShard([xOL(0.15), 0.15], [xIL(0.11), 0.11], [xIL(0.50), 0.50], [xOL(0.50), 0.50], { isAccent: false });
+          addQuadShard([xIR(-0.24), -0.24], [xOR(-0.24), -0.24], [xOR(0.15), 0.15], [xIR(0.11), 0.11], { isAccent: false });
+          addQuadShard([xIR(0.11), 0.11], [xOR(0.15), 0.15], [xOR(0.50), 0.50], [xIR(0.50), 0.50], { isAccent: false });
+          addQuadShard([xIL(0.11), 0.11], [ox + 0.41, 0.11], [ox + 0.39, 0.27], [xIL(0.27), 0.27], { isAccent: false });
+          addQuadShard([ox + 0.41, 0.11], [xIR(0.11), 0.11], [xIR(0.27), 0.27], [ox + 0.39, 0.27], { isAccent: true });
+          ox += W + 0.14;
+        }
+
+        // I
+        addVerticalStem(ox, ox + 0.20, -0.50, 0.50, [-0.16, 0.18], 0);
+        ox += 0.20;
+
+        const halfW = ox * 0.5;
+        shards.forEach((sh) => { sh.cx -= halfW; });
+
+        const links = [];
+        for (let i = 0; i < shards.length; i++) {
+          let bestJ = -1, bestD = Infinity;
+          for (let j = i + 1; j < shards.length; j++) {
+            const d = Math.hypot(shards[i].cx - shards[j].cx, shards[i].cy - shards[j].cy);
+            if (d < bestD && d > 0.12 && d < 0.52) {
+              bestD = d;
+              bestJ = j;
+            }
+          }
+          if (bestJ !== -1) links.push([i, bestJ]);
+        }
+
+        return { shards, links, totalWidth: ox };
+      }
+
+      const heroNameGeo = buildHeroNameSculpture();
+
+      // Dedicated Longer, Sweeping Tempo for the One-Time Intro Name Explosion
+      const NAME_SUCK_DUR = 1.12;   // Slow, coiled inward fracture build-up
+      const NAME_PAUSE_DUR = 0.44;  // High-tension suspended stillness
+      const NAME_EXPAND_DUR = 4.65; // Violent off-screen blast + zero-G drift + long cinematic reassembly
+
+      const heroNameObj = {
+        mode: 'intro',
+        phase: 'idle', // 'idle' -> 'suck' -> 'pause' -> 'expand' -> 'idle'
+        phaseTime: 0,
+        pressX: 0,
+        pressY: 0,
+        compress: 0,
+        split: 0,
+        glideToHero: 0, // 0 = centered on intro screen, 1 = locked over #hero-name PNG slot
+        tremor: 0,
+        coreGlow: 0,
+        shockwave: 0,
+        hoverGlow: 0,
+        isHovered: false,
+      };
+
+      // Shared 3D Faceted Wordmark Renderer (renders into Intro Canvas OR Offscreen PNG Baker)
+      function drawFacetedName(ctx, opts) {
+        const {
+          w, h, originX, originY, scale,
+          globalRx, globalRy, globalRz,
+          compress, splitAmt, tremor, coreGlow, shockwave,
+          pressX, pressY, hoverGlow,
+        } = opts;
+
+        ctx.clearRect(0, 0, w, h);
+        const pal = getPalette();
+        const fov = Math.max(460, scale * 7.2);
+
+        const lx = -0.52, ly = -0.56, lz = -0.64;
+        const rlX = 0.62, rlY = 0.44, rlZ = -0.65;
+
+        const pressScreenX = originX + pressX * scale;
+        const pressScreenY = originY + pressY * scale;
+
+        if (coreGlow > 0.02) {
+          const glowR = Math.max(40, scale * 1.65);
+          const grad = ctx.createRadialGradient(pressScreenX, pressScreenY, 0, pressScreenX, pressScreenY, glowR);
+          grad.addColorStop(0, pal.accent + (0.26 * coreGlow).toFixed(3) + ')');
+          grad.addColorStop(0.55, pal.accent + (0.08 * coreGlow).toFixed(3) + ')');
+          grad.addColorStop(1, pal.accent + '0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(pressScreenX, pressScreenY, glowR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Massive full-viewport shockwave rings blasting past screen boundaries
+        if (shockwave > 0.01 && shockwave < 0.99) {
+          const sw = shockwave;
+          const diag = Math.hypot(w, h);
+          const swR = scale * 0.25 + diag * 0.85 * Math.pow(sw, 0.44);
+          const swA = Math.pow(1 - sw, 2.0) * 0.46;
+          ctx.beginPath();
+          ctx.arc(pressScreenX, pressScreenY, swR, 0, Math.PI * 2);
+          ctx.strokeStyle = pal.accent + swA.toFixed(3) + ')';
+          ctx.lineWidth = 1.8 * (1 - sw) + 0.4;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(pressScreenX, pressScreenY, swR * 0.78, 0, Math.PI * 2);
+          ctx.strokeStyle = pal.ink + (swA * 0.48).toFixed(3) + ')';
+          ctx.lineWidth = 0.7;
+          ctx.stroke();
+        }
+
+        // World-space viewport reach so shards rocket completely past all four screen edges
+        const halfWorldW = (w * 0.5) / Math.max(1, scale);
+        const halfWorldH = (h * 0.5) / Math.max(1, scale);
+        const reachX = halfWorldW * 1.65;
+        const reachY = halfWorldH * 1.85;
+
+        const shardCenters = new Array(heroNameGeo.shards.length);
+        const drawList = [];
+        const needleList = [];
+
+        heroNameGeo.shards.forEach((sh, idx) => {
+          const dx = sh.cx - pressX;
+          const dy = sh.cy - pressY;
+          const dist = Math.hypot(dx, dy) || 0.22;
+          const nxDir = dx / dist;
+          const nyDir = dy / dist;
+
+          // Allow slight staggered wave return & zero-G apex overshoot (> 1.0)
+          const localSplit = Math.max(0, splitAmt * (1 + sh.lag * (1.25 - Math.min(1.15, splitAmt))));
+
+          const pullX = -dx * 0.22 * compress;
+          const pullY = -dy * 0.22 * compress;
+          const pullZ = 0.30 * compress;
+
+          // Massive outward velocity driving shards completely off-screen & flying past camera in Z
+          const shardSpread = 0.92 + ((sh.seed * 4.7) % 1) * 0.78;
+          const burstX = (nxDir * 0.72 + sh.dirX * 0.65) * reachX * shardSpread * localSplit;
+          const burstY = (nyDir * 0.72 + sh.dirY * 0.68) * reachY * shardSpread * localSplit;
+          const burstZ = (sh.dirZ * 2.1 - 0.55) * Math.max(2.0, halfWorldH * 0.95) * localSplit;
+
+          const jx = tremor > 0 ? Math.sin(state.time * 63 + sh.seed * 7) * 0.02 * tremor : 0;
+          const jy = tremor > 0 ? Math.cos(state.time * 71 + sh.seed * 5) * 0.02 * tremor : 0;
+
+          const posX = (sh.cx + pullX + burstX + jx) * scale;
+          const posY = (sh.cy + pullY + burstY + jy) * scale;
+          const posZ = (pullZ + burstZ) * scale;
+
+          const worldCenter = rotateVec3(posX, posY, posZ, globalRx, globalRy, globalRz);
+          const scCenter = fov / Math.max(fov * 0.22, fov + worldCenter.z);
+          shardCenters[idx] = {
+            x: originX + worldCenter.x * scCenter,
+            y: originY + worldCenter.y * scCenter,
+            z: worldCenter.z,
+          };
+
+          const sRx = globalRx + sh.rotX * 2.4 * localSplit + Math.sin(sh.seed) * 0.20 * compress;
+          const sRy = globalRy + sh.rotY * 2.4 * localSplit + Math.cos(sh.seed) * 0.24 * compress;
+          const sRz = globalRz + sh.rotZ * 2.4 * localSplit + (sh.id % 2 === 0 ? 1 : -1) * 0.14 * compress;
+          const nearClip = -fov * 0.72;
+
+          sh.facets.forEach((f) => {
+            const p0 = rotateVec3(f.v0[0] * scale, f.v0[1] * scale, f.v0[2] * scale, sRx, sRy, sRz);
+            const p1 = rotateVec3(f.v1[0] * scale, f.v1[1] * scale, f.v1[2] * scale, sRx, sRy, sRz);
+            const p2 = rotateVec3(f.v2[0] * scale, f.v2[1] * scale, f.v2[2] * scale, sRx, sRy, sRz);
+
+            const w0 = { x: worldCenter.x + p0.x, y: worldCenter.y + p0.y, z: worldCenter.z + p0.z };
+            const w1 = { x: worldCenter.x + p1.x, y: worldCenter.y + p1.y, z: worldCenter.z + p1.z };
+            const w2 = { x: worldCenter.x + p2.x, y: worldCenter.y + p2.y, z: worldCenter.z + p2.z };
+
+            if (w0.z < nearClip || w1.z < nearClip || w2.z < nearClip) return;
+
+            const ux = p1.x - p0.x, uy = p1.y - p0.y, uz = p1.z - p0.z;
+            const vx = p2.x - p0.x, vy = p2.y - p0.y, vz = p2.z - p0.z;
+            let nx = uy * vz - uz * vy;
+            let ny = uz * vx - ux * vz;
+            let nz = ux * vy - uy * vx;
+            const nLen = Math.hypot(nx, ny, nz) || 1;
+            nx /= nLen; ny /= nLen; nz /= nLen;
+
+            const tcX = (p0.x + p1.x + p2.x) / 3;
+            const tcY = (p0.y + p1.y + p2.y) / 3;
+            const tcZ = (p0.z + p1.z + p2.z) / 3;
+            if (nx * tcX + ny * tcY + nz * tcZ < 0) {
+              nx = -nx; ny = -ny; nz = -nz;
+            }
+
+            const frontFacing = nz < 0;
+            const avgZ = (w0.z + w1.z + w2.z) / 3;
+            drawList.push({
+              w0, w1, w2, nx, ny, nz, frontFacing, avgZ,
+              ao: f.ao, isAccent: f.isAccent, localSplit,
+            });
+          });
+
+          if (sh.needle) {
+            const na = rotateVec3(sh.needle.a[0] * scale, sh.needle.a[1] * scale, sh.needle.a[2] * scale, sRx, sRy, sRz);
+            const nb = rotateVec3(sh.needle.b[0] * scale, sh.needle.b[1] * scale, sh.needle.b[2] * scale, sRx, sRy, sRz);
+            const wa = { x: worldCenter.x + na.x, y: worldCenter.y + na.y, z: worldCenter.z + na.z };
+            const wb = { x: worldCenter.x + nb.x, y: worldCenter.y + nb.y, z: worldCenter.z + nb.z };
+            if (wa.z >= nearClip && wb.z >= nearClip) {
+              needleList.push({ a: wa, b: wb, isAccent: sh.isAccent });
+            }
+          }
+        });
+
+        // Subtle tensile filaments connecting shards during explosion
+        if (splitAmt > 0.03) {
+          const clamped = Math.min(1, splitAmt);
+          const webAlpha = Math.sin(clamped * Math.PI) * 0.20 * (1 - clamped * 0.55);
+          if (webAlpha > 0.005) {
+            heroNameGeo.links.forEach(([i, j], li) => {
+              const a = shardCenters[i], b = shardCenters[j];
+              if (!a || !b) return;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.strokeStyle = (li % 3 === 0 ? pal.accent : pal.ink) + webAlpha.toFixed(3) + ')';
+              ctx.lineWidth = 0.6;
+              ctx.stroke();
+            });
+          }
+        }
+
+        // Painter's algorithm Z-sort (back-to-front)
+        drawList.sort((a, b) => b.avgZ - a.avgZ);
+
+        drawList.forEach((tri) => {
+          if (!tri.frontFacing && tri.localSplit < 0.04) return;
+          const { w0, w1, w2, nx, ny, nz, ao, isAccent } = tri;
+
+          const s0 = fov / Math.max(fov * 0.2, fov + w0.z);
+          const s1 = fov / Math.max(fov * 0.2, fov + w1.z);
+          const s2 = fov / Math.max(fov * 0.2, fov + w2.z);
+
+          const x0 = originX + w0.x * s0, y0 = originY + w0.y * s0;
+          const x1 = originX + w1.x * s1, y1 = originY + w1.y * s1;
+          const x2 = originX + w2.x * s2, y2 = originY + w2.y * s2;
+
+          // Skip triangles completely outside the viewport during off-screen blast
+          const pad = 120;
+          if (
+            (x0 < -pad && x1 < -pad && x2 < -pad) ||
+            (x0 > w + pad && x1 > w + pad && x2 > w + pad) ||
+            (y0 < -pad && y1 < -pad && y2 < -pad) ||
+            (y0 > h + pad && y1 > h + pad && y2 > h + pad)
+          ) {
+            return;
+          }
+
+          const keyDot = Math.max(0, nx * lx + ny * ly + nz * lz);
+          const rimDot = Math.max(0, nx * rlX + ny * rlY + nz * rlZ);
+          const fresnel = Math.pow(1 - Math.min(1, Math.abs(nz)), 2.0);
+          const spec = Math.pow(keyDot, 10) * 0.36;
+          const shade = Math.min(1, (0.28 + keyDot * 0.56 + rimDot * 0.24 + fresnel * 0.16) * ao);
+
+          const accentBoost = isAccent ? (1 + hoverGlow * 0.2) : 1;
+          const basePrefix = isAccent ? pal.accent : pal.ink;
+
+          const fillAlpha = Math.min(0.95, (0.34 + shade * 0.58) * accentBoost);
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.lineTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.closePath();
+          ctx.fillStyle = basePrefix + fillAlpha.toFixed(3) + ')';
+          ctx.fill();
+
+          const edgeAlpha = Math.min(0.82, 0.14 + keyDot * 0.34 + fresnel * 0.28 + hoverGlow * 0.08);
+          ctx.strokeStyle = basePrefix + edgeAlpha.toFixed(3) + ')';
+          ctx.lineWidth = isAccent ? 0.85 : 0.6;
+          ctx.stroke();
+
+          if (spec > 0.16) {
+            ctx.beginPath();
+            ctx.moveTo(x0, y0);
+            ctx.lineTo(x1, y1);
+            ctx.strokeStyle = 'rgba(255, 255, 255, ' + (spec * 0.62).toFixed(3) + ')';
+            ctx.lineWidth = 0.7;
+            ctx.stroke();
+          }
+        });
+
+        // Subtle architectural needle glints
+        needleList.forEach((nd) => {
+          const sa = fov / Math.max(fov * 0.2, fov + nd.a.z);
+          const sb = fov / Math.max(fov * 0.2, fov + nd.b.z);
+          const ax = originX + nd.a.x * sa, ay = originY + nd.a.y * sa;
+          const bx = originX + nd.b.x * sb, by = originY + nd.b.y * sb;
+          const prefix = nd.isAccent ? pal.accent : pal.ink;
+
+          ctx.beginPath();
+          ctx.moveTo(ax, ay);
+          ctx.lineTo(bx, by);
+          ctx.strokeStyle = prefix + '0.32)';
+          ctx.lineWidth = 0.65;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(bx, by, 1.25, 0, Math.PI * 2);
+          ctx.fillStyle = prefix + '0.68)';
+          ctx.fill();
+        });
+      }
+
+      // Bake the assembled 3D faceted LEO CHAI sculpture into a static high-DPI PNG
+      function bakeHeroNamePNG(onReady) {
+        if (!heroNamePng) {
+          if (onReady) onReady();
+          return;
+        }
+        const rect = heroNameEl ? heroNameEl.getBoundingClientRect() : { width: 1040, height: 184 };
+        const w = Math.max(480, Math.round(rect.width || 1040));
+        const h = Math.max(88, Math.round(rect.height || Math.round(w / 5.68)));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+
+        const off = document.createElement('canvas');
+        off.width = Math.round(w * dpr);
+        off.height = Math.round(h * dpr);
+        const offCtx = off.getContext('2d');
+        if (!offCtx) {
+          if (onReady) onReady();
+          return;
+        }
+        offCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const scale = Math.min((w * 0.98) / heroNameGeo.totalWidth, (h * 0.94) / 1.0);
+        drawFacetedName(offCtx, {
+          w,
+          h,
+          originX: w * 0.5,
+          originY: h * 0.5,
+          scale,
+          globalRx: 0.04,
+          globalRy: -0.05,
+          globalRz: 0,
+          compress: 0,
+          splitAmt: 0,
+          tremor: 0,
+          coreGlow: 0,
+          shockwave: 0,
+          pressX: 0,
+          pressY: 0,
+          hoverGlow: 0,
+        });
+
+        let finished = false;
+        const markReady = () => {
+          if (finished) return;
+          finished = true;
+          heroNamePng.classList.remove('opacity-0');
+          heroNamePng.style.opacity = '1';
+          if (onReady) onReady();
+        };
+
+        const applySrc = (url, revokePrev) => {
+          heroNamePng.onload = () => {
+            if (revokePrev && activePngUrl && activePngUrl !== url) {
+              try { URL.revokeObjectURL(activePngUrl); } catch (_) {}
+            }
+            if (revokePrev) activePngUrl = url;
+            markReady();
+          };
+          heroNamePng.onerror = markReady;
+          heroNamePng.src = url;
+          setTimeout(markReady, 80);
+        };
+
+        if (off.toBlob) {
+          off.toBlob((blob) => {
+            if (blob) {
+              const url = URL.createObjectURL(blob);
+              applySrc(url, true);
+            } else {
+              applySrc(off.toDataURL('image/png'), false);
+            }
+          }, 'image/png');
+        } else {
+          applySrc(off.toDataURL('image/png'), false);
+        }
+      }
+
+      function revealWebsiteNow() {
+        if (siteRevealed) return;
+        siteRevealed = true;
+        document.body.classList.remove('intro-locked');
+        document.body.classList.add('site-ready');
+        if (introOverlay) {
+          introOverlay.classList.add('is-clearing');
+        }
+        document.querySelectorAll('#overview .reveal-fade, #overview .reveal-line').forEach((el) => {
+          el.classList.add('is-visible');
+        });
+        resizeCanvases();
+        updateScrollTargets();
+      }
+
+      function finishIntroIntoPNG() {
+        if (introCompleted) return;
+        introCompleted = true;
+        revealWebsiteNow();
+        bakeHeroNamePNG(() => {
+          if (introOverlay) {
+            introOverlay.classList.add('is-done');
+            introOverlay.setAttribute('aria-hidden', 'true');
+            introOverlay.tabIndex = -1;
+          }
+        });
+      }
+
+      function triggerIntroClick(clientX, clientY) {
+        if (introCompleted || heroNameObj.phase !== 'idle') return;
+        if (prefersReducedMotion) {
+          finishIntroIntoPNG();
+          return;
+        }
+        const w = introDim.w || window.innerWidth;
+        const h = introDim.h || window.innerHeight;
+        const startScale = Math.min((w * 0.84) / heroNameGeo.totalWidth, (h * 0.28) / 1.0);
+        const relX = (clientX - w * 0.5) / Math.max(1, startScale);
+        const relY = (clientY - h * 0.5) / Math.max(1, startScale);
+        heroNameObj.pressX = Math.max(-2.6, Math.min(2.6, relX));
+        heroNameObj.pressY = Math.max(-0.8, Math.min(0.8, relY));
+        heroNameObj.phase = 'suck';
+        heroNameObj.phaseTime = 0;
+      }
+
+      function stepHeroName(dt) {
+        if (prefersReducedMotion || introCompleted) return;
+
+        const targetHover = heroNameObj.isHovered ? 1 : 0;
+        heroNameObj.hoverGlow += (targetHover - heroNameObj.hoverGlow) * (1 - Math.exp(-dt * 8));
+
+        // Longer, more dramatic 3-stage intro explosion:
+        // Slow Coiled Suction -> Charged Pause -> Massive Off-Screen Blast & Drift -> Sweeping Reassembly
+        if (heroNameObj.phase === 'suck') {
+          heroNameObj.phaseTime += dt;
+          const u = Math.min(1, heroNameObj.phaseTime / NAME_SUCK_DUR);
+          const ease = u * u * (3 - 2 * u);
+
+          heroNameObj.compress = ease;
+          heroNameObj.split = 0;
+          heroNameObj.tremor = 0.28 * u * u;
+          heroNameObj.coreGlow = 0.7 * ease;
+          heroNameObj.shockwave = 0;
+
+          if (u >= 1) {
+            heroNameObj.phase = 'pause';
+            heroNameObj.phaseTime = 0;
+          }
+        } else if (heroNameObj.phase === 'pause') {
+          heroNameObj.phaseTime += dt;
+          const u = Math.min(1, heroNameObj.phaseTime / NAME_PAUSE_DUR);
+
+          heroNameObj.compress = 1.0 + Math.sin(u * Math.PI) * 0.1;
+          heroNameObj.split = 0;
+          heroNameObj.tremor = 0.58 + 0.48 * u;
+          heroNameObj.coreGlow = 0.88 + 0.14 * Math.sin(u * Math.PI * 3);
+
+          if (u >= 1) {
+            heroNameObj.phase = 'expand';
+            heroNameObj.phaseTime = 0;
+          }
+        } else if (heroNameObj.phase === 'expand') {
+          heroNameObj.phaseTime += dt;
+          const u = Math.min(1, heroNameObj.phaseTime / NAME_EXPAND_DUR);
+          const blastSplit = 0.15; // Rapid violent detonation sending shards completely off-screen
+          const hangSplit = 0.29;  // Weightless off-screen zero-G apex drift
+
+          if (u < blastSplit) {
+            const b = u / blastSplit;
+            const bEase = 1 - Math.pow(1 - b, 3.2);
+            heroNameObj.compress = 1.0 * (1 - bEase);
+            heroNameObj.split = bEase;
+            heroNameObj.tremor = 0.35 * (1 - bEase);
+            heroNameObj.coreGlow = 1.0 - bEase * 0.45;
+          } else if (u < hangSplit) {
+            const h = (u - blastSplit) / (hangSplit - blastSplit);
+            heroNameObj.compress = 0;
+            heroNameObj.split = 1.0 + Math.sin(h * Math.PI) * 0.16;
+            heroNameObj.tremor = 0;
+            heroNameObj.coreGlow = 0.55 * (1 - h * 0.5);
+          } else {
+            const r = (u - hangSplit) / (1 - hangSplit);
+            // Smooth sweeping acceleration back in from beyond screen edges, gliding cleanly into lock
+            const smooth = r * r * (3 - 2 * r);
+            const rEase = smooth * 0.68 + (1 - Math.pow(1 - r, 3)) * 0.32;
+            heroNameObj.compress = 0;
+            heroNameObj.split = 1 - rEase;
+            heroNameObj.tremor = 0;
+            heroNameObj.coreGlow = 0.35 * (1 - rEase);
+
+            // Shift destination smoothly from center screen to exact #hero-name PNG slot
+            const glideU = Math.max(0, Math.min(1, (r - 0.12) / 0.88));
+            heroNameObj.glideToHero = glideU * glideU * (3 - 2 * glideU);
+
+            // Reveal the fluid 3D background and website harmoniously as pieces converge
+            if (r > 0.68 && !siteRevealed) {
+              revealWebsiteNow();
+            }
+          }
+
+          heroNameObj.shockwave = u;
+
+          if (u >= 1) {
+            heroNameObj.phase = 'idle';
+            heroNameObj.phaseTime = 0;
+            heroNameObj.compress = 0;
+            heroNameObj.split = 0;
+            heroNameObj.tremor = 0;
+            heroNameObj.coreGlow = 0;
+            heroNameObj.shockwave = 0;
+            finishIntroIntoPNG();
+          }
+        }
+      }
+
+      function renderActiveNameCanvas() {
+        // Full-Viewport Blank Intro Screen Only (Stops Permanently Once Locked into PNG)
+        if (introCompleted || !introCtx) return;
+
+        const w = introDim.w;
+        const h = introDim.h;
+
+        // Start centered & bold on the blank screen
+        const startScale = Math.min((w * 0.84) / heroNameGeo.totalWidth, (h * 0.28) / 1.0);
+        const startX = w * 0.5;
+        const startY = h * 0.5;
+
+        // Target exact hero slot coordinates
+        let endX = startX, endY = startY, endScale = startScale;
+        if (heroNameEl) {
+          const r = heroNameEl.getBoundingClientRect();
+          endX = r.left + r.width * 0.5;
+          endY = r.top + r.height * 0.5;
+          endScale = Math.min((r.width * 0.98) / heroNameGeo.totalWidth, (r.height * 0.94) / 1.0);
+        }
+
+        const g = heroNameObj.glideToHero;
+        const originX = startX + (endX - startX) * g;
+        const originY = startY + (endY - startY) * g;
+        const scale = startScale + (endScale - startScale) * g;
+
+        // Subtle 3D poise converges seamlessly to the exact PNG baking angle (0.04, -0.05, 0)
+        const damp = 1 - g;
+        const globalRx = 0.04 + (-state.mouseY * 0.14 + Math.sin(state.time * 0.55) * 0.025) * damp;
+        const globalRy = -0.05 + (state.mouseX * 0.16 + Math.cos(state.time * 0.42) * 0.03) * damp;
+        const globalRz = (state.mouseX * 0.015) * damp;
+
+        drawFacetedName(introCtx, {
+          w,
+          h,
+          originX,
+          originY,
+          scale,
+          globalRx,
+          globalRy,
+          globalRz,
+          compress: heroNameObj.compress,
+          splitAmt: heroNameObj.split,
+          tremor: heroNameObj.tremor,
+          coreGlow: heroNameObj.coreGlow,
+          shockwave: heroNameObj.shockwave,
+          pressX: heroNameObj.pressX,
+          pressY: heroNameObj.pressY,
+          hoverGlow: heroNameObj.hoverGlow,
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         4. DEDICATED SIDE-BY-SIDE PROJECT GRAPHS
+         ---------------------------------------------------------------------- */
+      function renderProjectForecast(pc, pal) {
+        const ctx = pc.ctx;
+        const w = pc.w, h = pc.h;
+        ctx.clearRect(0, 0, w, h);
+
+        const padL = 36, padR = 16, padT = 20, padB = 34;
+        const plotW = Math.max(40, w - padL - padR);
+        const plotH = Math.max(40, h - padT - padB);
+
+        ctx.strokeStyle = pal.ink + '0.08)';
+        ctx.lineWidth = 0.8;
+        for (let g = 0; g <= 4; g++) {
+          const gy = padT + (plotH * g) / 4;
+          ctx.beginPath();
+          ctx.moveTo(padL, gy);
+          ctx.lineTo(padL + plotW, gy);
+          ctx.stroke();
+        }
+
+        const n = 14;
+        const stepX = plotW / (n - 1);
+        const pulse = Math.sin(state.time * 1.4) * 0.03;
+
+        const pts = [];
+        for (let i = 0; i < n; i++) {
+          const u = i / (n - 1);
+          const x = padL + i * stepX;
+          const p50Val = 0.46 + 0.22 * Math.sin(u * Math.PI * 2.3 - 0.5 + pulse) + 0.09 * Math.cos(u * Math.PI * 4.2);
+          const spread = 0.14 + 0.09 * Math.abs(Math.sin(u * Math.PI * 1.6 + 0.4));
+          const p90Val = Math.min(0.94, p50Val + spread);
+          const p10Val = Math.max(0.12, p50Val - spread * 0.85);
+          const obsVal = i < 9 ? Math.max(0.14, Math.min(0.92, p50Val + 0.08 * Math.sin(i * 2.4))) : null;
+
+          pts.push({
+            x,
+            p90: padT + (1 - p90Val) * plotH,
+            p50: padT + (1 - p50Val) * plotH,
+            p10: padT + (1 - p10Val) * plotH,
+            obs: obsVal !== null ? padT + (1 - obsVal) * plotH : null,
+          });
+        }
+
+        ctx.beginPath();
+        pts.forEach((p, idx) => {
+          if (idx === 0) ctx.moveTo(p.x, p.p90);
+          else ctx.lineTo(p.x, p.p90);
+        });
+        for (let idx = pts.length - 1; idx >= 0; idx--) {
+          ctx.lineTo(pts[idx].x, pts[idx].p10);
+        }
+        ctx.closePath();
+        ctx.fillStyle = pal.accent + '0.14)';
+        ctx.fill();
+
+        ['p90', 'p10'].forEach((key) => {
+          ctx.beginPath();
+          pts.forEach((p, idx) => {
+            if (idx === 0) ctx.moveTo(p.x, p[key]);
+            else ctx.lineTo(p.x, p[key]);
+          });
+          ctx.strokeStyle = pal.ink + '0.28)';
+          ctx.lineWidth = 0.9;
+          ctx.setLineDash([3, 3]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        });
+
+        ctx.beginPath();
+        pts.forEach((p, idx) => {
+          if (idx === 0) ctx.moveTo(p.x, p.p50);
+          else ctx.lineTo(p.x, p.p50);
+        });
+        ctx.strokeStyle = pal.accent + '0.92)';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        const qStarY = padT + plotH * 0.34;
+        ctx.beginPath();
+        ctx.moveTo(padL, qStarY);
+        ctx.lineTo(padL + plotW, qStarY);
+        ctx.strokeStyle = pal.ink + '0.45)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([5, 3]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        pts.forEach((p) => {
+          if (p.obs === null) return;
+          ctx.beginPath();
+          ctx.arc(p.x, p.obs, 2.7, 0, Math.PI * 2);
+          ctx.fillStyle = pal.ink + '0.85)';
+          ctx.fill();
+        });
+
+        ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.fillStyle = pal.ink + '0.55)';
+        ctx.fillText('p90', 6, padT + 14);
+        ctx.fillText('p10', 6, padT + plotH - 4);
+        ctx.fillStyle = pal.accent + '0.9)';
+        ctx.fillText('Q* (Newsvendor)', padL + plotW - 94, qStarY - 5);
+        ctx.fillStyle = pal.ink + '0.6)';
+        ctx.fillText('Pinball -39.2%  ·  Cost -63.8%', padL, h - 10);
+      }
+
+      function renderProjectWellLogs(pc, pal) {
+        const ctx = pc.ctx;
+        const w = pc.w, h = pc.h;
+        ctx.clearRect(0, 0, w, h);
+
+        const padT = 22, padB = 34;
+        const plotH = Math.max(40, h - padT - padB);
+        const splitX = Math.floor(w * 0.56);
+
+        const logL = 16;
+        const logW = Math.max(50, splitX - logL - 12);
+        const tracks = 4;
+        const trackW = logW / tracks;
+
+        for (let t = 0; t <= tracks; t++) {
+          const tx = logL + t * trackW;
+          ctx.beginPath();
+          ctx.moveTo(tx, padT);
+          ctx.lineTo(tx, padT + plotH);
+          ctx.strokeStyle = pal.ink + (t === 0 || t === tracks ? '0.25)' : '0.10)');
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+        }
+
+        const headers = ['GR', 'RES', 'PHI', 'PAY'];
+        headers.forEach((lbl, t) => {
+          ctx.font = '9px "JetBrains Mono", monospace';
+          ctx.fillStyle = pal.ink + '0.6)';
+          ctx.fillText(lbl, logL + t * trackW + 4, padT - 7);
+
+          const steps = 36;
+          ctx.beginPath();
+          for (let s = 0; s <= steps; s++) {
+            const v = s / steps;
+            const y = padT + v * plotH;
+            const inPay = v > 0.34 && v < 0.72;
+            const wave =
+              t === 0 ? 0.5 + 0.32 * Math.sin(v * 19 + 0.4) * Math.cos(v * 7)
+              : t === 1 ? (inPay ? 0.76 + 0.16 * Math.sin(v * 25) : 0.25 + 0.12 * Math.cos(v * 14))
+              : t === 2 ? (inPay ? 0.72 + 0.14 * Math.cos(v * 21) : 0.28 + 0.1 * Math.sin(v * 12))
+              : (inPay ? 0.82 : 0.12);
+            const clamped = Math.max(0.08, Math.min(0.92, wave));
+            const x = logL + t * trackW + clamped * (trackW - 4) + 2;
+            if (s === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = (t === 1 || t === 3) ? pal.accent + '0.88)' : pal.ink + '0.72)';
+          ctx.lineWidth = (t === 1 || t === 3) ? 1.35 : 1.0;
+          ctx.stroke();
+        });
+
+        const anomY = padT + plotH * 0.22;
+        const anomX = logL + trackW * 0.65;
+        ctx.beginPath();
+        ctx.arc(anomX, anomY, 4, 0, Math.PI * 2);
+        ctx.strokeStyle = pal.accent + '0.95)';
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+
+        const isoL = splitX + 10;
+        const isoW = Math.max(40, w - isoL - 14);
+        const isoCx = isoL + isoW * 0.52;
+        const isoCy = padT + plotH * 0.5;
+
+        [0.88, 0.66, 0.44, 0.24].forEach((scale, ci) => {
+          ctx.beginPath();
+          const pts = 40;
+          for (let i = 0; i <= pts; i++) {
+            const a = (i / pts) * Math.PI * 2;
+            const rMod = 1 + 0.16 * Math.sin(a * 2 + 0.6) + 0.08 * Math.cos(a * 3 - 0.3);
+            const px = isoCx + Math.cos(a) * (isoW * 0.44 * scale * rMod);
+            const py = isoCy + Math.sin(a) * (plotH * 0.42 * scale * rMod);
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          if (ci === 1) {
+            ctx.fillStyle = pal.accent + '0.10)';
+            ctx.fill();
+          }
+          ctx.strokeStyle = ci === 1 ? pal.accent + '0.75)' : pal.ink + '0.24)';
+          ctx.lineWidth = ci === 1 ? 1.2 : 0.85;
+          ctx.stroke();
+        });
+
+        for (let k = 0; k < 24; k++) {
+          const angle = k * 2.39996;
+          const rad = Math.sqrt((k + 0.5) / 24);
+          const wx = isoCx + Math.cos(angle) * rad * (isoW * 0.41);
+          const wy = isoCy + Math.sin(angle) * rad * (plotH * 0.39);
+          ctx.beginPath();
+          ctx.arc(wx, wy, 2.0, 0, Math.PI * 2);
+          ctx.fillStyle = k % 5 === 0 ? pal.accent + '0.9)' : pal.ink + '0.68)';
+          ctx.fill();
+        }
+
+        ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.fillStyle = pal.ink + '0.6)';
+        ctx.fillText('24 Wells · 26.4m Avg Pay · 99.2% QA', 16, h - 10);
+      }
+
+      function renderProjectTailRisk(pc, pal) {
+        const ctx = pc.ctx;
+        const w = pc.w, h = pc.h;
+        ctx.clearRect(0, 0, w, h);
+
+        const padL = 24, padR = 18, padT = 22, padB = 34;
+        const plotW = Math.max(40, w - padL - padR);
+        const plotH = Math.max(40, h - padT - padB);
+        const baseY = padT + plotH;
+
+        ctx.beginPath();
+        ctx.moveTo(padL, baseY);
+        ctx.lineTo(padL + plotW, baseY);
+        ctx.strokeStyle = pal.ink + '0.22)';
+        ctx.lineWidth = 0.9;
+        ctx.stroke();
+
+        const samples = 90;
+        const cvarCutoffX = padL + plotW * 0.28;
+        const copulaPts = [];
+        const indepPts = [];
+
+        for (let i = 0; i <= samples; i++) {
+          const u = i / samples;
+          const x = padL + u * plotW;
+
+          const d1 = (u - 0.58) / 0.17;
+          const skewTail = u < 0.42 ? 0.26 * Math.exp(-Math.pow((u - 0.22) / 0.11, 2)) : 0;
+          const copVal = Math.min(0.95, 0.78 * Math.exp(-0.5 * d1 * d1) + skewTail);
+
+          const d2 = (u - 0.62) / 0.15;
+          const indVal = Math.min(0.92, 0.84 * Math.exp(-0.5 * d2 * d2));
+
+          copulaPts.push({ x, y: baseY - copVal * plotH });
+          indepPts.push({ x, y: baseY - indVal * plotH });
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(padL, baseY);
+        copulaPts.forEach((p) => {
+          if (p.x <= cvarCutoffX) ctx.lineTo(p.x, p.y);
+        });
+        const cutoffPt = copulaPts.find((p) => p.x >= cvarCutoffX) || copulaPts[0];
+        ctx.lineTo(cutoffPt.x, cutoffPt.y);
+        ctx.lineTo(cutoffPt.x, baseY);
+        ctx.closePath();
+        ctx.fillStyle = pal.accent + '0.22)';
+        ctx.fill();
+
+        ctx.beginPath();
+        indepPts.forEach((p, idx) => {
+          if (idx === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        });
+        ctx.strokeStyle = pal.ink + '0.45)';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([4, 3]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.beginPath();
+        copulaPts.forEach((p, idx) => {
+          if (idx === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        });
+        ctx.strokeStyle = pal.accent + '0.95)';
+        ctx.lineWidth = 1.9;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(cvarCutoffX, padT + 10);
+        ctx.lineTo(cvarCutoffX, baseY);
+        ctx.strokeStyle = pal.accent + '0.7)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([2, 2]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.fillStyle = pal.accent + '0.95)';
+        ctx.fillText('97.5% CVaR (2.6×)', padL + 4, padT + 12);
+        ctx.fillStyle = pal.ink + '0.6)';
+        ctx.fillText('+200 bps Shock · GRU p05 -43.7% · AUC 0.81', padL, h - 10);
+      }
+
+      const projectRenderers = [renderProjectForecast, renderProjectWellLogs, renderProjectTailRisk];
+
+      function renderProjectGraphs() {
+        if (!siteRevealed) return;
+        const pal = getPalette();
+        projectCanvases.forEach((pc, idx) => {
+          if (!pc.ctx || !pc.visible) return;
+          projectRenderers[idx](pc, pal);
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         5. SCROLL TELEMETRY, POINTER INPUT & INTERACTIVE CLICK HANDLERS
+         ---------------------------------------------------------------------- */
+      const scrollBar = document.getElementById('scroll-progress-bar');
+      const timelineSection = document.getElementById('experience-timeline');
+      const timelineFill = document.getElementById('timeline-fill');
+      const expItems = Array.from(document.querySelectorAll('.exp-item'));
+      const sections = Array.from(document.querySelectorAll('section[data-section-id]'));
+      const navIndicator = document.getElementById('nav-section-indicator');
+      const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+
+      function updateScrollTargets() {
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        state.targetScroll = window.scrollY || 0;
+        state.targetProgress = Math.max(0, Math.min(1, state.targetScroll / maxScroll));
+      }
+
+      window.addEventListener('scroll', updateScrollTargets, { passive: true });
+      window.addEventListener('resize', () => {
+        resizeCanvases();
+        updateScrollTargets();
+        if (introCompleted) bakeHeroNamePNG();
+      }, { passive: true });
+      window.addEventListener('load', () => {
+        resizeCanvases();
+        updateScrollTargets();
+      }, { passive: true });
+
+      window.addEventListener('pointermove', (e) => {
+        state.targetMouseX = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
+        state.targetMouseY = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+      }, { passive: true });
+
+      // Blank Intro Screen Click / Key Handler
+      if (introOverlay) {
+        introOverlay.addEventListener('pointerenter', () => {
+          heroNameObj.isHovered = true;
+        });
+        introOverlay.addEventListener('pointerleave', () => {
+          heroNameObj.isHovered = false;
+        });
+        introOverlay.addEventListener('click', (e) => {
+          triggerIntroClick(e.clientX, e.clientY);
+        });
+        introOverlay.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            triggerIntroClick(window.innerWidth * 0.5, window.innerHeight * 0.5);
+          }
+        });
+      }
+
+      // Click anywhere on revealed page (outside buttons/links) implodes the background monolith
+      document.addEventListener('click', (e) => {
+        if (!introCompleted || prefersReducedMotion) return;
+        if (monolith.phase !== 'idle') return;
+        if (e.target.closest('a, button, [role="tab"], #intro-overlay')) return;
+
+        monolith.lastClickX = e.clientX / Math.max(1, window.innerWidth);
+        monolith.lastClickY = e.clientY / Math.max(1, window.innerHeight);
+        monolith.startScale = monolith.scale;
+        monolith.phase = 'suck';
+        monolith.phaseTime = 0;
+
+        if (foldIndicator) {
+          foldIndicator.textContent = 'INWARD SUCTION...';
+          foldIndicator.style.color = 'var(--accent)';
+        }
+      });
+
+      function updateScrollVisuals() {
+        if (!siteRevealed) return;
+
+        if (scrollBar) {
+          scrollBar.style.transform = `scaleX(${state.progress.toFixed(4)})`;
+        }
+
+        if (heroNameEl && !prefersReducedMotion) {
+          const heroShift = Math.min(110, state.scroll * 0.22);
+          heroNameEl.style.transform = `translate3d(0, ${heroShift.toFixed(1)}px, 0)`;
+        }
+
+        if (timelineSection && timelineFill) {
+          const rect = timelineSection.getBoundingClientRect();
+          const vh = window.innerHeight;
+          const raw = (vh * 0.55 - rect.top) / Math.max(1, rect.height - vh * 0.25);
+          const fill = Math.max(0, Math.min(1, raw));
+          timelineFill.style.transform = `scaleY(${fill.toFixed(4)})`;
+
+          expItems.forEach((item) => {
+            const itemRect = item.getBoundingClientRect();
+            const centerDist = Math.abs(itemRect.top + itemRect.height * 0.4 - vh * 0.5);
+            const active = centerDist < vh * 0.36;
+            item.classList.toggle('is-focused', active);
+            const glyph = item.querySelector('.exp-glyph');
+            const baseDeg = parseFloat(item.getAttribute('data-glyph-rotation') || '45');
+            if (glyph && !prefersReducedMotion) {
+              const rot = fill * baseDeg + (active ? 18 : 0);
+              glyph.style.transform = `rotate(${rot.toFixed(1)}deg)`;
+            }
+          });
+        }
+
+        let currentId = 'overview';
+        let currentLabel = '01 / OVERVIEW';
+        sections.forEach((sec) => {
+          const r = sec.getBoundingClientRect();
+          if (r.top <= window.innerHeight * 0.38) {
+            currentId = sec.getAttribute('data-section-id') || currentId;
+            currentLabel = sec.getAttribute('data-section-label') || currentLabel;
+          }
+        });
+
+        if (navIndicator) navIndicator.textContent = currentLabel;
+        navLinks.forEach((lnk) => {
+          lnk.classList.toggle('text-accent', lnk.getAttribute('data-section') === currentId);
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         6. THEME TOGGLE, EMAIL COPY, REVEAL OBSERVERS & SKILLS FILTER
+         ---------------------------------------------------------------------- */
+      const themeToggle = document.getElementById('theme-toggle');
+      const themeLabel = document.getElementById('theme-label');
+
+      function applyTheme(dark) {
+        isDark = dark;
+        document.documentElement.classList.toggle('dark', isDark);
+        if (themeLabel) themeLabel.textContent = isDark ? 'Light' : 'Dark';
+        // Re-bake high-DPI PNG in the newly selected Light/Dark palette
+        if (introCompleted) bakeHeroNamePNG();
+      }
+
+      if (themeToggle) {
+        themeToggle.addEventListener('click', () => applyTheme(!isDark));
+      }
+
+      const copyBtn = document.getElementById('copy-email-btn');
+      const copyLabel = document.getElementById('copy-email-label');
+      if (copyBtn && copyLabel) {
+        copyBtn.addEventListener('click', () => {
+          const email = 'cleo00466@gmail.com';
+          let copied = false;
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = email;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            copied = document.execCommand('copy');
+            document.body.removeChild(ta);
+          } catch (_) {
+            copied = false;
+          }
+          if (!copied && navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(email).catch(() => {});
+          }
+          copyLabel.textContent = 'Copied';
+          setTimeout(() => { copyLabel.textContent = 'Copy'; }, 1600);
+        });
+      }
+
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+      );
+
+      document.querySelectorAll('.reveal-line, .reveal-fade').forEach((el) => {
+        if (!el.closest('#overview')) revealObserver.observe(el);
+      });
+
+      const projObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const idx = Number(entry.target.getAttribute('data-project-index'));
+            if (projectCanvases[idx]) {
+              projectCanvases[idx].visible = entry.isIntersecting;
+            }
+          });
+        },
+        { threshold: 0.05 }
+      );
+      document.querySelectorAll('.project-card').forEach((card) => projObserver.observe(card));
+
+      const filterBtns = Array.from(document.querySelectorAll('.skill-filter-btn'));
+      const skillRows = Array.from(document.querySelectorAll('.skill-row'));
+
+      function setSkillFilter(category) {
+        filterBtns.forEach((btn) => {
+          const active = btn.getAttribute('data-filter') === category;
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          btn.classList.toggle('bg-[var(--ink)]', active);
+          btn.classList.toggle('text-[var(--bg)]', active);
+          btn.classList.toggle('text-secondary', !active);
+        });
+
+        let delayIdx = 0;
+        skillRows.forEach((row) => {
+          const match = row.getAttribute('data-category') === category;
+          row.classList.remove('is-entering');
+          row.style.animationDelay = '';
+          if (match) {
+            row.classList.remove('is-hidden');
+            void row.offsetWidth;
+            row.style.animationDelay = `${delayIdx * 45}ms`;
+            row.classList.add('is-entering');
+            delayIdx++;
+          } else {
+            row.classList.add('is-hidden');
+          }
+        });
+      }
+
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setSkillFilter(btn.getAttribute('data-filter') || 'languages');
+        });
+      });
+
+      skillRows.forEach((row) => {
+        row.addEventListener('pointerenter', () => {
+          if (siteRevealed && !prefersReducedMotion) {
+            monolith.skillRipple = Math.min(1, monolith.skillRipple + 0.45);
+          }
+        });
+      });
+
+      const cursorRing = document.getElementById('cursor-ring');
+      let curX = -100, curY = -100;
+      if (cursorRing && window.matchMedia('(pointer: fine)').matches) {
+        document.addEventListener('pointermove', (e) => {
+          cursorRing.classList.add('is-active');
+          if (curX < -50) { curX = e.clientX; curY = e.clientY; }
+          curX += (e.clientX - curX) * 0.28;
+          curY += (e.clientY - curY) * 0.28;
+          cursorRing.style.transform = `translate3d(${(curX - 13).toFixed(1)}px, ${(curY - 13).toFixed(1)}px, 0)`;
+        }, { passive: true });
+
+        document.querySelectorAll('[data-cursor="hover"]').forEach((el) => {
+          el.addEventListener('pointerenter', () => cursorRing.classList.add('is-hovering'));
+          el.addEventListener('pointerleave', () => cursorRing.classList.remove('is-hovering'));
+        });
+      }
+
+      document.querySelectorAll('.magnetic').forEach((btn) => {
+        btn.addEventListener('pointermove', (e) => {
+          if (prefersReducedMotion) return;
+          const r = btn.getBoundingClientRect();
+          const dx = (e.clientX - (r.left + r.width * 0.5)) * 0.18;
+          const dy = (e.clientY - (r.top + r.height * 0.5)) * 0.18;
+          btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+        });
+        btn.addEventListener('pointerleave', () => {
+          btn.style.transform = '';
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         7. MASTER 60FPS ANIMATION LOOP
+         ---------------------------------------------------------------------- */
+      let lastTs = performance.now();
+
+      function tick(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+        lastTs = now;
+        state.time += dt;
+
+        const prevScroll = state.scroll;
+        const scrollLerp = 1 - Math.exp(-dt * 4.2);
+        state.scroll += (state.targetScroll - state.scroll) * scrollLerp;
+        state.progress += (state.targetProgress - state.progress) * scrollLerp;
+        const instantVel = (state.scroll - prevScroll) / dt;
+        state.scrollVel += (instantVel - state.scrollVel) * (1 - Math.exp(-dt * 8));
+
+        const ptrLerp = 1 - Math.exp(-dt * 5.0);
+        state.mouseX += (state.targetMouseX - state.mouseX) * ptrLerp;
+        state.mouseY += (state.targetMouseY - state.mouseY) * ptrLerp;
+
+        stepMonolith(dt);
+        stepHeroName(dt);
+        renderAmbient();
+        renderActiveNameCanvas();
+        renderProjectGraphs();
+        updateScrollVisuals();
+
+        requestAnimationFrame(tick);
+      }
+
+      resizeCanvases();
+      updateScrollTargets();
+      if (prefersReducedMotion) {
+        finishIntroIntoPNG();
+      } else {
+        renderActiveNameCanvas();
+      }
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
